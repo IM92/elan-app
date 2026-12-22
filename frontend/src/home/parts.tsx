@@ -1,22 +1,22 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 
-const BUTTON = 'inline-flex min-h-12 items-center justify-center px-5 font-semibold disabled:opacity-60'
+const BUTTON = 'inline-flex min-h-13 items-center justify-center rounded-full border-[1.5px] px-7 font-semibold disabled:opacity-60'
 
-export const wineButton = `${BUTTON} bg-wine text-white hover:bg-wine-dark`
-export const outlineButton = `${BUTTON} border border-wine bg-white text-wine hover:bg-sand`
-export const linkButton = 'min-h-12 px-1.5 font-semibold text-wine underline'
+export const wineButton = `${BUTTON} border-wine bg-wine text-white hover:border-black hover:bg-black`
+/** These two stand on burgundy. */
+export const whiteButton = `${BUTTON} border-white bg-white text-wine hover:text-black`
+export const ghostButton = `${BUTTON} border-white text-white hover:bg-white hover:text-wine`
+export const outlineButton = `${BUTTON} border-black bg-white text-black hover:bg-black hover:text-white`
+export const linkButton = 'min-h-12 px-1.5 font-semibold text-wine underline underline-offset-4 hover:text-black'
 export const pickButton =
-  'min-h-12 border border-ink-line bg-white px-1 text-ink hover:bg-sand aria-pressed:border-wine aria-pressed:bg-wine aria-pressed:text-white'
+  'min-h-12 rounded-3xl border-[1.5px] border-black bg-white px-1 text-black hover:border-wine hover:text-wine aria-pressed:border-wine aria-pressed:bg-wine aria-pressed:text-white'
+/** Something to notice inside a form, such as the chosen slot. */
+export const note = 'rounded-3xl border-[1.5px] border-black px-5 py-3.5'
 
-const inputClass = 'min-h-12 w-full border border-ink-line bg-white px-3 aria-invalid:border-danger'
+const inputClass = 'min-h-13 w-full rounded-full border-[1.5px] border-black bg-white px-5 aria-invalid:border-danger'
 
-export function SectionTitle({ children, light }: { children: ReactNode; light?: boolean }) {
-  return (
-    <h2 className={`font-home text-[44px] leading-[1.1] ${light ? 'text-cream' : 'text-wine-dark'}`}>
-      {children}
-      <span aria-hidden className={`mt-3.5 block h-0.5 w-9 ${light ? 'bg-cream' : 'bg-wine'}`} />
-    </h2>
-  )
+export function SectionTitle({ children }: { children: ReactNode }) {
+  return <h2 className="max-w-[16em] font-home text-[clamp(34px,4.4vw,54px)] leading-[1.08] text-balance">{children}</h2>
 }
 
 export function TextInput({ label, error, ...input }: ComponentProps<'input'> & { label: string; error?: string }) {
@@ -77,16 +77,5 @@ export function Problem({ error, fields = [] }: { error: Error | null; fields?: 
     <p role="alert" className="font-medium text-danger">
       {error.message}
     </p>
-  )
-}
-
-/** Stands in for a picture or clip the clinic has not sent yet. */
-export function PictureSlot({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <div
-      className={`home-frame-light flex items-center justify-center bg-white p-6 text-center text-base text-ink-muted ${className}`}
-    >
-      {children}
-    </div>
   )
 }

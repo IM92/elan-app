@@ -212,7 +212,8 @@ Matches the ÉLAN brand, kept calm for all-day use:
 - Cormorant Garamond only for the logo and screen titles; Figtree for everything else
 - Status colours differ in colour AND label: confirmed (neutral), waiting (amber),
   urgent for doctor (red with icon) – urgent is never burgundy
-- The home page follows the clinic's Instagram instead: burgundy #5A0016 and #520013, EB Garamond for titles
+- The home page follows the clinic's Instagram instead: only burgundy #5A0016, white and black, Gloock for titles, arches,
+  rounded buttons and an awning edge. It moves a little when it opens and while scrolling, never with reduced motion
 - Touch targets ≥ 44 px (reception uses a tablet), WCAG AA contrast
 
 ## Definition of done
