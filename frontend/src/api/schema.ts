@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/treatments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateTreatment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/{staffId}/working-hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workingHours"];
+        put: operations["replaceWorkingHours"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/{id}": {
         parameters: {
             query?: never;
@@ -14,6 +46,86 @@ export interface paths {
         get?: never;
         put: operations["update"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rooms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateRoom"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateDevice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clients/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put: operations["update_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/slot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["move"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/treatments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["treatments"];
+        put?: never;
+        post: operations["createTreatment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -52,6 +164,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/same-day-approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveSameDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["rooms"];
+        put?: never;
+        post: operations["createRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["devices"];
+        put?: never;
+        post: operations["createDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["closures"];
+        put?: never;
+        post: operations["createClosure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clients/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/password": {
         parameters: {
             query?: never;
@@ -84,6 +292,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["hold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["noShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["checkIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/absences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["absences"];
+        put?: never;
+        post: operations["createAbsence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["availability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/me": {
         parameters: {
             query?: never;
@@ -107,10 +443,42 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/closures/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteClosure"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/absences/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteAbsence"];
         options?: never;
         head?: never;
         patch?: never;
@@ -120,6 +488,60 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        TreatmentDetailsRequest: {
+            name: string;
+            /** Format: int32 */
+            durationMin: number;
+            /** Format: int32 */
+            bufferMin: number;
+            /**
+             * Format: int32
+             * @description 5 when left out
+             */
+            staffBufferMin?: number;
+            performedBy: ("ADMIN" | "RECEPTION" | "DOCTOR" | "NURSE")[];
+            roomType: string;
+            /** @description Left out when no device is needed */
+            deviceType?: string;
+            consultation: boolean;
+            requiresPriorConsultation: boolean;
+        };
+        UpdateTreatmentRequest: {
+            treatment: components["schemas"]["TreatmentDetailsRequest"];
+            active: boolean;
+            /** Format: int64 */
+            version: number;
+        };
+        TreatmentResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** Format: int32 */
+            durationMin: number;
+            /** Format: int32 */
+            bufferMin: number;
+            /** Format: int32 */
+            staffBufferMin: number;
+            performedBy: ("ADMIN" | "RECEPTION" | "DOCTOR" | "NURSE")[];
+            roomType: string;
+            deviceType: string | null;
+            consultation: boolean;
+            requiresPriorConsultation: boolean;
+            active: boolean;
+            /** Format: int64 */
+            version: number;
+        };
+        Shift: {
+            /** @enum {string} */
+            dayOfWeek: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            /** Format: time-local */
+            startsAt: string;
+            /** Format: time-local */
+            endsAt: string;
+        };
+        WorkingWeek: {
+            shifts: components["schemas"]["Shift"][];
+        };
         UpdateStaffRequest: {
             firstName: string;
             lastName: string;
@@ -139,6 +561,131 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        CreateRoomRequest: {
+            name: string;
+            roomType: string;
+        };
+        UpdateRoomRequest: {
+            room: components["schemas"]["CreateRoomRequest"];
+            active: boolean;
+            /** Format: int64 */
+            version: number;
+        };
+        RoomResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            roomType: string;
+            active: boolean;
+            /** Format: int64 */
+            version: number;
+        };
+        CreateDeviceRequest: {
+            name: string;
+            deviceType: string;
+            /**
+             * Format: int64
+             * @description The only room the device is used in; left out when it can be moved
+             */
+            homeRoomId?: number;
+        };
+        UpdateDeviceRequest: {
+            device: components["schemas"]["CreateDeviceRequest"];
+            active: boolean;
+            /** Format: int64 */
+            version: number;
+        };
+        DeviceResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            deviceType: string;
+            /** Format: int64 */
+            homeRoomId: number | null;
+            active: boolean;
+            /** Format: int64 */
+            version: number;
+        };
+        ClientDetailsRequest: {
+            firstName: string;
+            lastName: string;
+            phone?: string;
+            instagram?: string;
+            /** Format: email */
+            email?: string;
+            /**
+             * @description Serbian when left out
+             * @enum {string}
+             */
+            preferredLanguage?: "sr" | "en" | "ru";
+            reminderConsent: boolean;
+            marketingConsent: boolean;
+        };
+        UpdateClientRequest: {
+            client: components["schemas"]["ClientDetailsRequest"];
+            /** Format: int64 */
+            version: number;
+        };
+        ClientResponse: {
+            /** Format: int64 */
+            id: number;
+            firstName: string;
+            lastName: string;
+            phone: string | null;
+            instagram: string | null;
+            email: string | null;
+            /** @enum {string} */
+            preferredLanguage: "sr" | "en" | "ru";
+            /** Format: date-time */
+            reminderConsentAt: string | null;
+            /** Format: date-time */
+            marketingConsentAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        MoveRequest: {
+            /** Format: int64 */
+            staffId: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        AppointmentResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            clientId: number;
+            clientName: string;
+            /** Format: int64 */
+            treatmentId: number;
+            treatmentName: string;
+            /** Format: int64 */
+            staffId: number;
+            staffName: string;
+            /** Format: int64 */
+            roomId: number;
+            roomName: string;
+            /** Format: int64 */
+            deviceId: number | null;
+            deviceName: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            blockedUntil: string;
+            /** Format: date-time */
+            staffBlockedUntil: string;
+            /** @enum {string} */
+            status: "HELD" | "CONFIRMED" | "CHECKED_IN" | "COMPLETED" | "CANCELLED" | "NO_SHOW" | "EXPIRED";
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** @enum {string} */
+            source: "WEB" | "INSTAGRAM" | "VIBER" | "PHONE" | "RECEPTION";
+            /** Format: int64 */
+            version: number;
+        };
         CreateStaffRequest: {
             username: string;
             firstName: string;
@@ -149,6 +696,47 @@ export interface components {
         ResetPasswordRequest: {
             password: string;
         };
+        SameDayApprovalRequest: {
+            /** Format: int64 */
+            clientId: number;
+            /** Format: int64 */
+            treatmentId: number;
+            /** Format: date */
+            day: string;
+        };
+        SameDayApprovalResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            clientId: number;
+            /** Format: int64 */
+            treatmentId: number;
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            approvedBy: number;
+            /** Format: date-time */
+            approvedAt: string;
+        };
+        CreateClosureRequest: {
+            /** Format: date */
+            firstDay: string;
+            /** Format: date */
+            lastDay: string;
+            reason: string;
+        };
+        ClosureResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: date */
+            firstDay: string;
+            /** Format: date */
+            lastDay: string;
+            reason: string;
+        };
+        SearchClientsRequest: {
+            text: string;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -156,6 +744,43 @@ export interface components {
         LoginRequest: {
             username: string;
             password: string;
+        };
+        HoldRequest: {
+            /** Format: int64 */
+            clientId: number;
+            /** Format: int64 */
+            treatmentId: number;
+            /** Format: int64 */
+            staffId: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** @enum {string} */
+            source: "WEB" | "INSTAGRAM" | "VIBER" | "PHONE" | "RECEPTION";
+        };
+        CreateAbsenceRequest: {
+            /** Format: int64 */
+            staffId: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        AbsenceResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            staffId: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        SlotResponse: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int64 */
+            staffId: number;
+            staffName: string;
         };
         AuditEntry: {
             /** Format: int64 */
@@ -170,7 +795,7 @@ export interface components {
             /** @enum {string} */
             action: "CREATED" | "UPDATED" | "PASSWORD_CHANGED";
             /** @enum {string} */
-            entityType: "STAFF";
+            entityType: "STAFF" | "CLIENT" | "APPOINTMENT" | "SAME_DAY_APPROVAL";
             /** Format: int64 */
             entityId: number;
             changes: {
@@ -195,17 +820,116 @@ export interface components {
     headers: never;
     pathItems: never;
 }
+export type TreatmentDetailsRequest = components['schemas']['TreatmentDetailsRequest'];
+export type UpdateTreatmentRequest = components['schemas']['UpdateTreatmentRequest'];
+export type TreatmentResponse = components['schemas']['TreatmentResponse'];
+export type Shift = components['schemas']['Shift'];
+export type WorkingWeek = components['schemas']['WorkingWeek'];
 export type UpdateStaffRequest = components['schemas']['UpdateStaffRequest'];
 export type StaffResponse = components['schemas']['StaffResponse'];
+export type CreateRoomRequest = components['schemas']['CreateRoomRequest'];
+export type UpdateRoomRequest = components['schemas']['UpdateRoomRequest'];
+export type RoomResponse = components['schemas']['RoomResponse'];
+export type CreateDeviceRequest = components['schemas']['CreateDeviceRequest'];
+export type UpdateDeviceRequest = components['schemas']['UpdateDeviceRequest'];
+export type DeviceResponse = components['schemas']['DeviceResponse'];
+export type ClientDetailsRequest = components['schemas']['ClientDetailsRequest'];
+export type UpdateClientRequest = components['schemas']['UpdateClientRequest'];
+export type ClientResponse = components['schemas']['ClientResponse'];
+export type MoveRequest = components['schemas']['MoveRequest'];
+export type AppointmentResponse = components['schemas']['AppointmentResponse'];
 export type CreateStaffRequest = components['schemas']['CreateStaffRequest'];
 export type ResetPasswordRequest = components['schemas']['ResetPasswordRequest'];
+export type SameDayApprovalRequest = components['schemas']['SameDayApprovalRequest'];
+export type SameDayApprovalResponse = components['schemas']['SameDayApprovalResponse'];
+export type CreateClosureRequest = components['schemas']['CreateClosureRequest'];
+export type ClosureResponse = components['schemas']['ClosureResponse'];
+export type SearchClientsRequest = components['schemas']['SearchClientsRequest'];
 export type ChangePasswordRequest = components['schemas']['ChangePasswordRequest'];
 export type LoginRequest = components['schemas']['LoginRequest'];
+export type HoldRequest = components['schemas']['HoldRequest'];
+export type CreateAbsenceRequest = components['schemas']['CreateAbsenceRequest'];
+export type AbsenceResponse = components['schemas']['AbsenceResponse'];
+export type SlotResponse = components['schemas']['SlotResponse'];
 export type AuditEntry = components['schemas']['AuditEntry'];
 export type AuditPage = components['schemas']['AuditPage'];
 export type Change = components['schemas']['Change'];
 export type $defs = Record<string, never>;
 export interface operations {
+    updateTreatment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTreatmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TreatmentResponse"];
+                };
+            };
+        };
+    };
+    workingHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staffId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WorkingWeek"];
+                };
+            };
+        };
+    };
+    replaceWorkingHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staffId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkingWeek"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WorkingWeek"];
+                };
+            };
+        };
+    };
     update: {
         parameters: {
             query?: never;
@@ -228,6 +952,176 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["StaffResponse"];
+                };
+            };
+        };
+    };
+    updateRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoomResponse"];
+                };
+            };
+        };
+    };
+    updateDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeviceResponse"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClientResponse"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateClientRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClientResponse"];
+                };
+            };
+        };
+    };
+    move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AppointmentResponse"];
+                };
+            };
+        };
+    };
+    treatments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TreatmentResponse"][];
+                };
+            };
+        };
+    };
+    createTreatment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TreatmentDetailsRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TreatmentResponse"];
                 };
             };
         };
@@ -300,6 +1194,210 @@ export interface operations {
             };
         };
     };
+    approveSameDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SameDayApprovalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SameDayApprovalResponse"];
+                };
+            };
+        };
+    };
+    rooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoomResponse"][];
+                };
+            };
+        };
+    };
+    createRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRoomRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoomResponse"];
+                };
+            };
+        };
+    };
+    devices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeviceResponse"][];
+                };
+            };
+        };
+    };
+    createDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeviceResponse"];
+                };
+            };
+        };
+    };
+    closures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClosureResponse"][];
+                };
+            };
+        };
+    };
+    createClosure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateClosureRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClosureResponse"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientDetailsRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClientResponse"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchClientsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClientResponse"][];
+                };
+            };
+        };
+    };
     changePassword: {
         parameters: {
             query?: never;
@@ -346,6 +1444,234 @@ export interface operations {
             };
         };
     };
+    list_1: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AppointmentResponse"][];
+                };
+            };
+        };
+    };
+    hold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HoldRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AppointmentResponse"];
+                };
+            };
+        };
+    };
+    noShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AppointmentResponse"];
+                };
+            };
+        };
+    };
+    confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AppointmentResponse"];
+                };
+            };
+        };
+    };
+    complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AppointmentResponse"];
+                };
+            };
+        };
+    };
+    checkIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AppointmentResponse"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AppointmentResponse"];
+                };
+            };
+        };
+    };
+    absences: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AbsenceResponse"][];
+                };
+            };
+        };
+    };
+    createAbsence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAbsenceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AbsenceResponse"];
+                };
+            };
+        };
+    };
+    availability: {
+        parameters: {
+            query: {
+                treatmentId: number;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SlotResponse"][];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -366,7 +1692,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 page?: number;
@@ -386,6 +1712,46 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["AuditPage"];
                 };
+            };
+        };
+    };
+    deleteClosure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteAbsence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -41,12 +41,16 @@ Backend packages are by feature, not by layer:
 ## Domain model
 
 - **Staff**: name, roles (a set: ADMIN, RECEPTION, DOCTOR, NURSE; one person can hold several), active
-- **Client**: first/last name, phone, instagram handle, email, preferred_language (sr, en, ru; default sr), contact consent + timestamp
+- **Client**: first/last name, phone, instagram handle, email, preferred_language (sr, en, ru; default sr),
+  reminder consent and marketing consent (each a timestamp, null = not given)
 - **Treatment**: name, duration_min, buffer_min (cleaning/sterilisation after; blocks room and device),
-  staff_buffer_min (default 5; blocks the staff member), performed_by role,
-  required room type, required device type (nullable), requires_prior_consultation
+  staff_buffer_min (default 5; blocks the staff member), performed_by roles (any one of them),
+  required room type, required device type (nullable), consultation (yes/no), requires_prior_consultation
 - **Room**: name, room type
-- **Device**: name, device type, home room (nullable)
+- **Device**: name, device type, home room (the only room it is used in; null = can be moved)
+- **WorkingHours** (weekly shifts per staff member, clinic time), **Absence** (staff member, from, to),
+  **Closure** (whole days on which the clinic is closed)
+- **SameDayApproval**: client, treatment, day, approved_by, approved_at
 - **Appointment**: client, treatment, staff, room, device (nullable), starts_at, ends_at,
   blocked_until (= ends_at + buffer_min, for room and device), staff_blocked_until
   (= ends_at + staff_buffer_min), both set on create/update, status, source
@@ -63,16 +67,21 @@ Backend packages are by feature, not by layer:
 1. **No overlaps, enforced in the database.** PostgreSQL EXCLUDE constraints (btree_gist)
    on `tstzrange(starts_at, blocked_until)` per room and per device, and on
    `tstzrange(starts_at, staff_blocked_until)` per staff member,
-   for statuses HELD, CONFIRMED, CHECKED_IN. The cleaning buffer never blocks the staff member.
+   for statuses HELD, CONFIRMED, CHECKED_IN, COMPLETED. The cleaning buffer never blocks the staff
+   member. Completing a visit restarts both buffers from the real end, so a room is never free before
+   it is clean; after a late finish they stop at the next appointment.
    Java checks first for a friendly message, but the constraint is the source of truth.
    Map the constraint violation to HTTP 409 with a clear Serbian message.
 2. **Holds.** Offering a slot creates a HELD appointment for 10 minutes. A scheduled job
    marks expired holds EXPIRED. Whoever confirms first gets the slot.
+   Every booking also releases lapsed holds first, so they never block a slot until the job runs.
 3. **Availability** = staff working hours minus appointments, for a staff member with the
    right role, a free room of the right type and a free device of the right type, at the
    same time, including the buffers (buffer_min for room and device, staff_buffer_min for staff).
-4. **New clients start with a consultation** when the treatment requires it.
-5. **Two treatments on the same day for one client** need doctor approval.
+4. **New clients start with a consultation** when the treatment requires it: the client needs a
+   COMPLETED appointment for a treatment marked as consultation.
+5. **Two treatments on the same day for one client** need doctor approval, stored per client,
+   treatment and day. A consultation counts as a treatment here.
 6. **AI never sends anything by itself.** It writes `ai_draft`; a staff member approves
    and sends. Approval is stored (who, when).
 7. **Medical messages go to a doctor.** Anything about symptoms, reactions, pain,
@@ -87,7 +96,7 @@ Backend packages are by feature, not by layer:
 
 - Health-related data: least privilege by role; RECEPTION does not see message content
   marked MEDICAL beyond the preview, DOCTOR does.
-- Never log message bodies, phone numbers or names. Log ids.
+- Never log message bodies, phone numbers or names. Log ids. Never put them in a URL either.
 - Secrets only from environment variables, never in code or `application.yml`.
 - Times stored as `timestamptz` in UTC, shown in Europe/Belgrade.
 - Hosting must be in the EU.

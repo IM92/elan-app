@@ -30,14 +30,28 @@ export function AuditPage() {
 
   function display(field: string, value: string | null) {
     if (value === null || value === '') return t('audit.none')
-    if (field === 'active') return value === 'true' ? t('audit.yes') : t('audit.no')
-    if (field === 'roles') {
-      return value
-        .split(', ')
-        .map((role) => t(`roles.${role}`))
-        .join(', ')
+    switch (field) {
+      case 'active':
+        return value === 'true' ? t('audit.yes') : t('audit.no')
+      case 'roles':
+        return value
+          .split(', ')
+          .map((role) => t(`roles.${role}`))
+          .join(', ')
+      case 'staffId':
+        return names.get(Number(value)) ?? value
+      case 'status':
+        return t(`appointmentStatus.${value}`)
+      case 'preferredLanguage':
+        return t(`languages.${value}`)
+      case 'startsAt':
+      case 'endsAt':
+      case 'reminderConsentAt':
+      case 'marketingConsentAt':
+        return dateTime.format(new Date(value))
+      default:
+        return value
     }
-    return value
   }
 
   return (
@@ -65,7 +79,7 @@ export function AuditPage() {
                   </td>
                   <td className="px-4 py-3">
                     {t(`audit.actions.${entry.action}`)}: {t(`audit.entities.${entry.entityType}`)},{' '}
-                    {names.get(entry.entityId)}
+                    {entry.entityType === 'STAFF' ? names.get(entry.entityId) : `br. ${entry.entityId}`}
                   </td>
                   <td className="px-4 py-3">
                     {Object.entries(entry.changes).map(([field, change]) => (

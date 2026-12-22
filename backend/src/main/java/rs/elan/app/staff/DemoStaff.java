@@ -4,12 +4,14 @@ import java.util.Set;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /** Invented people for local development. All share the password in ELAN_DEMO_PASSWORD. */
 @Component
 @Profile("dev")
+@Order(1)
 class DemoStaff implements ApplicationRunner {
 
     private final StaffRepository repository;

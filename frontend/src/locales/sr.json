@@ -52,6 +52,16 @@
     "DOCTOR": "Lekar",
     "NURSE": "Medicinska sestra"
   },
+  "languages": { "sr": "srpski", "en": "engleski", "ru": "ruski" },
+  "appointmentStatus": {
+    "HELD": "Čeka potvrdu",
+    "CONFIRMED": "Potvrđen",
+    "CHECKED_IN": "Klijent je stigao",
+    "COMPLETED": "Završen",
+    "CANCELLED": "Otkazan",
+    "NO_SHOW": "Klijent nije došao",
+    "EXPIRED": "Istekao"
+  },
   "audit": {
     "when": "Vreme",
     "who": "Ko",
@@ -67,13 +77,33 @@
       "UPDATED": "Izmenjeno",
       "PASSWORD_CHANGED": "Promenjena lozinka"
     },
-    "entities": { "STAFF": "osoblje" },
+    "entities": {
+      "STAFF": "osoblje",
+      "CLIENT": "klijent",
+      "APPOINTMENT": "termin",
+      "SAME_DAY_APPROVAL": "odobrenje za isti dan"
+    },
     "fields": {
       "username": "Korisničko ime",
       "firstName": "Ime",
       "lastName": "Prezime",
       "roles": "Uloge",
-      "active": "Aktivan"
+      "active": "Aktivan",
+      "phone": "Telefon",
+      "instagram": "Instagram",
+      "email": "Imejl",
+      "preferredLanguage": "Jezik",
+      "reminderConsentAt": "Saglasnost za podsetnike",
+      "marketingConsentAt": "Saglasnost za marketing",
+      "clientId": "Klijent br.",
+      "treatmentId": "Tretman br.",
+      "staffId": "Osoba",
+      "roomId": "Soba br.",
+      "deviceId": "Aparat br.",
+      "startsAt": "Početak",
+      "endsAt": "Kraj",
+      "status": "Status",
+      "day": "Dan"
     },
     "newer": "Novije",
     "older": "Starije",

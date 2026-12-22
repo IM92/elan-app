@@ -49,7 +49,6 @@
     <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
-      <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>org.springdoc</groupId>
@@ -84,6 +83,14 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- Not UTC and not Belgrade, so that code relying on the machine's own time zone fails. -->
+          <argLine>-Duser.timezone=America/New_York</argLine>
+        </configuration>
       </plugin>
     </plugins>
   </build>
