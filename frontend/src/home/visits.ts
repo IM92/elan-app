@@ -12,6 +12,9 @@ type Source = VisitStepRequest['source']
 /** The server forgets a page that has not reported for 75 seconds. */
 const REPORT_MS = 30_000
 
+/** Kept from the start, because the pages that follow have addresses of their own, without the tags of the link. */
+const ARRIVED_AT = location.href
+
 /** Lives as long as the open page, so each step counts once per visit. */
 const counted = new Set<Step>()
 
@@ -60,14 +63,14 @@ export function isNewVisit(navigation: string | undefined, address: string, refe
 export function countStep(step: Step) {
   if (counted.has(step)) return
   counted.add(step)
-  const body: VisitStepRequest = { step, source: sourceOf(location.href, document.referrer, navigator.userAgent) }
+  const body: VisitStepRequest = { step, source: sourceOf(ARRIVED_AT, document.referrer, navigator.userAgent) }
   report('/api/public/visits', body)
 }
 
 export function useVisit() {
   useEffect(() => {
     const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
-    if (isNewVisit(navigation?.type, location.href, document.referrer)) countStep('VISIT')
+    if (isNewVisit(navigation?.type, ARRIVED_AT, document.referrer)) countStep('VISIT')
 
     // Closing the page counts as a change to hidden as well.
     const reportNow = () => reportOpen(document.visibilityState === 'visible')

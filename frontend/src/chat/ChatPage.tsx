@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { ChatAnswered, ChatMessage, ChatStarted } from '../api/schema'
-import { Choice, primaryButton, secondaryButton } from '../components/ui'
+import { primaryButton, secondaryButton } from '../components/ui'
+import { LANGUAGES, type Language } from '../languages'
 import texts from '../locales/chat.json'
-
-type Language = keyof typeof texts
 
 /** Staff can answer at any time, so the page keeps looking for new messages. */
 const POLL_MS = 4000
@@ -22,12 +21,20 @@ export function ChatPage() {
 }
 
 /** Fills the space its class gives it. With onClose it is a panel on another page. */
-export function Chat({ className, onClose, onBooked }: { className: string; onClose?: () => void; onBooked?: () => void }) {
+export function Chat(props: {
+  className: string
+  /** The language of the page around it. The visitor can choose another one for the chat. */
+  pageLanguage?: Language
+  onClose?: () => void
+  onBooked?: () => void
+}) {
+  const { className, pageLanguage = 'sr', onClose, onBooked } = props
   const [session, setSession] = useState<Session | null>(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
     return stored ? (JSON.parse(stored) as Session) : null
   })
-  const [language, setLanguage] = useState<Language>(session?.language ?? 'sr')
+  const [chosen, setChosen] = useState<Language>()
+  const language = session?.language ?? chosen ?? pageLanguage
   const t = texts[language]
   const Title = onClose ? 'h2' : 'h1'
 
@@ -54,11 +61,11 @@ export function Chat({ className, onClose, onBooked }: { className: string; onCl
           )}
         </div>
       </header>
-      <p className="border-b border-amber-600 bg-amber-100 px-5 py-2 text-sm font-medium text-amber-950">{t.test}</p>
+      <p className="bg-black px-5 py-2 text-center text-sm text-white">{t.test}</p>
       {session ? (
         <Conversation key={session.token} session={session} onLost={() => change(null)} onBooked={onBooked} />
       ) : (
-        <Start language={language} onLanguage={setLanguage} onStarted={(token) => change({ token, language })} />
+        <Start language={language} onLanguage={setChosen} onStarted={(token) => change({ token, language })} />
       )}
     </div>
   )
@@ -80,16 +87,20 @@ function Start(props: { language: Language; onLanguage: (language: Language) => 
   return (
     <div className="space-y-6 p-5">
       <h2 className="font-display text-3xl font-semibold">{t.title}</h2>
-      <Choice<Language>
-        label="Jezik / Language / Язык"
-        value={props.language}
-        onChange={props.onLanguage}
-        options={[
-          { value: 'sr', label: 'Srpski' },
-          { value: 'en', label: 'English' },
-          { value: 'ru', label: 'Русский' },
-        ]}
-      />
+      <div role="group" aria-label="Jezik / Language / Язык / Мова" className="grid grid-cols-2 gap-2">
+        {LANGUAGES.map(({ language, name }) => (
+          <button
+            key={language}
+            type="button"
+            lang={language}
+            aria-pressed={language === props.language}
+            className="min-h-11 rounded-lg border border-muted/40 px-2 font-medium text-primary hover:bg-blush aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white"
+            onClick={() => props.onLanguage(language)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       <p className="text-muted">{t.assistant}</p>
       {problem && (
         <p role="alert" className="font-medium text-danger">

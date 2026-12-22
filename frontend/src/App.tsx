@@ -9,7 +9,9 @@ import { Shell } from './components/Shell'
 import { LoadError, Loading } from './components/ui'
 import { BookingPage } from './home/BookingPage'
 import { HomePage } from './home/HomePage'
+import { pathIn } from './home/language'
 import { InboxPage } from './inbox/InboxPage'
+import { LANGUAGES } from './languages'
 import { sectionsFor, type Section } from './nav'
 import { OverviewPage } from './overview/OverviewPage'
 import { AuditPage } from './pages/AuditPage'
@@ -29,8 +31,12 @@ import { WaitlistPage } from './waitlist/WaitlistPage'
 export function App() {
   return (
     <Routes>
-      <Route index element={<HomePage />} />
-      <Route path="booking" element={<BookingPage />} />
+      {LANGUAGES.map(({ language }) => (
+        <Route key={language} path={pathIn(language, '/')}>
+          <Route index element={<HomePage />} />
+          <Route path="booking" element={<BookingPage />} />
+        </Route>
+      ))}
       <Route path="chat" element={<ChatPage />} />
       <Route path="*" element={<StaffApp />} />
     </Routes>

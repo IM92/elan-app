@@ -41,9 +41,9 @@ Backend packages are by feature, not by layer:
 ## Domain model
 
 - **Staff**: name, roles (a set: ADMIN, RECEPTION, DOCTOR, NURSE; one person can hold several), active
-- **Client**: first/last name, phone, instagram handle, email, preferred_language (sr, en, ru; default sr),
+- **Client**: first/last name, phone, instagram handle, email, preferred_language (sr, en, ru, uk = Ukrainian; default sr),
   reminder consent and marketing consent (each a timestamp, null = not given)
-- **Treatment**: name, duration_min, buffer_min (cleaning/sterilisation after; blocks room and device),
+- **Treatment**: name (Serbian), name_en, name_ru, name_uk (nullable, for the website), duration_min, buffer_min (cleaning/sterilisation after; blocks room and device),
   staff_buffer_min (default 5; blocks the staff member), performed_by roles (any one of them),
   required room type, required device type (nullable), consultation (yes/no), requires_prior_consultation
 - **Room**: name, room type
@@ -175,7 +175,7 @@ implementation for dev and tests. Never call real external APIs from tests.
   leads back to the waitlist, except in the dev profile (`elan.booking-preview`), where the home page links to it as a
   demo that books in the trial database. Booking is for new clients only and goes
   through the same service as the reception; a known phone number is sent to the reception. The setting does not
-  change what the chatbot can book. Both pages share `SiteFrame`, which also holds the links between them. Texts in
+  change what the chatbot can book. Both pages share `SiteFrame`, links between them come from `useHome()`. Texts in
   square brackets (prices, address, hours) wait for the clinic, and so does its approval of the pictures and the
   doctor's biography.
 - **Phone verification** (`PhoneVerification`): the booking calendar sends a code by SMS and books only with it. A code is
@@ -199,8 +199,13 @@ implementation for dev and tests. Never call real external APIs from tests.
 - Code, identifiers, commits and API in English. Staff UI text in Serbian
   (Latin script) only for now, in translation files.
 - Client-facing texts (reminders, confirmations, waitlist replies) live in per-language templates
-  (sr, en, ru), chosen by the client's preferred_language. Russian is pending confirmation from the
-  clinic, but is designed for from the start.
+  (sr, en, ru, uk), chosen by the client's preferred_language. Russian and Ukrainian are pending confirmation
+  from the clinic.
+- The public pages exist in the same four languages, one file each (`home.*.json`, `chat.json`; a test finds missing
+  texts). The address says the language: `/` is Serbian, `/en`, `/ru` and `/uk` the others. Components take texts,
+  language and server access from `useHome()`. Under `/api/public` problems are explained in the language of
+  `Accept-Language` (`messages_*.properties`); staff always get Serbian.
+- A new language needs its own medical words in `MedicalWords` and `MessageSorter` before clients may use it.
 - Flyway: never edit a migration that has been applied; add a new one.
 - DTOs are records; never expose JPA entities from controllers.
 - Errors as RFC 7807 problem details.
@@ -213,7 +218,8 @@ implementation for dev and tests. Never call real external APIs from tests.
 Matches the ÉLAN brand, kept calm for all-day use:
 - Burgundy #4A0E18 (sidebar), #6B1322 (primary buttons, links), blush #F2DFDC,
   background #FBF8F8, text #2A1417, muted #6A4347
-- Cormorant Garamond only for the logo and screen titles; Figtree for everything else
+- Cormorant Garamond only for the logo and screen titles; Figtree for everything else.
+  Neither Figtree nor Gloock has Cyrillic letters, so Onest and Playfair Display stand in for those
 - Status colours differ in colour AND label: confirmed (neutral), waiting (amber),
   urgent for doctor (red with icon) – urgent is never burgundy
 - The home page follows the clinic's Instagram instead: only burgundy #5A0016, white and black, Gloock for titles, arches,
