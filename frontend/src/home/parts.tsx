@@ -80,7 +80,7 @@ export function Problem({ error, fields = [] }: { error: Error | null; fields?: 
   )
 }
 
-/** Stands in for a clip the clinic has not sent yet. */
+/** Stands in for a picture or clip the clinic has not sent yet. */
 export function PictureSlot({ children, className }: { children: ReactNode; className: string }) {
   return (
     <div

@@ -211,6 +211,20 @@ export function HomePage() {
           </div>
         </section>
 
+        <section aria-label={t.founder.title} className="px-6 pb-18">
+          <div className={`${container} flex flex-wrap items-center gap-x-12 gap-y-8`}>
+            <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-4">
+              <SectionTitle>{t.founder.title}</SectionTitle>
+              <div>
+                <h3 className="font-home text-[34px] leading-tight">{t.founder.name}</h3>
+                <p className="mt-1 text-ink-muted">{t.founder.role}</p>
+              </div>
+              <p className="max-w-[36em]">{t.founder.bio}</p>
+            </div>
+            <PictureSlot className="aspect-4/5 max-w-[320px] min-w-0 flex-[1_1_260px]">{t.founder.photo}</PictureSlot>
+          </div>
+        </section>
+
         <section className="bg-sand py-18">
           <div className="mx-auto max-w-[1208px] space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 px-6">

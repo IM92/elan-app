@@ -99,6 +99,13 @@
     ],
     "opening": ["Otvaranje:", "uskoro"]
   },
+  "founder": {
+    "title": "Osnivač",
+    "photo": "[FOTOGRAFIJA OSNIVAČA]",
+    "name": "Nemanja Ivanišević",
+    "role": "Osnivač ÉLAN Instituta",
+    "bio": "Osnivač je i @premier_pharm i @aesthecast, kao i suosnivač i kreativni direktor @danahome."
+  },
   "instagram": {
     "title": "Sa našeg Instagrama",
     "post": "Objava sa Instagrama: crtež tretmana lica aparatom",
