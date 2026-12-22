@@ -124,8 +124,8 @@ Instagram, WhatsApp, SMS and the AI model each sit behind an interface in `integ
 (`InstagramClient`, `WhatsAppClient`, `SmsClient`, `ReplyDraftService`, `ChatAssistant`) with a fake
 implementation for dev and tests. Never call real external APIs from tests.
 
-- **Reminders** go through a `ReminderChannel` interface: WhatsApp as the main channel and SMS as the
-  fallback is the proposal, to be confirmed before reminders are built (Viber is left out for now).
+- **Reminders** go through a `ReminderChannel` interface, over WhatsApp, SMS and email (Viber is left out for
+  now). WhatsApp first with SMS as the fallback is the proposal, to be confirmed before reminders are built.
 - **Instagram, WhatsApp and SMS** are not connected yet. With `elan.channels.simulated` (dev profile) staff type in test
   messages in the inbox and answers go nowhere; without it sending fails instead of pretending. A real webhook only
   has to verify the sender and call `ChannelService.receive`. Nobody but staff answers there. Staff can answer
