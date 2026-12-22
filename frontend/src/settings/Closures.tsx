@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { ClosureResponse, CreateClosureRequest } from '../api/schema'
+import { ImpossibleNotice } from '../calendar/Attention'
 import { Field, fieldError, FormError, LoadError, Loading, primaryButton, secondaryButton } from '../components/ui'
 import { formatLongDay } from '../time'
 
@@ -15,7 +16,7 @@ export function Closures() {
 
   const closures = useQuery({ queryKey: ['closures'], queryFn: () => api.get<ClosureResponse[]>('/api/closures') })
   const refresh = () =>
-    Promise.all(['closures', 'working-times'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })))
+    Promise.all(['closures', 'working-times', 'appointments'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })))
 
   const add = useMutation({
     mutationFn: (body: CreateClosureRequest) => api.post<ClosureResponse>('/api/closures', body),
@@ -62,6 +63,7 @@ export function Closures() {
         </ul>
       )}
       <FormError error={remove.error} />
+      <ImpossibleNotice />
       <form onSubmit={submit} className="space-y-5">
         <h2 className="text-lg font-semibold">{t('settings.addClosure')}</h2>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -92,7 +94,7 @@ export function Closures() {
           value={reason}
           onChange={(event) => setReason(event.target.value)}
         />
-        <p className="text-sm text-muted">{t('settings.bookedStay')}</p>
+        <p className="text-sm text-muted">{t('workingTime.bookedListed')}</p>
         <FormError error={add.error} />
         <button type="submit" className={primaryButton} disabled={add.isPending}>
           {t('common.add')}

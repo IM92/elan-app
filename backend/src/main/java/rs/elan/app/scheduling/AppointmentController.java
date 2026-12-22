@@ -1,6 +1,7 @@
 package rs.elan.app.scheduling;
 
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
@@ -47,7 +48,19 @@ class AppointmentController {
     record MoveRequest(
             @NotNull(message = "{validation.required}") Long staffId,
             @NotNull(message = "{validation.required}") Instant startsAt,
-            @NotNull(message = "{validation.required}") Long version) {
+            @NotNull(message = "{validation.required}") Long version,
+            @Schema(description = "True when the client already knows; left out means that somebody has to tell them")
+            Boolean clientInformed) {
+    }
+
+    record CancelRequest(
+            @Schema(description = "True when it is the client who cancels, so nobody has to tell them")
+            boolean byClient) {
+    }
+
+    record ClientNoticeResponse(String clientName, @Schema(types = {"string", "null"}) String phone,
+            @Schema(description = "Ready to be read out or sent, in the client's language") String text,
+            @Schema(description = "The free slots that the text names") List<SlotResponse> offers) {
     }
 
     record SameDayApprovalRequest(
@@ -68,11 +81,18 @@ class AppointmentController {
     private final AvailabilityService availability;
     private final BookingService bookings;
     private final SummaryService summaries;
+    private final ClientNoticeService notices;
 
-    AppointmentController(AvailabilityService availability, BookingService bookings, SummaryService summaries) {
+    AppointmentController(AvailabilityService availability, BookingService bookings, SummaryService summaries,
+            ClientNoticeService notices) {
         this.availability = availability;
         this.bookings = bookings;
         this.summaries = summaries;
+        this.notices = notices;
+    }
+
+    private static SlotResponse toResponse(Slot slot) {
+        return new SlotResponse(slot.startsAt(), slot.staff().getId(), slot.staff().getFullName());
     }
 
     @GetMapping("/availability")
@@ -82,7 +102,7 @@ class AppointmentController {
             @Parameter(description = "The appointment being moved; its own slot counts as free")
             @RequestParam(required = false) Long movingAppointmentId) {
         return availability.freeSlots(treatmentId, new DateRange(from, to), movingAppointmentId).stream()
-                .map(slot -> new SlotResponse(slot.startsAt(), slot.staff().getId(), slot.staff().getFullName()))
+                .map(AppointmentController::toResponse)
                 .toList();
     }
 
@@ -119,6 +139,35 @@ class AppointmentController {
         return bookings.markSeen(id);
     }
 
+    /** Confirmed, but the person is not working then or the clinic is closed. */
+    @GetMapping("/appointments/impossible")
+    @PreAuthorize(CAN_BOOK)
+    List<AppointmentResponse> impossible() {
+        return notices.impossible();
+    }
+
+    /** Cancelled or moved by the clinic, and the client has not been told yet. */
+    @GetMapping("/appointments/to-inform")
+    @PreAuthorize(CAN_BOOK)
+    List<AppointmentResponse> toInform() {
+        return notices.toInform();
+    }
+
+    /** What to tell the client about this appointment. Nothing is sent. */
+    @GetMapping("/appointments/{id}/client-notice")
+    @PreAuthorize(CAN_BOOK)
+    ClientNoticeResponse clientNotice(@PathVariable long id) {
+        var notice = notices.noticeFor(id);
+        return new ClientNoticeResponse(notice.client().getFullName(), notice.client().getPhone(), notice.text(),
+                notice.offers().stream().map(AppointmentController::toResponse).toList());
+    }
+
+    @PostMapping("/appointments/{id}/informed")
+    @PreAuthorize(CAN_BOOK)
+    AppointmentResponse informed(@PathVariable long id) {
+        return bookings.markInformed(id);
+    }
+
     @GetMapping("/appointments/summary")
     @PreAuthorize("hasRole('ADMIN')")
     AppointmentSummary summary(@RequestParam LocalDate from, @RequestParam LocalDate to) {
@@ -143,7 +192,8 @@ class AppointmentController {
     @PutMapping("/appointments/{id}/slot")
     @PreAuthorize(CAN_BOOK)
     AppointmentResponse move(@PathVariable long id, @Valid @RequestBody MoveRequest request) {
-        return bookings.move(id, request.staffId(), request.startsAt(), request.version());
+        return bookings.move(id, request.staffId(), request.startsAt(), request.version(),
+                Boolean.TRUE.equals(request.clientInformed()));
     }
 
     @PostMapping("/appointments/{id}/check-in")
@@ -160,8 +210,8 @@ class AppointmentController {
 
     @PostMapping("/appointments/{id}/cancel")
     @PreAuthorize(CAN_BOOK)
-    AppointmentResponse cancel(@PathVariable long id) {
-        return bookings.cancel(id);
+    AppointmentResponse cancel(@PathVariable long id, @RequestBody(required = false) CancelRequest request) {
+        return bookings.cancel(id, request != null && request.byClient());
     }
 
     @PostMapping("/appointments/{id}/no-show")

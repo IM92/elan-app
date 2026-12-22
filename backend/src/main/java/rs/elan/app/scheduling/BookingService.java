@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -73,11 +74,11 @@ class BookingService {
                 .map(AppointmentResponse::of).toList();
     }
 
-    /** What clients booked themselves and nobody at the reception has noticed yet. */
+    /** What clients booked, moved or cancelled themselves and nobody at the reception has noticed yet. */
     @Transactional(readOnly = true)
     List<AppointmentResponse> unseen() {
-        return appointments.findAllByUnseenTrueAndStatusAndEndsAtAfterOrderByStartsAt(CONFIRMED, clock.instant())
-                .stream().map(AppointmentResponse::of).toList();
+        return appointments.findUnseen(clock.instant()).stream()
+                .map(AppointmentResponse::of).toList();
     }
 
     AppointmentResponse markSeen(long id) {
@@ -85,6 +86,14 @@ class BookingService {
         Appointment appointment = find(id);
         Map<String, String> before = appointment.snapshot();
         appointment.markSeen();
+        return save(appointment, before);
+    }
+
+    AppointmentResponse markInformed(long id) {
+        startChange();
+        Appointment appointment = find(id);
+        Map<String, String> before = appointment.snapshot();
+        appointment.markInformed();
         return save(appointment, before);
     }
 
@@ -138,9 +147,29 @@ class BookingService {
         return changeStatus(find(id), CHECKED_IN, CONFIRMED);
     }
 
-    AppointmentResponse cancel(long id) {
+    /** {@code clientInformed} is false when the clinic cancels and still has to tell the client. */
+    AppointmentResponse cancel(long id, boolean clientInformed) {
         startChange();
-        return changeStatus(find(id), CANCELLED, HELD, CONFIRMED, CHECKED_IN);
+        Appointment appointment = find(id);
+        requireStatus(appointment, HELD, CONFIRMED, CHECKED_IN);
+        Map<String, String> before = appointment.snapshot();
+        if (appointment.getStatus() == CONFIRMED) {
+            appointment.changedByClinic(clientInformed);
+        }
+        appointment.changeStatus(CANCELLED);
+        return save(appointment, before);
+    }
+
+    AppointmentResponse cancelByClient(long id) {
+        startChange();
+        Appointment appointment = find(id);
+        requireStatus(appointment, HELD, CONFIRMED);
+        Map<String, String> before = appointment.snapshot();
+        if (appointment.getStatus() == CONFIRMED) {
+            appointment.changedByClient(ClientAction.CANCELLED);
+        }
+        appointment.changeStatus(CANCELLED);
+        return save(appointment, before);
     }
 
     AppointmentResponse markNoShow(long id) {
@@ -173,8 +202,21 @@ class BookingService {
         return save(appointment, before);
     }
 
-    /** Moves a held or confirmed appointment to another time or person; a hold keeps its deadline. */
-    AppointmentResponse move(long id, long staffId, Instant startsAt, long version) {
+    /**
+     * Moves a held or confirmed appointment to another time or person; a hold keeps its deadline.
+     * {@code clientInformed} is false when somebody still has to tell the client.
+     */
+    AppointmentResponse move(long id, long staffId, Instant startsAt, long version, boolean clientInformed) {
+        return move(id, staffId, startsAt, version, appointment -> appointment.changedByClinic(clientInformed));
+    }
+
+    AppointmentResponse moveByClient(long id, long staffId, Instant startsAt, long version) {
+        return move(id, staffId, startsAt, version,
+                appointment -> appointment.changedByClient(ClientAction.MOVED));
+    }
+
+    private AppointmentResponse move(long id, long staffId, Instant startsAt, long version,
+            Consumer<Appointment> whenConfirmed) {
         startChange();
         Appointment appointment = find(id);
         if (appointment.getVersion() != version) {
@@ -183,6 +225,9 @@ class BookingService {
         requireStatus(appointment, HELD, CONFIRMED);
         Map<String, String> before = appointment.snapshot();
         appointment.moveTo(findSlot(appointment.getClient(), appointment.getTreatment(), staffId, startsAt, id));
+        if (appointment.getStatus() == CONFIRMED) {
+            whenConfirmed.accept(appointment);
+        }
         return save(appointment, before);
     }
 

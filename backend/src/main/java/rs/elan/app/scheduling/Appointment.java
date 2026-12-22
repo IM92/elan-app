@@ -60,8 +60,15 @@ public class Appointment {
     @ManyToOne(fetch = FetchType.LAZY)
     private Staff createdBy;
 
-    /** Booked by the client without us, and nobody at the reception has noticed it yet. */
+    /** The client booked, moved or cancelled without us, and nobody at the reception has noticed it yet. */
     private boolean unseen;
+
+    /** What the client did last without us; null when it was never anything. */
+    @Enumerated(EnumType.STRING)
+    private ClientAction clientAction;
+
+    /** The clinic cancelled or moved it, and nobody has told the client yet. */
+    private boolean informClient;
 
     @Version
     private long version;
@@ -77,6 +84,7 @@ public class Appointment {
         appointment.source = source;
         appointment.createdBy = createdBy;
         appointment.unseen = createdBy == null;
+        appointment.clientAction = createdBy == null ? ClientAction.BOOKED : null;
         appointment.status = AppointmentStatus.HELD;
         appointment.expiresAt = expiresAt;
         appointment.moveTo(slot);
@@ -102,6 +110,22 @@ public class Appointment {
         unseen = false;
     }
 
+    /** The client moved or cancelled a confirmed appointment, so the reception has to hear about it. */
+    void changedByClient(ClientAction action) {
+        clientAction = action;
+        unseen = true;
+        informClient = false;
+    }
+
+    /** The clinic moved or cancelled a confirmed appointment. */
+    void changedByClinic(boolean clientInformed) {
+        informClient = !clientInformed;
+    }
+
+    void markInformed() {
+        informClient = false;
+    }
+
     /** Replaces the planned end with the real one. */
     void finishedAt(Instant endsAt, Instant blockedUntil, Instant staffBlockedUntil) {
         this.endsAt = endsAt;
@@ -124,6 +148,8 @@ public class Appointment {
         fields.put("endsAt", endsAt.toString());
         fields.put("status", status.name());
         fields.put("unseen", String.valueOf(unseen));
+        fields.put("clientAction", clientAction == null ? null : clientAction.name());
+        fields.put("informClient", String.valueOf(informClient));
         return fields;
     }
 
@@ -181,6 +207,14 @@ public class Appointment {
 
     public boolean isUnseen() {
         return unseen;
+    }
+
+    ClientAction getClientAction() {
+        return clientAction;
+    }
+
+    public boolean isInformClient() {
+        return informClient;
     }
 
     public long getVersion() {

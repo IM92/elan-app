@@ -92,7 +92,7 @@ public class ClientBooking {
         bookings.expireHolds();
         for (Appointment appointment : open(clientId)) {
             if (appointment.getStatus() == HELD) {
-                bookings.cancel(appointment.getId());
+                bookings.cancelByClient(appointment.getId());
             }
         }
         if (open(clientId).size() >= MAX_UPCOMING) {
@@ -133,12 +133,12 @@ public class ClientBooking {
     public OwnAppointment move(long clientId, long appointmentId, long staffId, Instant startsAt) {
         requireNotice(startsAt);
         Appointment appointment = requireUpcoming(clientId, appointmentId);
-        return of(bookings.move(appointmentId, staffId, startsAt, appointment.getVersion()));
+        return of(bookings.moveByClient(appointmentId, staffId, startsAt, appointment.getVersion()));
     }
 
     public void cancel(long clientId, long appointmentId) {
         requireUpcoming(clientId, appointmentId);
-        bookings.cancel(appointmentId);
+        bookings.cancelByClient(appointmentId);
     }
 
     private List<Appointment> open(long clientId) {

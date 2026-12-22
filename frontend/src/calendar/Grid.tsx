@@ -121,7 +121,7 @@ function AppointmentBlock(props: { block: Block; grouping: Grouping; top: number
           {formatTime(appointment.startsAt)} {appointment.clientName}
         </span>
         <span className="block truncate">
-          {appointment.unseen && <strong>{t('appointment.new')} · </strong>}
+          {appointment.unseen && <strong>{t(`clientActions.${appointment.clientAction ?? 'BOOKED'}`)} · </strong>}
           {t(`appointmentStatus.${appointment.status}`)}, {appointment.treatmentName}
         </span>
         {visitHeight >= THREE_LINES_PX && (

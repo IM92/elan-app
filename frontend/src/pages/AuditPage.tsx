@@ -28,6 +28,7 @@ export function AuditPage() {
     if (value === null || value === '') return t('audit.none')
     switch (field) {
       case 'active':
+      case 'informClient':
         return value === 'true' ? t('audit.yes') : t('audit.no')
       case 'roles':
         return value
@@ -41,6 +42,8 @@ export function AuditPage() {
         return t(entity === 'WAITLIST_ENTRY' ? `waitlist.statuses.${value}` : `appointmentStatus.${value}`)
       case 'aiDraft':
         return t(`audit.aiDraft.${value}`)
+      case 'clientAction':
+        return t(`clientActions.${value}`)
       case 'category':
         return t(`inbox.categories.${value}`)
       case 'preferredLanguage':

@@ -10,7 +10,12 @@ record AppointmentResponse(long id, long clientId, String clientName, long treat
         Instant startsAt, Instant endsAt, Instant blockedUntil, Instant staffBlockedUntil,
         AppointmentStatus status, @Schema(types = {"string", "null"}) Instant expiresAt,
         AppointmentSource source,
-        @Schema(description = "Booked by the client, and nobody at the reception has noticed it yet") boolean unseen,
+        @Schema(description = "Booked, moved or cancelled by the client, and nobody at the reception has noticed it yet")
+        boolean unseen,
+        @Schema(types = {"string", "null"}, description = "What the client did last without the reception")
+        ClientAction clientAction,
+        @Schema(description = "Cancelled or moved by the clinic, and nobody has told the client yet")
+        boolean informClient,
         long version) {
 
     static AppointmentResponse of(Appointment a) {
@@ -20,6 +25,6 @@ record AppointmentResponse(long id, long clientId, String clientName, long treat
                 a.getDevice() == null ? null : a.getDevice().getId(),
                 a.getDevice() == null ? null : a.getDevice().getName(), a.getStartsAt(), a.getEndsAt(),
                 a.getBlockedUntil(), a.getStaffBlockedUntil(), a.getStatus(), a.getExpiresAt(), a.getSource(),
-                a.isUnseen(), a.getVersion());
+                a.isUnseen(), a.getClientAction(), a.isInformClient(), a.getVersion());
     }
 }
