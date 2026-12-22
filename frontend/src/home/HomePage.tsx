@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { publicApi } from '../api/client'
 import type { WebsiteInfo } from '../api/schema'
@@ -15,7 +15,6 @@ import { linkButton, outlineButton, pickButton, PictureSlot, Problem, SectionTit
 import { WaitlistForm } from './WaitlistForm'
 
 const INSTAGRAM = 'https://www.instagram.com/elaninstitute/'
-const CHAT_OPENS_AFTER_MS = 10_000
 
 const NAV = [
   ['#cene', t.nav.prices],
@@ -34,9 +33,6 @@ const section = 'scroll-mt-20 px-6 py-18'
  */
 export function HomePage() {
   const [chatOpen, setChatOpen] = useState(false)
-  // The chat opens once by itself, but not over somebody who is already filling in the form or chatting,
-  // and not on a phone, where it would cover the page.
-  const [touched, setTouched] = useState(false)
   // In a demo before the opening, the whole page can be shown as it will be afterwards.
   const [previewing, setPreviewing] = useState(false)
   const [chosenId, setChosenId] = useState<number>()
@@ -44,17 +40,6 @@ export function HomePage() {
     queryKey: ['website', 'info'],
     queryFn: () => publicApi.get<WebsiteInfo>('/api/public/website'),
   })
-
-  useEffect(() => {
-    if (touched || !window.matchMedia('(min-width: 768px)').matches) return
-    const timer = setTimeout(() => setChatOpen(true), CHAT_OPENS_AFTER_MS)
-    return () => clearTimeout(timer)
-  }, [touched])
-
-  function showChat(open: boolean) {
-    setTouched(true)
-    setChatOpen(open)
-  }
 
   const preview = site.data?.bookingPreview ?? false
   const open = site.data?.bookingOpen || (preview && previewing)
@@ -118,7 +103,7 @@ export function HomePage() {
                 <a href="#cene" className={outlineButton}>
                   {t.intro.seePrices}
                 </a>
-                <button type="button" className={linkButton} onClick={() => showChat(true)}>
+                <button type="button" className={linkButton} onClick={() => setChatOpen(true)}>
                   {t.intro.question}
                 </button>
               </div>
@@ -127,7 +112,6 @@ export function HomePage() {
             <div
               id="zakazi"
               className="home-frame-light min-w-0 flex-[1_1_340px] scroll-mt-24 bg-white p-8"
-              onFocusCapture={() => setTouched(true)}
             >
               {preview && (
                 <div role="group" aria-label={t.preview.label} className="mb-6 grid grid-cols-2">
@@ -149,7 +133,7 @@ export function HomePage() {
                 </div>
               )}
               {chosen && open && (
-                <BookingForm treatments={treatments} chosen={chosen} onChoose={setChosenId} onChat={() => showChat(true)} />
+                <BookingForm treatments={treatments} chosen={chosen} onChoose={setChosenId} onChat={() => setChatOpen(true)} />
               )}
               {chosen && !open && <WaitlistForm treatments={treatments} chosen={chosen} onChoose={setChosenId} />}
             </div>
@@ -322,10 +306,10 @@ export function HomePage() {
       <div className="fixed right-4 bottom-4 z-20 max-w-[calc(100%-2rem)]">
         {chatOpen ? (
           <section aria-label={t.intro.question}>
-            <Chat className="h-[min(560px,calc(100dvh-7rem))] w-[380px] max-w-full border border-ink-line" onClose={() => showChat(false)} />
+            <Chat className="h-[min(560px,calc(100dvh-7rem))] w-[380px] max-w-full border border-ink-line" onClose={() => setChatOpen(false)} />
           </section>
         ) : (
-          <button type="button" className={`${wineButton} border border-sand`} onClick={() => showChat(true)}>
+          <button type="button" className={`${wineButton} border border-sand`} onClick={() => setChatOpen(true)}>
             {t.intro.question}
           </button>
         )}
