@@ -38,16 +38,25 @@ class DemoCatalog implements ApplicationRunner {
         catalog.createRoom("Ordinacija 1", "Ordinacija");
         catalog.createRoom("Ordinacija 2", "Ordinacija");
         Room laserRoom = catalog.createRoom("Laser soba", "Laser");
-        catalog.createDevice("Demo laser", "Laser", laserRoom.getId());
+        catalog.createDevice("Demo laser za epilaciju", "Laser za epilaciju", laserRoom.getId());
+        catalog.createDevice("Demo laser za kožu", "Laser za kožu", laserRoom.getId());
 
+        // Durations, roles and prior consultations are suggestions a doctor still has to confirm.
         Set<Role> doctor = Set.of(Role.DOCTOR);
-        catalog.createTreatment(new Treatment.Details("Konsultacija", 30, 5, 5, doctor, "Ordinacija", null, true, false));
-        catalog.createTreatment(new Treatment.Details("Tretman usana", 45, 15, 5, doctor, "Ordinacija", null, false,
-                true));
-        catalog.createTreatment(new Treatment.Details("Nega oko očiju", 30, 10, 5, Set.of(Role.DOCTOR, Role.NURSE),
-                "Ordinacija", null, false, false));
-        catalog.createTreatment(new Treatment.Details("Laser kože", 60, 20, 5, Set.of(Role.DOCTOR, Role.NURSE),
-                "Laser", "Laser", false, true));
+        Set<Role> doctorOrNurse = Set.of(Role.DOCTOR, Role.NURSE);
+        catalog.createTreatment(new Treatment.Details("Konsultacija", 30, 5, 5, doctor, "Ordinacija", null, true,
+                false));
+        inTreatmentRoom("Hijaluronski fileri", 45, 15, doctor, true);
+        inTreatmentRoom("Botoks", 30, 10, doctor, true);
+        inTreatmentRoom("Mezoterapija lica", 45, 10, doctor, true);
+        inTreatmentRoom("Biorevitalizacija", 30, 10, doctor, true);
+        inTreatmentRoom("PRP lica", 60, 15, doctor, true);
+        inTreatmentRoom("Hemijski piling", 45, 10, doctorOrNurse, false);
+        inTreatmentRoom("Medicinsko čišćenje lica", 60, 10, doctorOrNurse, false);
+        catalog.createTreatment(new Treatment.Details("Laserska epilacija", 60, 10, 5, doctorOrNurse, "Laser",
+                "Laser za epilaciju", false, false));
+        catalog.createTreatment(new Treatment.Details("Laser za fleke i kapilare", 45, 15, 5, doctor, "Laser",
+                "Laser za kožu", false, true));
 
         for (Staff person : staff.activeWithAnyRole(Set.of(Role.DOCTOR, Role.NURSE))) {
             List<WorkingHours> week = Stream.of(DayOfWeek.values())
@@ -56,5 +65,11 @@ class DemoCatalog implements ApplicationRunner {
                     .toList();
             workingTime.replaceWorkingHours(person.getId(), week);
         }
+    }
+
+    private void inTreatmentRoom(String name, int durationMin, int bufferMin, Set<Role> performedBy,
+            boolean requiresPriorConsultation) {
+        catalog.createTreatment(new Treatment.Details(name, durationMin, bufferMin, 5, performedBy, "Ordinacija", null,
+                false, requiresPriorConsultation));
     }
 }
