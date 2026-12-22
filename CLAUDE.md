@@ -25,7 +25,7 @@ CLAUDE.md
 ```
 
 Backend packages are by feature, not by layer:
-`scheduling`, `clients`, `messaging`, `waitlist`, `tasks`, `stock`, `staff`,
+`scheduling`, `clients`, `messaging`, `reminders`, `waitlist`, `tasks`, `stock`, `staff`,
 `analytics`, `audit`, `integrations`, `common`. Inside a feature: `*Controller`,
 `*Service`, `*Repository`, entities, and DTOs as Java records.
 
@@ -69,10 +69,13 @@ Backend packages are by feature, not by layer:
   photo (yes/no), external_id (the other app's id, so a repeated delivery is stored once),
   ai_draft (on a client's message: a suggestion not sent yet; on an answer: the suggestion it was made from),
   approved_by, sent_at
-- **Task**: title, note, for one staff member, one role or everyone, due date, created_by, done_by, done_at.
+- **Task**: title, note, for one staff member, one role or everyone, due date, created_by (null = the app
+  itself), done_by, done_at.
   People see tasks for them, for their roles, for everyone and their own; ADMIN sees all
 - **StockItem** (name, unit, minimum) with **StockBatch** (one delivery: quantity, expiry date). Low = usable quantity
   at or below the minimum; expired batches do not count; use takes what expires first
+- **Reminder**: appointment, kind (DAY_BEFORE, FIRST_VISIT), starts_at (the time it reminds of), status (SENDING, SENT,
+  RETRY, FAILED), channel, attempts. Unique per appointment, kind and time: never twice, but again after a move
 - **AuditLog**
 - **website_visit_count**: visits to the home page per day, source (INSTAGRAM, SEARCH, SOCIAL, REFERRAL,
   DIRECT, ADS) and step (VISIT, CHAT, WAITLIST, BOOKING). Totals only, nothing about single visitors
@@ -110,6 +113,7 @@ Backend packages are by feature, not by layer:
    a doctor returns the conversation to it.
 8. **Reminders**: 24 h before every appointment, plus 2 h before a client's first visit.
    Only to clients with a channel and consent, in the client's preferred_language.
+   Whoever books later than 24 h ahead is reminded at once, but not in the last 3 h.
 9. **Every change to an appointment, message approval or client record writes an
    AuditLog row** (who, what, when, old → new).
 
@@ -128,8 +132,13 @@ Instagram, WhatsApp, SMS and the AI model each sit behind an interface in `integ
 (`InstagramClient`, `WhatsAppClient`, `SmsClient`, `ReplyDraftService`, `ChatAssistant`) with a fake
 implementation for dev and tests. Never call real external APIs from tests.
 
-- **Reminders** go through a `ReminderChannel` interface, over WhatsApp, SMS and email (Viber is left out for
-  now). WhatsApp first with SMS as the fallback is the proposal, to be confirmed before reminders are built.
+- **Reminders** (`ReminderService`) go through a `ReminderChannel` interface: WhatsApp first, then SMS, then email (Viber
+  is left out). The next channel is tried only when the previous one certainly refused the message; when that is
+  unclear, nothing more is sent. After three failed attempts, or an unclear one, the reception gets a task to call.
+  The texts never name the treatment. `elan.reminders.enabled` stays off (dev profile: on, going nowhere) until a
+  channel is connected and the clinic has approved the texts. To settle when WhatsApp is connected: reminders need
+  message templates approved by Meta, and WhatsApp reports only later that a number has no WhatsApp, so the step to
+  SMS must then also follow that report.
 - **Instagram, WhatsApp and SMS** are not connected yet. With `elan.channels.simulated` (dev profile) staff type in test
   messages in the inbox and answers go nowhere; without it sending fails instead of pretending. A real webhook only
   has to verify the sender and call `ChannelService.receive`. Nobody but staff answers there. Staff can answer

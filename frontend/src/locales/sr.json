@@ -17,7 +17,6 @@
     "staff": "Osoblje",
     "audit": "Evidencija izmena"
   },
-  "comingSoon": "Ovaj deo aplikacije je u pripremi.",
   "login": {
     "title": "Prijava",
     "username": "Korisničko ime",
@@ -431,7 +430,8 @@
     "reopen": "Vrati u otvorene",
     "edit": "Izmeni",
     "delete": "Obriši",
-    "deleteYes": "Da, obriši zadatak"
+    "deleteYes": "Da, obriši zadatak",
+    "fromApp": "Aplikacija"
   },
   "stock": {
     "add": "Dodaj artikal",
@@ -520,5 +520,50 @@
     "source": "Odakle dolaze",
     "number": "Brojka na grafikonu",
     "nothing": "Za ovaj izbor još nema podataka."
+  },
+  "reminders": {
+    "title": "Podsetnik",
+    "disabled": "Podsetnici su isključeni.",
+    "noConsent": "Neće biti poslat: klijent nije dao saglasnost.",
+    "noContact": "Neće biti poslat: nema ni telefona ni imejla.",
+    "notYet": "Još nije poslat.",
+    "kinds": {
+      "DAY_BEFORE": "Dan ranije",
+      "FIRST_VISIT": "Pred prvu posetu"
+    },
+    "status": {
+      "SENDING": "slanje je u toku",
+      "SENT": "poslat, {{channel}}, {{when}}",
+      "RETRY": "nije prošao, pokušaćemo ponovo",
+      "FAILED": "nije potvrđen, pozovite klijenta"
+    },
+    "channels": {
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "imejl"
+    }
+  },
+  "overview": {
+    "now": "Čeka sada",
+    "unanswered": "Poruke bez odgovora",
+    "waitingSince": "najduže čeka od {{when}}",
+    "waitlist": "Lista čekanja",
+    "newEntries": "novih prijava: {{count}}",
+    "lowStock": "Treba naručiti",
+    "period": "Termini u periodu",
+    "periods": {
+      "week": "Ova nedelja",
+      "month": "Ovaj mesec",
+      "lastMonth": "Prošli mesec"
+    },
+    "booked": "Termini",
+    "completed": "završenih: {{count}}",
+    "noShows": "Nedolasci",
+    "noShowShare": "{{percent}}% od održanih i propuštenih",
+    "unclosed": "Nezatvoreni termini",
+    "unclosedHint": "Vreme je prošlo, a nije upisano kako su završeni.",
+    "rooms": "Zauzetost soba",
+    "roomsHint": "Zajedno sa čišćenjem, u odnosu na {{open}} radnog vremena klinike.",
+    "noRooms": "Još nema soba."
   }
 }

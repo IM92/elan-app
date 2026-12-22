@@ -38,6 +38,7 @@ class Task {
 
     private LocalDate dueOn;
 
+    /** Null when the app itself asked. */
     @ManyToOne
     @JoinColumn(name = "created_by")
     private Staff createdBy;
@@ -90,7 +91,7 @@ class Task {
 
     /** Changing and deleting is for whoever created the task, and for administrators. */
     boolean isManagedBy(Staff person) {
-        return createdBy.getId().equals(person.getId()) || person.getRoles().contains(Role.ADMIN);
+        return createdBy != null && createdBy.getId().equals(person.getId()) || person.getRoles().contains(Role.ADMIN);
     }
 
     Long getId() {
