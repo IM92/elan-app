@@ -5,11 +5,13 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.elan.app.common.ApiException;
+import rs.elan.app.common.ClinicTime;
 import rs.elan.app.staff.StaffDirectory;
 
 /** Changes here affect future bookings only; appointments that already exist stay as they are. */
@@ -76,6 +78,27 @@ class WorkingTimeService {
             }
         }
         return time.sorted(Comparator.comparing(Interval::start)).toList();
+    }
+
+    /** Tells whether the person of an appointment is working then and the clinic is open. */
+    @Transactional(readOnly = true)
+    Predicate<Appointment> takesPlace(Instant from) {
+        Map<Long, List<WorkingHours>> shifts = hours.findAll().stream()
+                .collect(Collectors.groupingBy(WorkingHours::getStaffId));
+        List<Closure> closed = closures.findAll();
+        List<Absence> absent = absences.findAllByEndsAtAfter(from);
+        return appointment -> {
+            LocalDate day = ClinicTime.dayOf(appointment.getStartsAt());
+            Interval visit = new Interval(appointment.getStartsAt(), appointment.getEndsAt());
+            long staffId = appointment.getStaff().getId();
+            return appointment.getStaff().isActive()
+                    && closed.stream().noneMatch(closure -> closure.covers(day))
+                    && shifts.getOrDefault(staffId, List.of()).stream()
+                            .anyMatch(shift -> shift.getDayOfWeek() == day.getDayOfWeek()
+                                    && shift.on(day).contains(visit))
+                    && absent.stream().noneMatch(absence -> absence.getStaffId() == staffId
+                            && absence.interval().overlaps(visit));
+        };
     }
 
     @Transactional(readOnly = true)

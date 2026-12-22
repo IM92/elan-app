@@ -48,8 +48,19 @@ interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     List<Appointment> findAllByClientIdAndStatusNotOrderByStartsAtDesc(long clientId, AppointmentStatus status);
 
     @EntityGraph(attributePaths = {"client", "treatment", "staff", "room", "device"})
-    List<Appointment> findAllByUnseenTrueAndStatusAndEndsAtAfterOrderByStartsAt(AppointmentStatus status,
-            Instant after);
+    List<Appointment> findAllByStatusAndStartsAtAfterOrderByStartsAt(AppointmentStatus status, Instant after);
+
+    /** What clients booked, moved or cancelled. A booking that the clinic has cancelled since needs no look. */
+    @EntityGraph(attributePaths = {"client", "treatment", "staff", "room", "device"})
+    @Query("""
+            SELECT a FROM Appointment a
+            WHERE a.unseen AND a.endsAt > :after
+              AND (a.status = CONFIRMED OR a.status = CANCELLED AND a.clientAction = CANCELLED)
+            ORDER BY a.startsAt""")
+    List<Appointment> findUnseen(Instant after);
+
+    @EntityGraph(attributePaths = {"client", "treatment", "staff", "room", "device"})
+    List<Appointment> findAllByInformClientTrueAndEndsAtAfterOrderByStartsAt(Instant after);
 
     List<Appointment> findAllByStatusAndExpiresAtLessThanEqual(AppointmentStatus status, Instant now);
 

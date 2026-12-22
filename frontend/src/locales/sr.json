@@ -131,7 +131,9 @@
       "expiresOn": "Rok trajanja",
       "category": "Vrsta",
       "aiDraft": "AI predlog",
-      "unseen": "Novo sa sajta"
+      "unseen": "Čeka recepciju",
+      "clientAction": "Klijent sam uradio",
+      "informClient": "Treba javiti klijentu"
     },
     "newer": "Novije",
     "older": "Starije",
@@ -174,8 +176,11 @@
     "newAppointment": "Novi termin",
     "nobody": "Još nema osoblja koje izvodi tretmane. Dodajte tretmane u Podešavanjima.",
     "noRooms": "Još nema soba. Dodajte ih u Podešavanjima.",
-    "unseen": "Novo sa sajta: {{count}}",
-    "ended": "Otkazani, propušteni i istekli termini"
+    "unseen": "Novo od klijenata: {{count}}",
+    "ended": "Otkazani, propušteni i istekli termini",
+    "impossible": "Termini koji ne mogu da se održe: {{count}}",
+    "toInform": "Klijenti kojima treba javiti promenu: {{count}}",
+    "callThem": "Otvorite kalendar i ponudite im novo vreme"
   },
   "booking": {
     "title": "Novi termin",
@@ -218,15 +223,41 @@
     "move": "Pomeri",
     "cancelQuestion": "Da li sigurno otkazujete ovaj termin?",
     "cancelYes": "Da, otkaži",
-    "cancelNo": "Ne",
-    "new": "Novo sa sajta",
-    "newHint": "Klijent je sam zakazao ovaj termin.",
+    "cancelNo": "Ne otkazuj",
     "seen": "Primljeno",
     "moveTitle": "Pomeranje termina",
     "approvalTitle": "Drugi tretman istog dana",
     "approvalHint": "Odobrenje važi za ovog klijenta, izabrani tretman i ovaj dan.",
     "approve": "Odobri",
-    "approvalDone": "Odobreno."
+    "approvalDone": "Odobreno.",
+    "clientHint": {
+      "BOOKED": "Klijent je sam zakazao ovaj termin.",
+      "MOVED": "Klijent je sam pomerio ovaj termin.",
+      "CANCELLED": "Klijent je sam otkazao ovaj termin."
+    },
+    "whoCancels": "Ko otkazuje ovaj termin?",
+    "clientCancels": "Klijent otkazuje",
+    "clinicCancels": "Klinika otkazuje",
+    "impossible": "Ovaj termin ne može da se održi: osoba tada ne radi ili je klinika zatvorena.",
+    "offerTime": "Ponudi novo vreme",
+    "notInformed": "Klijentu još nije javljena promena."
+  },
+  "clientActions": {
+    "BOOKED": "Klijent zakazao",
+    "MOVED": "Klijent pomerio",
+    "CANCELLED": "Klijent otkazao"
+  },
+  "notice": {
+    "title": "Javite klijentu",
+    "noPhone": "Broj telefona nije upisan.",
+    "text": "Šta da kažete ili pošaljete",
+    "copy": "Kopiraj tekst",
+    "copied": "Kopirano.",
+    "copyFailed": "Kopiranje nije uspelo. Označite tekst i kopirajte ga sami.",
+    "chosen": "Klijent je izabrao",
+    "informed": "Klijent je obavešten",
+    "otherTime": "Drugo vreme",
+    "stays": "Aplikacija ništa ne šalje sama. Dok ovo ne rešite, termin ostaje na spisku iznad kalendara."
   },
   "sources": {
     "WEB": "Sajt",
@@ -290,7 +321,7 @@
   },
   "workingTime": {
     "title": "Radno vreme",
-    "hint": "Ponavlja se svake nedelje. Već zakazani termini ostaju kako jesu.",
+    "hint": "Ponavlja se svake nedelje. Već zakazani termini ostaju, a kalendar izdvaja one koji ne mogu da se održe.",
     "from": "Od",
     "to": "Do",
     "addShift": "Dodaj smenu",
@@ -312,7 +343,8 @@
       "FRIDAY": "Petak",
       "SATURDAY": "Subota",
       "SUNDAY": "Nedelja"
-    }
+    },
+    "bookedListed": "Već zakazani termini ostaju, a kalendar izdvaja one koji ne mogu da se održe."
   },
   "inbox": {
     "empty": "Još nema razgovora.",
@@ -376,7 +408,7 @@
     "pickCategory": "Izaberite vrstu"
   },
   "attention": {
-    "calendar": "novih termina sa sajta: {{count}}",
+    "calendar": "termina koji traže pažnju: {{count}}",
     "inbox": "{{count}} čeka odgovor",
     "waitlist": "novih prijava: {{count}}",
     "tasks": "zadataka kojima je stigao rok: {{count}}",
