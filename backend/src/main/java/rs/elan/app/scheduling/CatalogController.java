@@ -32,6 +32,10 @@ class CatalogController {
     record TreatmentDetailsRequest(
             @NotBlank(message = "{validation.required}")
             @Size(max = 100, message = "{validation.too-long}") String name,
+            @Schema(description = "For the website, like the next two; left out while there is no translation")
+            @Size(max = 100, message = "{validation.too-long}") String nameEn,
+            @Size(max = 100, message = "{validation.too-long}") String nameRu,
+            @Size(max = 100, message = "{validation.too-long}") String nameUk,
             @NotNull(message = "{validation.required}")
             @Min(value = 1, message = "{validation.duration}")
             @Max(value = 480, message = "{validation.duration}") Integer durationMin,
@@ -50,10 +54,15 @@ class CatalogController {
             @NotNull(message = "{validation.required}") Boolean requiresPriorConsultation) {
 
         Treatment.Details details() {
-            return new Treatment.Details(name.strip(), durationMin, bufferMin,
+            return new Treatment.Details(name.strip(), new Treatment.Translations(
+                    blankToNull(nameEn), blankToNull(nameRu), blankToNull(nameUk)), durationMin, bufferMin,
                     staffBufferMin == null ? DEFAULT_STAFF_BUFFER_MIN : staffBufferMin, performedBy,
-                    roomType.strip(), deviceType == null || deviceType.isBlank() ? null : deviceType.strip(),
+                    roomType.strip(), blankToNull(deviceType),
                     consultation, requiresPriorConsultation);
+        }
+
+        private static String blankToNull(String text) {
+            return text == null || text.isBlank() ? null : text.strip();
         }
     }
 
@@ -63,12 +72,14 @@ class CatalogController {
             @NotNull(message = "{validation.required}") Long version) {
     }
 
-    record TreatmentResponse(long id, String name, int durationMin, int bufferMin, int staffBufferMin,
+    record TreatmentResponse(long id, String name, @Schema(types = {"string", "null"}) String nameEn,
+            @Schema(types = {"string", "null"}) String nameRu, @Schema(types = {"string", "null"}) String nameUk, int durationMin, int bufferMin, int staffBufferMin,
             List<Role> performedBy, String roomType, @Schema(types = {"string", "null"}) String deviceType,
             boolean consultation, boolean requiresPriorConsultation, boolean active, long version) {
 
         static TreatmentResponse of(Treatment t) {
-            return new TreatmentResponse(t.getId(), t.getName(), t.getDurationMin(), t.getBufferMin(),
+            return new TreatmentResponse(t.getId(), t.getName(), t.getTranslations().nameEn(),
+                    t.getTranslations().nameRu(), t.getTranslations().nameUk(), t.getDurationMin(), t.getBufferMin(),
                     t.getStaffBufferMin(), t.getPerformedBy().stream().sorted().toList(), t.getRoomType(),
                     t.getDeviceType(), t.isConsultation(), t.isRequiresPriorConsultation(), t.isActive(),
                     t.getVersion());

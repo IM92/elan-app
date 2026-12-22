@@ -14,6 +14,9 @@ class MessageSorterTest {
             Dobar dan, da li imate slobodan termin u petak? | BOOKING
             Can I book an appointment for Friday?           | BOOKING
             Хочу записаться на консультацию                 | BOOKING
+            Хочу записатися на консультацію                 | BOOKING
+            Скільки коштує ботокс?                          | GENERAL
+            Дякую!                                          | GENERAL
             Koja je cena botoksa?                           | GENERAL
             Hvala Vam puno! 😊                              | GENERAL
             Nezadovoljna sam uslugom                        | COMPLAINT
@@ -31,6 +34,11 @@ class MessageSorterTest {
             Nešto mi se desilo sa licem
             Is this treatment safe for me? What is the price?
             Можно ли записаться при диабете?
+            Чи можна записатися при діабеті?
+            Хочу записатися, але обличчя набрякло
+            Записалася, але приймаю ліки
+            Скільки коштує, якщо я вагітна?
+            Хочу скасувати запис, шкіра почервоніла
             ???zašto
             """)
     void anythingElseIsForTheDoctor(String text) {

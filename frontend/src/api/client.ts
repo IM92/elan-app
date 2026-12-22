@@ -47,28 +47,41 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return read<T>(await send(method, path, body))
 }
 
-/** For the clinic's home page: a visitor has no session, so no cookies are sent. */
-export const publicApi = {
-  get: <T>(path: string) => requestAsVisitor<T>('GET', path),
-  post: <T>(path: string, body: unknown) => requestAsVisitor<T>('POST', path, body),
+/**
+ * For the clinic's public pages: a visitor has no session, so no cookies are sent. Problems are explained in the
+ * given language, by the server or, when it cannot be reached, by the given text.
+ */
+export const publicApi = (language: string, networkProblem: string) => {
+  const request = <T>(method: string, path: string, body?: unknown) =>
+    requestAsVisitor<T>(language, networkProblem, method, path, body)
+  return {
+    get: <T>(path: string) => request<T>('GET', path),
+    post: <T>(path: string, body: unknown) => request<T>('POST', path, body),
+  }
 }
 
-async function requestAsVisitor<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function requestAsVisitor<T>(
+  language: string,
+  networkProblem: string,
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
   let response: Response
   try {
     response = await fetch(path, {
       method,
       credentials: 'omit',
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      headers: { 'Accept-Language': language, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new ApiError(0, i18n.t('errors.network'))
+    throw new ApiError(0, networkProblem)
   }
-  return read<T>(response)
+  return read<T>(response, networkProblem)
 }
 
-async function read<T>(response: Response): Promise<T> {
+async function read<T>(response: Response, networkProblem = i18n.t('errors.network')): Promise<T> {
   const text = await response.text()
   if (response.ok) {
     return (text ? JSON.parse(text) : undefined) as T
@@ -80,7 +93,7 @@ async function read<T>(response: Response): Promise<T> {
     const problem = JSON.parse(text) as { detail: string; errors?: FieldProblem[]; code?: string }
     throw new ApiError(response.status, problem.detail, problem.errors, problem.code)
   }
-  throw new ApiError(response.status, i18n.t('errors.network'))
+  throw new ApiError(response.status, networkProblem)
 }
 
 async function send(method: string, path: string, body?: unknown): Promise<Response> {

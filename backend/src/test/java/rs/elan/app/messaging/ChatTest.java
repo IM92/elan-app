@@ -205,7 +205,7 @@ class ChatTest extends SchedulingTest {
 
     @ParameterizedTest
     @CsvSource({"Posle tretmana me jako boli usna, sr, lekar", "I am pregnant - can I come?, en, doctor",
-            "У меня отек после процедуры, ru, врач"})
+            "У меня отек после процедуры, ru, врач", "Після процедури болить губа, uk, лікар"})
     void medicalWordsGoToTheDoctorWithoutTheAi(String text, String language, String answer) {
         String chat = start();
         assertThat(say(chat, text)).hasStatusOk();
@@ -221,6 +221,15 @@ class ChatTest extends SchedulingTest {
         verify(assistant, never()).assess(any());
         assertThat(jdbc.sql("SELECT category FROM message WHERE body = 'Od juče'").query(String.class).single())
                 .isEqualTo("MEDICAL");
+    }
+
+    @Test
+    void ukrainianVisitorsAreAnsweredInUkrainianEvenWhenAWordIsAlsoRussian() {
+        String chat = start("uk");
+        assertThat(lastText(chat)).startsWith("Вітаємо!");
+
+        say(chat, "Маю симптоми, що робити?");
+        assertThat(lastText(chat)).contains("лікар").contains("194");
     }
 
     @Test
@@ -366,8 +375,13 @@ class ChatTest extends SchedulingTest {
     }
 
     private String start() {
+        return start("sr");
+    }
+
+    private String start(String language) {
         MvcTestResult result = mvc.post().uri("/api/public/chat/conversations").with(from("10.0.0." + nextVisitor()))
-                .contentType(MediaType.APPLICATION_JSON).content("{\"language\": \"sr\"}").exchange();
+                .contentType(MediaType.APPLICATION_JSON).content("{\"language\": \"%s\"}".formatted(language))
+                .exchange();
         assertThat(result).hasStatus(201);
         return JsonPath.read(body(result), "$.token");
     }

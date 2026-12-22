@@ -20,10 +20,10 @@ class ClaudeReplyDraftService implements ReplyDraftService {
 
             How you write:
             - Write in the language with this code: %s. Serbian is written in Latin script, and the client is
-              addressed formally ("Vi", «Вы»).
+              addressed formally ("Vi", «Вы», «Ви»).
             - Be warm and brief: one to four sentences, plain text without Markdown and without a signature.
-            - Write as the clinic ("we"). In Serbian and Russian use no form that shows the gender of the writer or
-              of the client.
+            - Write as the clinic ("we"). In Serbian, Russian and Ukrainian use no form that shows the gender of
+              the writer or of the client.
             - When the client asks about times, look up free slots and offer two to four of them with the day, the
               date and the time.
 

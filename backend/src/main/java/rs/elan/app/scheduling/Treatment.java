@@ -3,6 +3,8 @@ package rs.elan.app.scheduling;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -20,7 +22,14 @@ import rs.elan.app.staff.Role;
 @Entity
 public class Treatment {
 
-    record Details(String name, int durationMin, int bufferMin, int staffBufferMin, Set<Role> performedBy,
+    /** The name in other languages, for the website. Null where there is none yet. */
+    @Embeddable
+    record Translations(String nameEn, String nameRu, String nameUk) {
+
+        static final Translations NONE = new Translations(null, null, null);
+    }
+
+    record Details(String name, Translations translations, int durationMin, int bufferMin, int staffBufferMin, Set<Role> performedBy,
             String roomType, String deviceType, boolean consultation, boolean requiresPriorConsultation) {
     }
 
@@ -29,6 +38,10 @@ public class Treatment {
     private Long id;
 
     private String name;
+
+    /** Null when there is none at all. */
+    @Embedded
+    private Translations translations;
 
     private int durationMin;
 
@@ -66,6 +79,7 @@ public class Treatment {
 
     final void update(Details details, boolean active) {
         name = details.name();
+        translations = details.translations();
         durationMin = details.durationMin();
         bufferMin = details.bufferMin();
         staffBufferMin = details.staffBufferMin();
@@ -97,6 +111,14 @@ public class Treatment {
 
     public String getName() {
         return name;
+    }
+
+    Translations getTranslations() {
+        return translations == null ? Translations.NONE : translations;
+    }
+
+    void setTranslations(Translations translations) {
+        this.translations = translations;
     }
 
     public int getDurationMin() {

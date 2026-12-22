@@ -36,6 +36,9 @@ function TreatmentForm({ treatment, onSaved }: { treatment?: TreatmentResponse; 
   const rooms = useRooms()
   const devices = useDevices()
   const [name, setName] = useState(treatment?.name ?? '')
+  const [nameEn, setNameEn] = useState(treatment?.nameEn ?? '')
+  const [nameRu, setNameRu] = useState(treatment?.nameRu ?? '')
+  const [nameUk, setNameUk] = useState(treatment?.nameUk ?? '')
   const [duration, setDuration] = useState(String(treatment?.durationMin ?? 30))
   const [buffer, setBuffer] = useState(String(treatment?.bufferMin ?? 10))
   const [staffBuffer, setStaffBuffer] = useState(String(treatment?.staffBufferMin ?? 5))
@@ -50,6 +53,9 @@ function TreatmentForm({ treatment, onSaved }: { treatment?: TreatmentResponse; 
     mutationFn: () => {
       const details: TreatmentDetailsRequest = {
         name,
+        nameEn,
+        nameRu,
+        nameUk,
         durationMin: Number(duration),
         bufferMin: Number(buffer),
         staffBufferMin: Number(staffBuffer),
@@ -92,6 +98,36 @@ function TreatmentForm({ treatment, onSaved }: { treatment?: TreatmentResponse; 
         onChange={(event) => setName(event.target.value)}
         error={errorOf('name')}
       />
+      <fieldset>
+        <legend className="mb-1 font-medium">{t('settings.translations')}</legend>
+        <Note hint={t('settings.translationsHint')} />
+        <div className="mt-2 grid gap-5 sm:grid-cols-3">
+          <Field
+            label={t('settings.nameEn')}
+            lang="en"
+            maxLength={100}
+            value={nameEn}
+            onChange={(event) => setNameEn(event.target.value)}
+            error={errorOf('nameEn')}
+          />
+          <Field
+            label={t('settings.nameRu')}
+            lang="ru"
+            maxLength={100}
+            value={nameRu}
+            onChange={(event) => setNameRu(event.target.value)}
+            error={errorOf('nameRu')}
+          />
+          <Field
+            label={t('settings.nameUk')}
+            lang="uk"
+            maxLength={100}
+            value={nameUk}
+            onChange={(event) => setNameUk(event.target.value)}
+            error={errorOf('nameUk')}
+          />
+        </div>
+      </fieldset>
       <div className="grid gap-5 sm:grid-cols-3">
         <Field
           label={t('settings.duration')}

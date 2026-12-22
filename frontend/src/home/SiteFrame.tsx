@@ -1,27 +1,24 @@
-import { useState, type ReactNode } from 'react'
-import { Link, type LinkProps } from 'react-router'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router'
 import { Chat } from '../chat/ChatPage'
-import t from '../locales/home.json'
+import { LANGUAGES } from '../languages'
+import { pathIn, useHome } from './language'
 import { container, gutter, onDark, wineButton } from './parts'
 import { countStep } from './visits'
 
 const INSTAGRAM = 'https://www.instagram.com/elaninstitute/'
 
-const HOME = '/'
-const BOOKING = '/booking'
-
-export const homeLink = (part: string): LinkProps => ({ to: `${HOME}#${part}` })
-
-/** The treatment travels beside the address, so what somebody is interested in is never part of a URL. */
-export const bookingLink = (treatmentId?: number): LinkProps => ({ to: BOOKING, state: { treatmentId } })
-
-const NAV = [
-  { part: 'tretmani', label: t.nav.prices },
-  { part: 'lekari', label: t.nav.doctors },
-  { part: 'klinika', label: t.nav.clinic },
-  { part: 'pitanja', label: t.nav.questions },
-  { part: 'kontakt', label: t.nav.contact },
-]
+/** The parts of the home page that the menu leads to. */
+function useNav() {
+  const { t } = useHome()
+  return [
+    { part: 'tretmani', label: t.nav.prices },
+    { part: 'lekari', label: t.nav.doctors },
+    { part: 'klinika', label: t.nav.clinic },
+    { part: 'pitanja', label: t.nav.questions },
+    { part: 'kontakt', label: t.nav.contact },
+  ]
+}
 
 interface SiteChat {
   open: boolean
@@ -45,16 +42,33 @@ export function useSiteChat(): SiteChat {
 /** What the pages for visitors share: the header with one main action, the footer and the chat. */
 export function SiteFrame(props: { action: ReactNode; contactTitle: string; chat: SiteChat; children: ReactNode }) {
   const { chat } = props
+  const { language, t, homeLink } = useHome()
+  const nav = useNav()
+
+  // For screen readers and for browsers that offer to translate.
+  useEffect(() => {
+    const before = document.documentElement.lang
+    document.documentElement.lang = language === 'sr' ? 'sr-Latn' : language
+    return () => {
+      document.documentElement.lang = before
+    }
+  }, [language])
+
   return (
     <div id="vrh" className="bg-white text-[17px] text-black">
-      <p className="bg-black px-5 py-2 text-center text-[15px] text-white">{t.trial}</p>
+      <div className={`bg-black text-[15px] text-white ${gutter} ${onDark}`}>
+        <div className={`${container} flex flex-col items-center justify-between gap-x-7 pt-2 md:flex-row md:pt-0`}>
+          <p className="text-center">{t.trial}</p>
+          <LanguageLinks />
+        </div>
+      </div>
 
       <header className={`sticky top-0 z-10 bg-wine py-2 text-white ${gutter} ${onDark}`}>
-        <div className={`${container} flex items-center justify-between gap-7`}>
+        <div className={`${container} flex items-center justify-between gap-4 md:gap-7`}>
           <Link {...homeLink('vrh')} aria-label="ÉLAN Institute" className="py-0.5">
             <Logo />
           </Link>
-          <nav aria-label={t.nav.main} className="mx-auto hidden gap-7 md:flex">
+          <nav aria-label={t.nav.main} className="mx-auto hidden gap-7 lg:flex">
             <NavLinks />
           </nav>
           {props.action}
@@ -69,7 +83,7 @@ export function SiteFrame(props: { action: ReactNode; contactTitle: string; chat
             <Logo />
           </div>
           <FooterColumn title={t.nav.clinic}>
-            {NAV.slice(0, 4).map(({ part, label }) => (
+            {nav.slice(0, 4).map(({ part, label }) => (
               <Link key={part} {...homeLink(part)} className={footerLink}>
                 {label}
               </Link>
@@ -103,6 +117,7 @@ export function SiteFrame(props: { action: ReactNode; contactTitle: string; chat
           <section aria-label={t.intro.question}>
             <Chat
               className="h-[min(560px,calc(100dvh-7rem))] w-[380px] max-w-full overflow-hidden rounded-3xl border-[1.5px] border-black"
+              pageLanguage={language}
               onClose={chat.hide}
               onBooked={() => countStep('BOOKING')}
             />
@@ -117,8 +132,32 @@ export function SiteFrame(props: { action: ReactNode; contactTitle: string; chat
   )
 }
 
+/** The same page in the other languages. What is chosen or typed on it stays. */
+function LanguageLinks() {
+  const { language: current, t } = useHome()
+  const { pathname, search, state } = useLocation()
+  return (
+    <nav aria-label={t.language} className="flex gap-1">
+      {LANGUAGES.map(({ language, name }) => (
+        <Link
+          key={language}
+          to={{ pathname: pathIn(language, pathname), search }}
+          state={state as unknown}
+          lang={language}
+          hrefLang={language}
+          aria-current={language === current ? 'true' : undefined}
+          className="flex min-h-11 items-center px-2 underline-offset-4 hover:underline aria-[current=true]:font-semibold aria-[current=true]:underline"
+        >
+          {name}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
 export function NavLinks() {
-  return NAV.map(({ part, label }) => (
+  const { homeLink } = useHome()
+  return useNav().map(({ part, label }) => (
     <Link key={part} {...homeLink(part)} className="py-3 whitespace-nowrap underline-offset-4 hover:underline">
       {label}
     </Link>

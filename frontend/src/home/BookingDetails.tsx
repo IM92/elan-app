@@ -1,10 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
-import { publicApi } from '../api/client'
 import type { FreeSlot, TreatmentInfo, WebsiteBooked, WebsiteBookingRequest, WebsiteCodeRequest, WebsiteCodeSent } from '../api/schema'
 import { fieldError } from '../components/ui'
-import t from '../locales/home.json'
-import { dayOf, formatLongDay, formatTime } from '../time'
+import { dayOf, formatTime } from '../time'
+import { treatmentName, useHome } from './language'
 import { linkButton, note, Problem, TextInput, wineButton } from './parts'
 import { countStep } from './visits'
 
@@ -31,17 +30,18 @@ export function BookingDetails(props: {
   onBooked: (booked: WebsiteBooked) => void
 }) {
   const { treatment, slot, contact, onContact } = props
+  const { language, t, api } = useHome()
   const queryClient = useQueryClient()
-  const choice = { treatmentId: treatment.id, staffId: slot.staffId, startsAt: slot.startsAt, language: 'sr' as const }
+  const choice = { treatmentId: treatment.id, staffId: slot.staffId, startsAt: slot.startsAt, language }
   // Taken or booked, the slot is no longer free.
   const refreshSlots = () => queryClient.invalidateQueries({ queryKey: ['website', 'slots'] })
   const send = useMutation({
-    mutationFn: (body: WebsiteCodeRequest) => publicApi.post<WebsiteCodeSent>('/api/public/website/codes', body),
+    mutationFn: (body: WebsiteCodeRequest) => api.post<WebsiteCodeSent>('/api/public/website/codes', body),
     onSuccess: (sent) => onContact({ ...contact, code: '', sent }),
     onError: refreshSlots,
   })
   const book = useMutation({
-    mutationFn: (body: WebsiteBookingRequest) => publicApi.post<WebsiteBooked>('/api/public/website/bookings', body),
+    mutationFn: (body: WebsiteBookingRequest) => api.post<WebsiteBooked>('/api/public/website/bookings', body),
     onSuccess: (booked) => {
       countStep('BOOKING')
       props.onBooked(booked)
@@ -79,7 +79,7 @@ export function BookingDetails(props: {
   return (
     <form onSubmit={submit} className="space-y-4">
       <h3 className="font-home text-[30px] leading-tight">{t.booking.chosen}</h3>
-      <Summary name={treatment.name} staffName={slot.staffName} startsAt={slot.startsAt} />
+      <Summary name={treatmentName(treatment, language)} staffName={slot.staffName} startsAt={slot.startsAt} />
       {sent ? (
         <>
           <p role="status">
@@ -148,11 +148,12 @@ export function BookingDetails(props: {
 }
 
 export function Summary({ name, staffName, startsAt }: { name: string; staffName: string; startsAt: string }) {
+  const { t, dates } = useHome()
   return (
     <p className={note}>
       <strong>{name}</strong>
       <br />
-      {formatLongDay(dayOf(startsAt))} {t.booking.at} {formatTime(startsAt)}
+      {dates.longDay(dayOf(startsAt))} {t.booking.at} {formatTime(startsAt)}
       <br />
       {staffName}
     </p>

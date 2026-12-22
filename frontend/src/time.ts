@@ -61,13 +61,21 @@ const timeFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: ZONE, hour: '2-di
 const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: ZONE, dateStyle: 'medium', timeStyle: 'short' })
 const longDayFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 const shortDayFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' })
-const monthFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long', year: 'numeric' })
-const weekdayFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short' })
 
 export const formatTime = (instant: string) => timeFormat.format(new Date(instant))
 export const formatDateTime = (instant: string) => dateTimeFormat.format(new Date(instant))
 export const formatLongDay = (day: string) => longDayFormat.format(new Date(`${day}T00:00:00Z`))
 export const formatShortDay = (day: string) => shortDayFormat.format(new Date(`${day}T00:00:00Z`))
-/** Takes any day of the month. */
-export const formatMonth = (day: string) => monthFormat.format(new Date(`${day}T00:00:00Z`))
-export const formatWeekday = (day: string) => weekdayFormat.format(new Date(`${day}T00:00:00Z`))
+
+/** Days as visitors read them, in one of the languages of the website. Each takes a day; a month, any day of it. */
+export function dayFormats(locale: string) {
+  const format = (options: Intl.DateTimeFormatOptions) => {
+    const formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
+    return (day: string) => formatter.format(new Date(`${day}T00:00:00Z`))
+  }
+  return {
+    longDay: format({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    month: format({ month: 'long', year: 'numeric' }),
+    weekday: format({ weekday: 'short' }),
+  }
+}
