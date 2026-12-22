@@ -92,7 +92,7 @@
       "CLIENT": "klijent",
       "APPOINTMENT": "termin",
       "SAME_DAY_APPROVAL": "odobrenje za isti dan",
-      "MESSAGE": "odgovor klijentu",
+      "MESSAGE": "poruka",
       "WAITLIST_ENTRY": "prijava na listi čekanja",
       "STOCK_ITEM": "artikal na zalihama",
       "STOCK_BATCH": "isporuka"
@@ -128,7 +128,8 @@
       "minimum": "Minimum",
       "itemId": "Artikal br.",
       "quantity": "Količina",
-      "expiresOn": "Rok trajanja"
+      "expiresOn": "Rok trajanja",
+      "category": "Vrsta"
     },
     "newer": "Novije",
     "older": "Starije",
@@ -220,6 +221,8 @@
   "sources": {
     "WEB": "Sajt",
     "INSTAGRAM": "Instagram",
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
     "VIBER": "Viber",
     "PHONE": "Telefon",
     "RECEPTION": "Recepcija"
@@ -311,7 +314,11 @@
       "DOCTOR": "Kod lekara"
     },
     "channels": {
-      "WEB": "Sajt"
+      "ALL": "Svi",
+      "WEB": "Sajt",
+      "INSTAGRAM": "Instagram",
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS"
     },
     "categories": {
       "GENERAL": "Opšte",
@@ -325,7 +332,28 @@
     "send": "Pošalji",
     "returnToBot": "Vrati chatbotu",
     "takeOver": "Kada odgovorite, preuzimate razgovor od chatbota.",
-    "doctorOnly": "Na ovaj razgovor odgovara lekar."
+    "doctorOnly": "Na ovaj razgovor odgovara lekar.",
+    "channel": "Kanal",
+    "onlyWaiting": "Samo koji čekaju odgovor",
+    "noneShown": "Nema razgovora za ovaj izbor.",
+    "photo": "Fotografija primljena",
+    "openApp": "Otvori {{app}}",
+    "category": "Vrsta poruke",
+    "returnToReception": "Vrati recepciji",
+    "noAnswerNeeded": "Ne treba odgovor",
+    "connectClient": "Poveži sa klijentom",
+    "changeClient": "Promeni klijenta",
+    "isClient": "Klijent: {{name}}",
+    "unknownClient": "Nije povezano sa klijentom.",
+    "simulation": {
+      "open": "Probna poruka",
+      "notice": "Instagram, WhatsApp i SMS su u probnom režimu. Odgovori se ne šalju pravim ljudima.",
+      "text": "Poruka klijenta",
+      "photo": "Klijent šalje i fotografiju",
+      "account": "Instagram nalog klijenta",
+      "phone": "Broj telefona klijenta",
+      "senderHint": "Isti nalog ili broj nastavlja isti razgovor. Unosite samo izmišljene podatke, na primer 060 555 903."
+    }
   },
   "attention": {
     "inbox": "{{count}} čeka odgovor",

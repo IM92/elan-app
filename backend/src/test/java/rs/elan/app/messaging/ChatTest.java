@@ -229,7 +229,7 @@ class ChatTest extends SchedulingTest {
         assertThat(get("/api/conversations", loggedIn("sestra"))).hasStatus(403);
         String reply = "{\"text\": \"Javite se odmah telefonom, molim Vas, da se dogovorimo.\"}";
         assertThat(send(HttpMethod.POST, "/api/conversations/1/messages", reply, reception)).hasStatus(403);
-        assertThat(send(HttpMethod.POST, "/api/conversations/1/return-to-bot", "", reception)).hasStatus(403);
+        assertThat(send(HttpMethod.POST, "/api/conversations/1/release", "", reception)).hasStatus(403);
         assertThat(send(HttpMethod.POST, "/api/conversations/1/messages", reply, doctorSession)).hasStatus(204);
 
         assertThat(lastText(chat)).startsWith("Javite se odmah");
@@ -238,7 +238,7 @@ class ChatTest extends SchedulingTest {
         assertThat(jdbc.sql("SELECT actor_id FROM audit_log WHERE entity_type = 'MESSAGE'").query(Long.class)
                 .single()).isEqualTo(doctor);
 
-        assertThat(send(HttpMethod.POST, "/api/conversations/1/return-to-bot", "", doctorSession)).hasStatus(204);
+        assertThat(send(HttpMethod.POST, "/api/conversations/1/release", "", doctorSession)).hasStatus(204);
         given(assistant.reply(any(), any(), any())).willAnswer(call -> {
             assertThat(call.<List<ChatAssistant.Turn>>getArgument(0)).noneMatch(turn ->
                     turn.text().contains("boli") || turn.text().contains("telefonom"));

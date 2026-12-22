@@ -32,6 +32,23 @@ public class ClientService {
         return repository.findById(id).orElseThrow(ApiException::notFound);
     }
 
+    /** Empty as well when several clients have the same account, because then nobody knows who is writing. */
+    @Transactional(readOnly = true)
+    public Optional<Client> findByInstagram(String handle) {
+        return onlyOne(repository.findAllByInstagram(
+                handle.strip().replaceFirst("^@", "").toLowerCase(Locale.ROOT)));
+    }
+
+    /** Empty as well when several clients share the number, such as a mother and a daughter. */
+    @Transactional(readOnly = true)
+    public Optional<Client> findByPhone(String normalized) {
+        return onlyOne(repository.findAllByPhone(normalized));
+    }
+
+    private static Optional<Client> onlyOne(List<Client> found) {
+        return found.size() == 1 ? Optional.of(found.getFirst()) : Optional.empty();
+    }
+
     @Transactional(readOnly = true)
     List<Client> search(String text) {
         String digits = text.replaceAll("[\\s()/+-]", "");

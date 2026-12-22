@@ -3,11 +3,13 @@ package rs.elan.app.clients;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /** Invented clients for local development, one for each language. */
 @Component
 @Profile("dev")
+@Order(3)
 class DemoClients implements ApplicationRunner {
 
     private final ClientRepository repository;

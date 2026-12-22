@@ -1,6 +1,7 @@
 package rs.elan.app.messaging;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,9 +13,13 @@ import rs.elan.app.audit.AuditLog.Action;
 import rs.elan.app.audit.AuditLog.EntityType;
 import rs.elan.app.audit.AuditService;
 import rs.elan.app.audit.Change;
+import rs.elan.app.clients.ClientService;
 import rs.elan.app.common.ApiException;
 import rs.elan.app.integrations.ChatAssistant.Category;
+import rs.elan.app.integrations.NotDeliveredException;
+import rs.elan.app.messaging.Conversation.Channel;
 import rs.elan.app.messaging.Conversation.Handler;
+import rs.elan.app.messaging.Message.Direction;
 import rs.elan.app.staff.StaffDirectory;
 
 /** The staff's side of all conversations. What is with a doctor can only be answered or released by a doctor. */
@@ -22,19 +27,27 @@ import rs.elan.app.staff.StaffDirectory;
 @Transactional
 class InboxService {
 
+    /** How long after the client's last message these apps let a person answer freely. */
+    private static final Map<Channel, Duration> REPLY_WINDOWS =
+            Map.of(Channel.INSTAGRAM, Duration.ofDays(7), Channel.WHATSAPP, Duration.ofHours(24));
+
     record Entry(Conversation conversation, Message latest) {
     }
 
     private final ConversationRepository conversations;
     private final MessageRepository messages;
+    private final ChannelService channels;
+    private final ClientService clients;
     private final StaffDirectory staff;
     private final AuditService audit;
     private final Clock clock;
 
-    InboxService(ConversationRepository conversations, MessageRepository messages, StaffDirectory staff,
-            AuditService audit, Clock clock) {
+    InboxService(ConversationRepository conversations, MessageRepository messages, ChannelService channels,
+            ClientService clients, StaffDirectory staff, AuditService audit, Clock clock) {
         this.conversations = conversations;
         this.messages = messages;
+        this.channels = channels;
+        this.clients = clients;
         this.staff = staff;
         this.audit = audit;
         this.clock = clock;
@@ -56,13 +69,17 @@ class InboxService {
         return messages.findAllByConversationIdAndIdGreaterThanOrderById(conversationId, 0);
     }
 
-    /** The person who writes also takes the conversation over from the chatbot. */
+    /**
+     * The person who writes also takes the conversation over from the chatbot. Sending comes last: when the
+     * other app refuses the message, nothing is saved.
+     */
     void reply(long conversationId, String body, long staffId, boolean doctor) {
         Conversation conversation = lock(conversationId, doctor);
+        checkReplyWindow(conversation);
         if (conversation.getHandler() == Handler.BOT) {
             conversation.handOver(Handler.RECEPTION, clock.instant());
         }
-        conversation.answeredByStaff();
+        conversation.nobodyWaits();
         conversation.messageAt(clock.instant());
         Message message = messages.save(Message.fromStaff(conversationId, body, staff.get(staffId), clock.instant()));
         if (conversation.getHandler() == Handler.DOCTOR) {
@@ -73,10 +90,69 @@ class InboxService {
         fields.put("conversationId", String.valueOf(conversationId));
         fields.put("approvedBy", String.valueOf(staffId));
         audit.record(Action.CREATED, EntityType.MESSAGE, message.getId(), Change.between(Map.of(), fields));
+        messages.flush();
+        try {
+            channels.send(conversation, body);
+        } catch (NotDeliveredException e) {
+            throw ApiException.badGateway("error.not-delivered");
+        }
     }
 
-    void returnToBot(long conversationId, boolean doctor) {
-        lock(conversationId, doctor).returnToBot();
+    /** Gives a website chat back to the chatbot, and any other conversation from the doctor to the reception. */
+    void release(long conversationId, boolean doctor) {
+        lock(conversationId, doctor).release();
+    }
+
+    void needsNoAnswer(long conversationId, boolean doctor) {
+        lock(conversationId, doctor).nobodyWaits();
+    }
+
+    /** Anyone may call a doctor to a message; only a doctor may say that it was not medical. */
+    void correctCategory(long conversationId, long messageId, Category category, boolean doctor) {
+        Conversation conversation = conversations.lock(conversationId).orElseThrow(ApiException::notFound);
+        Message message = messages.findByIdAndConversationId(messageId, conversationId)
+                .filter(found -> found.getDirection() == Direction.IN).orElseThrow(ApiException::notFound);
+        Category before = message.getCategory();
+        if (before == category) {
+            return;
+        }
+        if (before == Category.MEDICAL && !doctor) {
+            throw ApiException.forbidden();
+        }
+        message.assess(category);
+        messages.flush();
+        if (category == Category.MEDICAL) {
+            conversation.handOver(Handler.DOCTOR, clock.instant());
+        } else if (conversation.getHandler() == Handler.DOCTOR
+                && !messages.existsByConversationIdAndCategory(conversationId, Category.MEDICAL)) {
+            conversation.backToReception();
+        }
+        if (category == Category.SPAM && conversation.getHandler() != Handler.DOCTOR) {
+            conversation.nobodyWaits();
+        }
+        audit.record(Action.UPDATED, EntityType.MESSAGE, messageId, Map.of("category",
+                new Change(before == null ? null : before.name(), category.name())));
+    }
+
+    /**
+     * Not for the website chat: there the chatbot shows and changes the appointments of whoever the
+     * conversation belongs to, and nobody has checked who is typing.
+     */
+    void connectClient(long conversationId, long clientId) {
+        Conversation conversation = conversations.lock(conversationId).orElseThrow(ApiException::notFound);
+        if (conversation.getChannel() == Channel.WEB) {
+            throw ApiException.forbidden();
+        }
+        conversation.belongsTo(clients.get(clientId));
+    }
+
+    private void checkReplyWindow(Conversation conversation) {
+        Duration window = REPLY_WINDOWS.get(conversation.getChannel());
+        if (window != null && messages
+                .findFirstByConversationIdAndDirectionOrderByIdDesc(conversation.getId(), Direction.IN)
+                .filter(last -> last.getSentAt().plus(window).isBefore(clock.instant())).isPresent()) {
+            throw ApiException.conflict("error.reply-window");
+        }
     }
 
     private Conversation lock(long id, boolean doctor) {

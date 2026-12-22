@@ -24,6 +24,11 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.CONFLICT, messageKey, null);
     }
 
+    /** A service that we depend on failed. */
+    public static ApiException badGateway(String messageKey) {
+        return new ApiException(HttpStatus.BAD_GATEWAY, messageKey, null);
+    }
+
     public static ApiException forbidden() {
         return new ApiException(HttpStatus.FORBIDDEN, "error.forbidden", null);
     }

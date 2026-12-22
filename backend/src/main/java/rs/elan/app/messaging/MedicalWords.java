@@ -38,7 +38,8 @@ final class MedicalWords {
                 .map(Map.Entry::getKey).sorted().findFirst();
     }
 
-    private static Pattern words(String alternatives) {
+    /** Matches any of the alternatives as a whole word. */
+    static Pattern words(String alternatives) {
         return Pattern.compile("(?<!\\p{L})(" + alternatives.replaceAll("\\s*\\n\\s*", "") + ")(?!\\p{L})");
     }
 }
