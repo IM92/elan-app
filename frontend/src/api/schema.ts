@@ -1209,7 +1209,7 @@ export interface components {
             phone: string;
             email: string | null;
             /** @enum {string} */
-            preferredLanguage: "sr" | "en" | "ru";
+            preferredLanguage: "sr" | "en" | "ru" | "uk";
             interest: string;
             /** Format: int64 */
             treatmentId: number | null;
@@ -1228,6 +1228,10 @@ export interface components {
         };
         TreatmentDetailsRequest: {
             name: string;
+            /** @description For the website, like the next two; left out while there is no translation */
+            nameEn?: string;
+            nameRu?: string;
+            nameUk?: string;
             /** Format: int32 */
             durationMin: number;
             /** Format: int32 */
@@ -1254,6 +1258,9 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+            nameEn: string | null;
+            nameRu: string | null;
+            nameUk: string | null;
             /** Format: int32 */
             durationMin: number;
             /** Format: int32 */
@@ -1456,7 +1463,7 @@ export interface components {
              * @description Serbian when left out
              * @enum {string}
              */
-            preferredLanguage?: "sr" | "en" | "ru";
+            preferredLanguage?: "sr" | "en" | "ru" | "uk";
             reminderConsent: boolean;
             marketingConsent: boolean;
         };
@@ -1474,7 +1481,7 @@ export interface components {
             instagram: string | null;
             email: string | null;
             /** @enum {string} */
-            preferredLanguage: "sr" | "en" | "ru";
+            preferredLanguage: "sr" | "en" | "ru" | "uk";
             /** Format: date-time */
             reminderConsentAt: string | null;
             /** Format: date-time */
@@ -1543,7 +1550,7 @@ export interface components {
             /** Format: email */
             email?: string;
             /** @enum {string} */
-            preferredLanguage: "sr" | "en" | "ru";
+            preferredLanguage: "sr" | "en" | "ru" | "uk";
             interest: string;
             /** Format: int64 */
             treatmentId?: number;
@@ -1611,7 +1618,7 @@ export interface components {
             startsAt: string;
             phone: string;
             /** @enum {string} */
-            language: "sr" | "en" | "ru";
+            language: "sr" | "en" | "ru" | "uk";
             captchaToken?: string;
         };
         WebsiteCodeSent: {
@@ -1631,7 +1638,7 @@ export interface components {
             lastName: string;
             phone: string;
             /** @enum {string} */
-            language: "sr" | "en" | "ru";
+            language: "sr" | "en" | "ru" | "uk";
             /** @description True only when the visitor has ticked it; left out means no */
             reminderConsent?: boolean;
             verificationId: string;
@@ -1650,7 +1657,7 @@ export interface components {
             /** Format: email */
             email?: string;
             /** @enum {string} */
-            language: "sr" | "en" | "ru";
+            language: "sr" | "en" | "ru" | "uk";
             interest: string;
             contactConsent?: boolean;
             captchaToken?: string;
@@ -1677,7 +1684,7 @@ export interface components {
         };
         StartChatRequest: {
             /** @enum {string} */
-            language: "sr" | "en" | "ru";
+            language: "sr" | "en" | "ru" | "uk";
         };
         ChatStarted: {
             token: string;
@@ -1785,6 +1792,9 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+            nameEn: string | null;
+            nameRu: string | null;
+            nameUk: string | null;
             /** Format: int32 */
             durationMin: number;
             consultation: boolean;

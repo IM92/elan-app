@@ -5,7 +5,7 @@ import { api } from '../api/client'
 import type { ClientDetailsRequest, ClientResponse, UpdateClientRequest } from '../api/schema'
 import { Checkbox, Field, fieldError, FormError, primaryButton, Select } from '../components/ui'
 
-const LANGUAGES: ClientResponse['preferredLanguage'][] = ['sr', 'en', 'ru']
+const LANGUAGES: ClientResponse['preferredLanguage'][] = ['sr', 'en', 'ru', 'uk']
 
 /** Adds a client, or changes the given one. `actions` are buttons next to "save". */
 export function ClientForm(props: { client?: ClientResponse; onSaved: (client: ClientResponse) => void; actions?: ReactNode }) {

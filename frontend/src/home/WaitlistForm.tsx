@@ -1,18 +1,18 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { publicApi } from '../api/client'
 import type { TreatmentInfo, WaitlistFormReceived, WaitlistFormRequest } from '../api/schema'
 import { fieldError } from '../components/ui'
-import t from '../locales/home.json'
+import { treatmentName, useHome } from './language'
 import { note, outlineButton, Problem, TextInput, TreatmentSelect, wineButton } from './parts'
 import { countStep } from './visits'
 
 /** Shown until the clinic opens. The entry appears on the reception's waitlist. */
 export function WaitlistForm(props: { treatments: TreatmentInfo[]; chosen: TreatmentInfo; onChoose: (id: number) => void }) {
+  const { language, t, api } = useHome()
   const [person, setPerson] = useState({ firstName: '', lastName: '', phone: '', email: '' })
   const [consent, setConsent] = useState(false)
   const join = useMutation({
-    mutationFn: (body: WaitlistFormRequest) => publicApi.post<WaitlistFormReceived>('/api/public/waitlist', body),
+    mutationFn: (body: WaitlistFormRequest) => api.post<WaitlistFormReceived>('/api/public/waitlist', body),
     onSuccess: () => countStep('WAITLIST'),
   })
   const field = (name: keyof typeof person) => ({
@@ -24,7 +24,8 @@ export function WaitlistForm(props: { treatments: TreatmentInfo[]; chosen: Treat
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    join.mutate({ ...person, language: 'sr', interest: props.chosen.name, contactConsent: consent })
+    // The reception reads what the visitor is interested in, so the treatment is named in Serbian.
+    join.mutate({ ...person, language, interest: props.chosen.name, contactConsent: consent })
   }
 
   function startAgain() {
@@ -38,7 +39,7 @@ export function WaitlistForm(props: { treatments: TreatmentInfo[]; chosen: Treat
       <div role="status" className="space-y-4">
         <h3 className="font-home text-[30px] leading-tight">{t.waitlist.doneTitle}</h3>
         <p className={note}>
-          <strong>{join.variables.interest}</strong>
+          <strong>{treatmentName(props.chosen, language)}</strong>
           <br />
           {t.waitlist.done}
         </p>

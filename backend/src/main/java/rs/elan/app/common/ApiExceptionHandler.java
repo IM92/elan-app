@@ -1,12 +1,12 @@
 package rs.elan.app.common;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import org.postgresql.util.PSQLException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-/** Turns every failure into an RFC 7807 problem with a Serbian message. */
+/** Turns every failure into an RFC 7807 problem with a message in Serbian, or in the language of the visitor. */
 @RestControllerAdvice
 class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -126,6 +126,6 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private String text(String key) {
-        return messages.getMessage(key, null, Locale.ROOT);
+        return messages.getMessage(key, null, LocaleContextHolder.getLocale());
     }
 }

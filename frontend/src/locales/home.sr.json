@@ -1,9 +1,10 @@
 {
+  "language": "Jezik",
+  "network": "Nema veze sa serverom. Proverite internet i pokušajte ponovo.",
   "trial": "Probna verzija. Koristite izmišljena imena i brojeve telefona.",
   "preview": {
-    "label": "Prikaz strane",
     "waitlist": "Lista čekanja",
-    "calendar": "Kalendar (demo)"
+    "calendar": "Pogledajte kalendar (demo)"
   },
   "loading": "Učitavanje…",
   "retry": "Pokušaj ponovo",
@@ -76,11 +77,13 @@
     "first": "Prvi put",
     "returning": "Već sam bio/la",
     "returningNote": "Pišite nam i recepcija će Vam zakazati termin. Tako niko drugi ne može da zakazuje u Vaše ime.",
-    "consultFirst": "Pre ovog tretmana prvo dolazite na konsultaciju. Termini ispod su za konsultaciju.",
-    "day": "Dan",
-    "moreDays": "Prikaži još dana",
-    "time": "Slobodno vreme",
-    "none": "U naredne dve nedelje nema slobodnih termina. Pišite nam.",
+    "consultFirst": "Pre ovog tretmana prvo dolazite na konsultaciju. Slobodna vremena su za konsultaciju.",
+    "day": "Izaberite dan",
+    "previousMonth": "Prethodni mesec",
+    "nextMonth": "Sledeći mesec",
+    "freeTimes": "Slobodnih vremena",
+    "legend": "Mali broj pokazuje koliko slobodnih vremena ima tog dana.",
+    "none": "U ovom mesecu nema slobodnih termina. Pogledajte sledeći mesec ili nam pišite.",
     "chosen": "Vaš termin",
     "at": "u",
     "reminderTitle": "Želite li podsetnik?",

@@ -197,7 +197,7 @@ class ReminderTest extends SchedulingTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"en, This is a reminder", "ru, Напоминаем о Вашей записи"})
+    @CsvSource({"en, This is a reminder", "ru, Напоминаем о Вашей записи", "uk, Нагадуємо про Ваш запис"})
     void speaksTheLanguageOfTheClient(String language, String expected) {
         startsIn(Duration.ofHours(23));
         jdbc.sql("UPDATE client SET preferred_language = ?").param(language).update();
