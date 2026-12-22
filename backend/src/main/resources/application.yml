@@ -59,6 +59,9 @@ elan:
     max-per-day: 200
   # Shows the calendar in a second tab before the opening. Only for demos with invented clients.
   booking-preview: false
+  phone-verification:
+    # Codes sent by SMS in one day, all visitors together. Limits what they can cost; after that the reception books.
+    max-per-day: 100
   chatbot:
     # Off unless a test environment turns it on: the chatbot answers by itself, which business rule 6 in
     # CLAUDE.md allows only for tests with invented clients.

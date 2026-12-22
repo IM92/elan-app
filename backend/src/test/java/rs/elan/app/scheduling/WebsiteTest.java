@@ -101,6 +101,45 @@ class WebsiteTest extends SchedulingTest {
     }
 
     @Test
+    void withoutTheRightCodeNothingIsBooked() {
+        MvcTestResult sent = askForCode(consultation, at("10:00"), "060 555 0420");
+        String id = JsonPath.read(body(sent), "$.verificationId");
+        String right = JsonPath.read(body(sent), "$.trialCode");
+        String wrong = right.equals("000000") ? "000001" : "000000";
+
+        assertThat(code(confirm(consultation, at("10:00"), "060 555 0421", id, right, ""))).isEqualTo("code-expired");
+        for (int i = 0; i < 5; i++) {
+            assertThat(confirm(consultation, at("10:00"), "060 555 0420", id, wrong, "")).hasStatus(400).bodyJson()
+                    .extractingPath("errors[0].field").isEqualTo("code");
+        }
+        // Too many guesses: now even the right one is refused.
+        assertThat(code(confirm(consultation, at("10:00"), "060 555 0420", id, right, ""))).isEqualTo("code-expired");
+        assertThat(jdbc.sql("SELECT count(*) FROM appointment").query(Long.class).single()).isZero();
+    }
+
+    @Test
+    void oneCodeBooksOnceButSurvivesATakenSlot() {
+        MvcTestResult sent = askForCode(consultation, at("10:00"), "060 555 0422");
+        String id = JsonPath.read(body(sent), "$.verificationId");
+        String right = JsonPath.read(body(sent), "$.trialCode");
+        confirmed(ana, consultation, doctor, "10:00");
+
+        assertThat(code(confirm(consultation, at("10:00"), "060 555 0422", id, right, ""))).isEqualTo("slot-taken");
+        assertThat(confirm(consultation, at("11:00"), "060 555 0422", id, right, "")).hasStatus(201);
+        assertThat(code(confirm(consultation, at("09:00"), "060 555 0422", id, right, ""))).isEqualTo("code-expired");
+    }
+
+    @Test
+    void askingForACodeDoesNotRevealWhoIsAClientAndIsLimitedPerNumber() {
+        book(consultation, "09:00", "060 555 0423");
+
+        assertThat(askForCode(consultation, at("10:00"), "060 555 0423")).hasStatusOk();
+        assertThat(askForCode(consultation, at("10:00"), "060 555 0424")).hasStatusOk();
+        assertThat(askForCode(consultation, at("10:00"), "060 555 0423")).hasStatusOk();
+        assertThat(askForCode(consultation, at("10:00"), "060 555 0423")).hasStatus(429);
+    }
+
+    @Test
     void nothingIsOfferedOrBookedLessThanTwoHoursAhead() {
         jdbc.sql("DELETE FROM working_hours").update();
         jdbc.sql("""
@@ -178,10 +217,32 @@ class WebsiteTest extends SchedulingTest {
         return book(treatment, at(time), phone, more);
     }
 
+    /** Both steps, as the page does them. When no code is sent, the answer says why. */
     private MvcTestResult book(long treatment, Instant startsAt, String phone, String more) {
-        return mvc.post().uri("/api/public/website/bookings").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"treatmentId": %d, "staffId": %d, "startsAt": "%s", "firstName": "Vera", "lastName": "Test",
-                         "phone": "%s", "language": "sr"%s}""".formatted(treatment, doctor, startsAt, phone, more))
+        MvcTestResult sent = askForCode(treatment, startsAt, phone);
+        if (sent.getResponse().getStatus() != 200) {
+            return sent;
+        }
+        return confirm(treatment, startsAt, phone, JsonPath.read(body(sent), "$.verificationId"),
+                JsonPath.read(body(sent), "$.trialCode"), more);
+    }
+
+    private MvcTestResult askForCode(long treatment, Instant startsAt, String phone) {
+        return post("/codes", """
+                {"treatmentId": %d, "staffId": %d, "startsAt": "%s", "phone": "%s", "language": "sr"}"""
+                .formatted(treatment, doctor, startsAt, phone));
+    }
+
+    private MvcTestResult confirm(long treatment, Instant startsAt, String phone, String verificationId, String code,
+            String more) {
+        return post("/bookings", """
+                {"treatmentId": %d, "staffId": %d, "startsAt": "%s", "firstName": "Vera", "lastName": "Test",
+                 "phone": "%s", "language": "sr", "verificationId": "%s", "code": "%s"%s}"""
+                .formatted(treatment, doctor, startsAt, phone, verificationId, code, more));
+    }
+
+    private MvcTestResult post(String path, String json) {
+        return mvc.post().uri("/api/public/website" + path).contentType(MediaType.APPLICATION_JSON).content(json)
                 .with(request -> {
                     request.setRemoteAddr(address);
                     return request;
