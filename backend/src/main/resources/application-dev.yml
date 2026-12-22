@@ -1,4 +1,5 @@
 elan:
+  booking-preview: true
   channels:
     simulated: true
   drafts:

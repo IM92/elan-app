@@ -48,6 +48,8 @@ elan:
     enabled: false
     # Limits what suggestions can cost in one day.
     max-per-day: 200
+  # Shows the calendar in a second tab before the opening. Only for demos with invented clients.
+  booking-preview: false
   chatbot:
     # Off unless a test environment turns it on: the chatbot answers by itself, which business rule 6 in
     # CLAUDE.md allows only for tests with invented clients.
