@@ -169,11 +169,15 @@ implementation for dev and tests. Never call real external APIs from tests.
   clients use it, check where the AI provider processes and keeps the data (hosting must be in the EU).
 - **Home page** for visitors at `/` in the frontend (staff sign in at `/login`), fed by `/api/public/website`:
   active treatments, free slots and booking. `ELAN_BOOKING_OPEN` (default false) decides what it offers: the
-  waitlist until the clinic opens, the booking calendar after that. Before the opening the dev profile also
-  shows the calendar in a demo tab (`elan.booking-preview`), which books in the trial database. Booking is for new clients only and goes
+  waitlist until the clinic opens, links to the booking page after that.
+- **Booking page** at `/booking`: a month with the number of free times per day, the times of the chosen day beside it,
+  then the visitor's details and the SMS code. The calendar stays in place through all steps. Before the opening it
+  leads back to the waitlist, except in the dev profile (`elan.booking-preview`), where the home page links to it as a
+  demo that books in the trial database. Booking is for new clients only and goes
   through the same service as the reception; a known phone number is sent to the reception. The setting does not
-  change what the chatbot can book. Texts in square brackets (prices, address, hours) wait for the clinic,
-  and so does its approval of the pictures and the doctor's biography.
+  change what the chatbot can book. Both pages share `SiteFrame`, which also holds the links between them. Texts in
+  square brackets (prices, address, hours) wait for the clinic, and so does its approval of the pictures and the
+  doctor's biography.
 - **Phone verification** (`PhoneVerification`): the booking calendar sends a code by SMS and books only with it. A code is
   valid for 10 minutes and 5 wrong guesses; at most 3 per number and hour and 100 a day in all, because each one
   costs money. With `elan.channels.simulated` no SMS is sent and the page shows the code itself. Until an
@@ -181,7 +185,7 @@ implementation for dev and tests. Never call real external APIs from tests.
 - **Analytics** (`/analytics` in the frontend, ADMIN only): website visits, visitors on the site now, bookings per
   channel and use of the AI. The home page reports visits in the background without cookies or browser storage and
   sends only the source and the step, never an address or an id that is stored; keep it that way. The step
-  BOOKING covers the booking calendar and the chat on the home page. Instagram visits are
+  BOOKING covers the booking page and the chat on the home page. Instagram visits are
   recognised by `?utm_source=instagram` (the link for the clinic's profile), the Instagram app or the referrer, ads by `utm_medium`. Bookings
   and AI use are counted from the audit log and messages. Meta's API no longer gives visits to the Instagram profile
   (`profile_views` ended in January 2025); reach and views could be connected with the clinic's professional account.

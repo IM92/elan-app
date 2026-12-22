@@ -1,5 +1,10 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 
+export const container = 'mx-auto max-w-[1180px]'
+export const gutter = 'px-5 md:px-12'
+/** On burgundy, the usual dark focus ring would not be seen. */
+export const onDark = '[&_:focus-visible]:outline-white'
+
 const BUTTON = 'inline-flex min-h-13 items-center justify-center rounded-full border-[1.5px] px-7 font-semibold disabled:opacity-60'
 
 export const wineButton = `${BUTTON} border-wine bg-wine text-white hover:border-black hover:bg-black`
