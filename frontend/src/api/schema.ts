@@ -196,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/chat/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messages"];
+        put?: never;
+        post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/chat/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/devices": {
         parameters: {
             query?: never;
@@ -206,6 +238,38 @@ export interface paths {
         get: operations["devices"];
         put?: never;
         post: operations["createDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/{id}/return-to-bot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["returnToBot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messages_1"];
+        put?: never;
+        post: operations["reply"];
         delete?: never;
         options?: never;
         head?: never;
@@ -420,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/availability": {
         parameters: {
             query?: never;
@@ -459,7 +539,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -734,6 +814,19 @@ export interface components {
             /** Format: date-time */
             approvedAt: string;
         };
+        ChatMessageRequest: {
+            text: string;
+        };
+        StartChatRequest: {
+            /** @enum {string} */
+            language: "sr" | "en" | "ru";
+        };
+        ChatStarted: {
+            token: string;
+        };
+        ReplyRequest: {
+            text: string;
+        };
         CreateClosureRequest: {
             /** Format: date */
             firstDay: string;
@@ -803,6 +896,49 @@ export interface components {
             staffName: string;
             periods: components["schemas"]["Period"][];
         };
+        ChatMessage: {
+            /** Format: int64 */
+            id: number;
+            fromVisitor: boolean;
+            fromStaff: boolean;
+            text: string;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        ConversationResponse: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            channel: "WEB";
+            /** @enum {string} */
+            handler: "BOT" | "RECEPTION" | "DOCTOR";
+            /** Format: int64 */
+            clientId: number | null;
+            clientName: string | null;
+            /**
+             * Format: date-time
+             * @description Null when nobody has to answer
+             */
+            waitingSince: string | null;
+            /** Format: date-time */
+            lastMessageAt: string;
+            preview: string;
+        };
+        MessageResponse: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            direction: "IN" | "OUT";
+            body: string;
+            /** @description True when only the beginning is shown, because the message is for the doctor */
+            shortened: boolean;
+            /** @enum {string|null} */
+            category: "GENERAL" | "BOOKING" | "MEDICAL" | "COMPLAINT" | "SPAM" | null;
+            /** @description Null for the visitor and the chatbot */
+            staffName: string | null;
+            /** Format: date-time */
+            sentAt: string;
+        };
         SlotResponse: {
             /** Format: date-time */
             startsAt: string;
@@ -823,7 +959,7 @@ export interface components {
             /** @enum {string} */
             action: "CREATED" | "UPDATED" | "PASSWORD_CHANGED";
             /** @enum {string} */
-            entityType: "STAFF" | "CLIENT" | "APPOINTMENT" | "SAME_DAY_APPROVAL";
+            entityType: "STAFF" | "CLIENT" | "APPOINTMENT" | "SAME_DAY_APPROVAL" | "MESSAGE";
             /** Format: int64 */
             entityId: number;
             changes: {
@@ -870,6 +1006,10 @@ export type CreateStaffRequest = components['schemas']['CreateStaffRequest'];
 export type ResetPasswordRequest = components['schemas']['ResetPasswordRequest'];
 export type SameDayApprovalRequest = components['schemas']['SameDayApprovalRequest'];
 export type SameDayApprovalResponse = components['schemas']['SameDayApprovalResponse'];
+export type ChatMessageRequest = components['schemas']['ChatMessageRequest'];
+export type StartChatRequest = components['schemas']['StartChatRequest'];
+export type ChatStarted = components['schemas']['ChatStarted'];
+export type ReplyRequest = components['schemas']['ReplyRequest'];
 export type CreateClosureRequest = components['schemas']['CreateClosureRequest'];
 export type ClosureResponse = components['schemas']['ClosureResponse'];
 export type SearchClientsRequest = components['schemas']['SearchClientsRequest'];
@@ -880,6 +1020,9 @@ export type CreateAbsenceRequest = components['schemas']['CreateAbsenceRequest']
 export type AbsenceResponse = components['schemas']['AbsenceResponse'];
 export type Period = components['schemas']['Period'];
 export type WorkingTimeResponse = components['schemas']['WorkingTimeResponse'];
+export type ChatMessage = components['schemas']['ChatMessage'];
+export type ConversationResponse = components['schemas']['ConversationResponse'];
+export type MessageResponse = components['schemas']['MessageResponse'];
 export type SlotResponse = components['schemas']['SlotResponse'];
 export type AuditEntry = components['schemas']['AuditEntry'];
 export type AuditPage = components['schemas']['AuditPage'];
@@ -1292,6 +1435,78 @@ export interface operations {
             };
         };
     };
+    messages: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header: {
+                "X-Chat-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChatMessage"][];
+                };
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Chat-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChatStarted"];
+                };
+            };
+        };
+    };
     devices: {
         parameters: {
             query?: never;
@@ -1333,6 +1548,72 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["DeviceResponse"];
                 };
+            };
+        };
+    };
+    returnToBot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    messages_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageResponse"][];
+                };
+            };
+        };
+    };
+    reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1701,6 +1982,26 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConversationResponse"][];
+                };
+            };
+        };
+    };
     availability: {
         parameters: {
             query: {
@@ -1747,7 +2048,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 page?: number;

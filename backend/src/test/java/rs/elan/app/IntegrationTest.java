@@ -21,7 +21,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @SpringBootTest
 @AutoConfigureMockMvc
 // Holds are expired by the tests themselves, not by a job running at some random moment.
-@TestPropertySource(properties = {"springdoc.api-docs.enabled=true", "elan.hold-expiry-interval=1d"})
+@TestPropertySource(properties = {"springdoc.api-docs.enabled=true", "elan.hold-expiry-interval=1d",
+        "elan.chatbot.enabled=true", "elan.chatbot.api-key="})
 public abstract class IntegrationTest {
 
     protected static final String PASSWORD = "ispravna-lozinka";
@@ -49,7 +50,7 @@ public abstract class IntegrationTest {
     void emptyDatabase() {
         jdbc.sql("""
                 TRUNCATE staff, staff_role, audit_log, client, treatment, treatment_role, room, device,
-                    working_hours, absence, closure, same_day_approval, appointment
+                    working_hours, absence, closure, same_day_approval, appointment, conversation, message
                 RESTART IDENTITY""").update();
     }
 

@@ -24,12 +24,29 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.CONFLICT, messageKey, null);
     }
 
+    public static ApiException forbidden() {
+        return new ApiException(HttpStatus.FORBIDDEN, "error.forbidden", null);
+    }
+
+    public static ApiException tooManyRequests() {
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "error.too-many-requests", null);
+    }
+
     public static ApiException unauthorized(String messageKey) {
         return new ApiException(HttpStatus.UNAUTHORIZED, messageKey, null);
     }
 
     public static ApiException invalidField(String field, String messageKey) {
         return new ApiException(HttpStatus.BAD_REQUEST, messageKey, field);
+    }
+
+    /** Names the problem for programs, for example "slot-taken". */
+    public String code() {
+        return codeOf(messageKey);
+    }
+
+    static String codeOf(String messageKey) {
+        return messageKey.substring(messageKey.indexOf('.') + 1);
     }
 
     HttpStatus status() {

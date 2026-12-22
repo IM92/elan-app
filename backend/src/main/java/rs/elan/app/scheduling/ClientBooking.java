@@ -1,0 +1,131 @@
+package rs.elan.app.scheduling;
+
+import static rs.elan.app.scheduling.AppointmentStatus.CONFIRMED;
+import static rs.elan.app.scheduling.AppointmentStatus.HELD;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import rs.elan.app.common.ApiException;
+
+/**
+ * What clients may do themselves, for example in the website chat. All rules of {@link BookingService}
+ * apply; in addition a client only reaches their own upcoming appointments and cannot collect slots.
+ */
+@Service
+@Transactional
+public class ClientBooking {
+
+    private static final int MAX_UPCOMING = 3;
+    private static final Set<AppointmentStatus> OPEN = Set.of(HELD, CONFIRMED);
+
+    public record TreatmentInfo(long id, String name, int durationMin, boolean consultation,
+            boolean requiresPriorConsultation) {
+    }
+
+    public record FreeSlot(long staffId, String staffName, Instant startsAt) {
+    }
+
+    public record OwnAppointment(long id, String treatmentName, String staffName, Instant startsAt,
+            boolean confirmed) {
+    }
+
+    private final BookingService bookings;
+    private final AvailabilityService availability;
+    private final CatalogService catalog;
+    private final AppointmentRepository appointments;
+    private final Clock clock;
+
+    ClientBooking(BookingService bookings, AvailabilityService availability, CatalogService catalog,
+            AppointmentRepository appointments, Clock clock) {
+        this.bookings = bookings;
+        this.availability = availability;
+        this.catalog = catalog;
+        this.appointments = appointments;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TreatmentInfo> treatments() {
+        return catalog.treatments().stream().filter(Treatment::isActive)
+                .map(t -> new TreatmentInfo(t.getId(), t.getName(), (int) t.duration().toMinutes(),
+                        t.isConsultation(), t.isRequiresPriorConsultation()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<FreeSlot> freeSlots(long treatmentId, LocalDate from, LocalDate to) {
+        return availability.freeSlots(treatmentId, new DateRange(from, to), null).stream()
+                .map(slot -> new FreeSlot(slot.staff().getId(), slot.staff().getFullName(), slot.startsAt()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OwnAppointment> upcoming(long clientId) {
+        Instant now = clock.instant();
+        return open(clientId).stream().filter(appointment -> !appointment.isExpiredHoldAt(now))
+                .map(a -> new OwnAppointment(a.getId(), a.getTreatment().getName(), a.getStaff().getFullName(),
+                        a.getStartsAt(), a.getStatus() == CONFIRMED))
+                .toList();
+    }
+
+    /** Lets go of whatever the client was holding before, so that one person holds one slot at a time. */
+    public OwnAppointment hold(long clientId, long treatmentId, long staffId, Instant startsAt,
+            AppointmentSource source) {
+        bookings.expireHolds();
+        for (Appointment appointment : open(clientId)) {
+            if (appointment.getStatus() == HELD) {
+                bookings.cancel(appointment.getId());
+            }
+        }
+        if (open(clientId).size() >= MAX_UPCOMING) {
+            throw ApiException.conflict("error.too-many-appointments");
+        }
+        return of(bookings.hold(clientId, treatmentId, staffId, startsAt, source, null));
+    }
+
+    // As in BookingService: an expired hold must stay marked as expired although the caller gets an error.
+    @Transactional(noRollbackFor = ApiException.class)
+    public OwnAppointment confirm(long clientId, long appointmentId) {
+        requireOwn(clientId, appointmentId);
+        return of(bookings.confirm(appointmentId));
+    }
+
+    public OwnAppointment move(long clientId, long appointmentId, long staffId, Instant startsAt) {
+        Appointment appointment = requireUpcoming(clientId, appointmentId);
+        return of(bookings.move(appointmentId, staffId, startsAt, appointment.getVersion()));
+    }
+
+    public void cancel(long clientId, long appointmentId) {
+        requireUpcoming(clientId, appointmentId);
+        bookings.cancel(appointmentId);
+    }
+
+    private List<Appointment> open(long clientId) {
+        return appointments.findAllByClientIdAndStatusInAndStartsAtAfterOrderByStartsAt(clientId, OPEN,
+                clock.instant());
+    }
+
+    /** Someone else's appointment looks the same as one that does not exist. */
+    private Appointment requireOwn(long clientId, long appointmentId) {
+        return appointments.findById(appointmentId)
+                .filter(appointment -> appointment.getClient().getId() == clientId)
+                .orElseThrow(ApiException::notFound);
+    }
+
+    private Appointment requireUpcoming(long clientId, long appointmentId) {
+        Appointment appointment = requireOwn(clientId, appointmentId);
+        if (!OPEN.contains(appointment.getStatus()) || !appointment.getStartsAt().isAfter(clock.instant())) {
+            throw ApiException.conflict("error.appointment-status");
+        }
+        return appointment;
+    }
+
+    private static OwnAppointment of(AppointmentResponse a) {
+        return new OwnAppointment(a.id(), a.treatmentName(), a.staffName(), a.startsAt(), a.status() == CONFIRMED);
+    }
+}

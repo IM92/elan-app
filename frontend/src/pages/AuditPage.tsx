@@ -35,6 +35,7 @@ export function AuditPage() {
           .map((role) => t(`roles.${role}`))
           .join(', ')
       case 'staffId':
+      case 'approvedBy':
         return names.get(Number(value)) ?? value
       case 'status':
         return t(`appointmentStatus.${value}`)

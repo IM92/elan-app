@@ -1,0 +1,44 @@
+{
+  "sr": {
+    "title": "Pišite nam",
+    "test": "Probna verzija. Koristite izmišljena imena i brojeve telefona.",
+    "assistant": "Digitalni asistent, nije osoba. Poruke obrađuje AI servis.",
+    "start": "Započni razgovor",
+    "again": "Novi razgovor",
+    "placeholder": "Vaša poruka",
+    "send": "Pošalji",
+    "typing": "Piše…",
+    "staff": "ÉLAN tim",
+    "off": "Chat trenutno nije dostupan.",
+    "error": "Poruka nije poslata. Pokušajte ponovo.",
+    "tooMany": "Previše poruka za kratko vreme. Sačekajte malo, pa pokušajte ponovo."
+  },
+  "en": {
+    "title": "Write to us",
+    "test": "Test version. Please use invented names and phone numbers.",
+    "assistant": "A digital assistant, not a person. An AI service processes the messages.",
+    "start": "Start the chat",
+    "again": "New chat",
+    "placeholder": "Your message",
+    "send": "Send",
+    "typing": "Typing…",
+    "staff": "ÉLAN team",
+    "off": "The chat is not available right now.",
+    "error": "The message was not sent. Please try again.",
+    "tooMany": "Too many messages in a short time. Please wait a little and try again."
+  },
+  "ru": {
+    "title": "Напишите нам",
+    "test": "Тестовая версия. Используйте вымышленные имена и номера телефонов.",
+    "assistant": "Цифровой ассистент, не человек. Сообщения обрабатывает сервис ИИ.",
+    "start": "Начать чат",
+    "again": "Новый чат",
+    "placeholder": "Ваше сообщение",
+    "send": "Отправить",
+    "typing": "Печатает…",
+    "staff": "Команда ÉLAN",
+    "off": "Чат сейчас недоступен.",
+    "error": "Сообщение не отправлено. Попробуйте ещё раз.",
+    "tooMany": "Слишком много сообщений за короткое время. Подождите немного и попробуйте снова."
+  }
+}

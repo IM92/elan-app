@@ -17,6 +17,7 @@ spring:
       # Without this, times of day (working hours) shift when the server's own time zone is not UTC.
       hibernate.type.java_time_use_direct_jdbc: true
   messages:
+    basename: messages,client-texts
     fallback-to-system-locale: false
 
 server:
@@ -30,6 +31,15 @@ server:
 
 elan:
   hold-expiry-interval: 30s
+  chatbot:
+    # Off unless a test environment turns it on: the chatbot answers by itself, which business rule 6 in
+    # CLAUDE.md allows only for tests with invented clients.
+    enabled: false
+    api-key: ${ANTHROPIC_API_KEY:}
+    base-url: https://api.anthropic.com
+    model: claude-opus-5-6
+    # Limits what the AI can cost in one day; after that the reception answers.
+    max-messages-per-day: 500
 
 springdoc:
   api-docs:

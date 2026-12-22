@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.NativeQuery;
 
 interface ClientRepository extends JpaRepository<Client, Long> {
 
+    boolean existsByPhone(String phone);
+
     /** Names match with or without č, ć, š, ž and đ. {@code digits} is empty when the text is not a number. */
     @NativeQuery("""
             SELECT * FROM client

@@ -54,12 +54,14 @@ Backend packages are by feature, not by layer:
 - **Appointment**: client, treatment, staff, room, device (nullable), starts_at, ends_at,
   blocked_until (= ends_at + buffer_min, for room and device), staff_blocked_until
   (= ends_at + staff_buffer_min), both set on create/update, status, source
-  (WEB, INSTAGRAM, VIBER, PHONE, RECEPTION), created_by, version (optimistic lock)
+  (WEB, INSTAGRAM, VIBER, PHONE, RECEPTION), created_by (null = booked by the client in the website chat),
+  version (optimistic lock)
 - **Appointment status**: HELD (temporary hold, has expires_at) → CONFIRMED → CHECKED_IN →
   COMPLETED; or CANCELLED, NO_SHOW, EXPIRED
 - **WaitlistEntry**: name, contact, interest, consent, status (NEW, CONTACTED, BOOKED, CLOSED), note
-- **Conversation / Message**: channel, direction, body, category (GENERAL, BOOKING, MEDICAL,
-  COMPLAINT, SPAM), ai_draft, approved_by, sent_at
+- **Conversation**: channel, language, client (nullable), handler (BOT, RECEPTION, DOCTOR), waiting_since
+- **Message**: conversation, direction, body, category (GENERAL, BOOKING, MEDICAL, COMPLAINT, SPAM),
+  ai_draft (not built yet), approved_by, sent_at
 - **Task**, **StockItem** (quantity, minimum, expiry date), **AuditLog**
 
 ## Business rules (do not weaken these)
@@ -84,9 +86,15 @@ Backend packages are by feature, not by layer:
    treatment and day. A consultation counts as a treatment here.
 6. **AI never sends anything by itself.** It writes `ai_draft`; a staff member approves
    and sends. Approval is stored (who, when).
+   One exception, for tests with invented clients only: the website chatbot answers and books by itself
+   when `elan.chatbot.enabled` is true (dev profile). It stays off for real clients until the clinic
+   decides otherwise. It has no way around the other rules: it books through the same service as the
+   reception, reaches only appointments of its own visitor, and never answers medical messages.
 7. **Medical messages go to a doctor.** Anything about symptoms, reactions, pain,
    swelling, pregnancy, allergies, medication or suitability is category MEDICAL: no AI
    draft, the doctor and reception are notified immediately. When unsure, classify as MEDICAL.
+   In the chat, a fixed (not AI) text says that a doctor will answer, and the chatbot stays silent until
+   a doctor returns the conversation to it.
 8. **Reminders**: 24 h before every appointment, plus 2 h before a client's first visit.
    Only to clients with a channel and consent, in the client's preferred_language.
 9. **Every change to an appointment, message approval or client record writes an
@@ -104,12 +112,15 @@ Backend packages are by feature, not by layer:
 ## Integrations
 
 Instagram, Viber, SMS and the AI model each sit behind an interface in `integrations`
-(`InstagramClient`, `ViberClient`, `SmsClient`, `ReplyDraftService`) with a fake
+(`InstagramClient`, `ViberClient`, `SmsClient`, `ReplyDraftService`, `ChatAssistant`) with a fake
 implementation for dev and tests. Never call real external APIs from tests.
 
 - **Reminders** go through a `ReminderChannel` interface: Viber is the main channel, SMS the fallback.
 - **Photos** clients send are never stored. The inbox shows "Fotografija primljena" with a link
   to the original app.
+- **Website chatbot** (`ChatAssistant`, Claude API): public endpoints under `/api/public/chat`, limited per
+  address and per day. The key comes from `ANTHROPIC_API_KEY`. Try it at `/chat` in the frontend. Before real
+  clients use it, check where the AI provider processes and keeps the data (hosting must be in the EU).
 - **Website waitlist form**: the clinic website posts to one public endpoint of our API. It is
   rate-limited, strictly validated and ready for a CAPTCHA token.
 
