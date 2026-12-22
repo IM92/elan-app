@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { AbsenceResponse, CreateAbsenceRequest, Shift, WorkingWeek } from '../api/schema'
+import { ImpossibleNotice } from '../calendar/Attention'
 import { Field, fieldError, FormError, LoadError, Loading, primaryButton, secondaryButton } from '../components/ui'
 import { addDays, formatDateTime, today, toInstant } from '../time'
 
@@ -21,6 +22,7 @@ export function WorkingTimeSections({ staffId }: { staffId: number }) {
   return (
     <>
       <WeekForm staffId={staffId} saved={week.data.shifts} />
+      <ImpossibleNotice staffId={staffId} />
       <Absences staffId={staffId} />
     </>
   )
@@ -37,6 +39,7 @@ function WeekForm({ staffId, saved }: { staffId: number; saved: Shift[] }) {
     mutationFn: () => api.put<WorkingWeek>(`/api/staff/${staffId}/working-hours`, { shifts }),
     onSuccess: (week) => {
       queryClient.setQueryData(['working-hours', staffId], week)
+      void queryClient.invalidateQueries({ queryKey: ['appointments'] })
       return queryClient.invalidateQueries({ queryKey: ['working-times'] })
     },
   })
@@ -132,7 +135,7 @@ function Absences({ staffId }: { staffId: number }) {
     queryFn: () => api.get<AbsenceResponse[]>(`/api/absences?from=${today()}&to=${addDays(today(), 30)}`),
   })
   const refresh = () =>
-    Promise.all(['absences', 'working-times'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })))
+    Promise.all(['absences', 'working-times', 'appointments'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })))
 
   const add = useMutation({
     mutationFn: (body: CreateAbsenceRequest) => api.post<AbsenceResponse>('/api/absences', body),

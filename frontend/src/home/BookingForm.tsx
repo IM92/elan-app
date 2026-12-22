@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { publicApi } from '../api/client'
 import type { FreeSlot, TreatmentInfo, WebsiteBooked, WebsiteBookingRequest, WebsiteCodeRequest, WebsiteCodeSent } from '../api/schema'
 import { fieldError } from '../components/ui'
@@ -11,6 +11,8 @@ import { countStep } from './visits'
 
 const DAYS_AHEAD = 14
 const DAYS_AT_FIRST = 4
+/** What the page's fixed header covers. */
+const HEADER_PX = 80
 
 interface Props {
   treatments: TreatmentInfo[]
@@ -39,6 +41,16 @@ export function BookingForm({ treatments, chosen, onChoose, onChat }: Props) {
   const [booked, setBooked] = useState<WebsiteBooked>()
   const [contact, setContact] = useState(NOBODY)
   const visit = firstVisitFor(chosen, treatments)
+
+  // On a phone the next step is much shorter than the list of times, so it would end up above the screen.
+  const step = booked ? 'done' : picked ? 'details' : 'slots'
+  const shownStep = useRef(step)
+  useEffect(() => {
+    if (shownStep.current === step) return
+    shownStep.current = step
+    const box = document.getElementById('zakazi')
+    if (box && box.getBoundingClientRect().top < HEADER_PX) box.scrollIntoView({ block: 'start' })
+  }, [step])
 
   function backToSlots() {
     setPicked(undefined)
