@@ -148,6 +148,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/conversations/{id}/messages/{messageId}/category": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["correctCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/{id}/client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["connectConversation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/clients/{id}": {
         parameters: {
             query?: never;
@@ -484,7 +516,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/conversations/{id}/return-to-bot": {
+    "/api/conversations/{id}/release": {
         parameters: {
             query?: never;
             header?: never;
@@ -493,7 +525,23 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["returnToBot"];
+        post: operations["release"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/{id}/no-answer-needed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["needsNoAnswer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -558,6 +606,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/channel-simulation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["simulateMessage"];
         delete?: never;
         options?: never;
         head?: never;
@@ -780,6 +844,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conversations/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inboxSettings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1114,6 +1194,14 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        CategoryRequest: {
+            /** @enum {string} */
+            category: "GENERAL" | "BOOKING" | "MEDICAL" | "COMPLAINT" | "SPAM";
+        };
+        ConversationClientRequest: {
+            /** Format: int64 */
+            clientId: number;
+        };
         ClientDetailsRequest: {
             firstName: string;
             lastName: string;
@@ -1190,7 +1278,7 @@ export interface components {
             /** Format: date-time */
             expiresAt: string | null;
             /** @enum {string} */
-            source: "WEB" | "INSTAGRAM" | "VIBER" | "PHONE" | "RECEPTION";
+            source: "WEB" | "INSTAGRAM" | "WHATSAPP" | "SMS" | "VIBER" | "PHONE" | "RECEPTION";
             /** Format: int64 */
             version: number;
         };
@@ -1327,6 +1415,14 @@ export interface components {
         SearchClientsRequest: {
             text: string;
         };
+        SimulatedMessageRequest: {
+            /** @enum {string} */
+            channel: "WEB" | "INSTAGRAM" | "WHATSAPP" | "SMS";
+            /** @description The account on Instagram, otherwise a phone number */
+            sender: string;
+            text?: string;
+            photo?: boolean;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -1345,7 +1441,7 @@ export interface components {
             /** Format: date-time */
             startsAt: string;
             /** @enum {string} */
-            source: "WEB" | "INSTAGRAM" | "VIBER" | "PHONE" | "RECEPTION";
+            source: "WEB" | "INSTAGRAM" | "WHATSAPP" | "SMS" | "VIBER" | "PHONE" | "RECEPTION";
         };
         CreateAbsenceRequest: {
             /** Format: int64 */
@@ -1415,12 +1511,14 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            channel: "WEB";
+            channel: "WEB" | "INSTAGRAM" | "WHATSAPP" | "SMS";
             /** @enum {string} */
             handler: "BOT" | "RECEPTION" | "DOCTOR";
             /** Format: int64 */
             clientId: number | null;
             clientName: string | null;
+            /** @description The name in the other app, or the phone number */
+            contactName: string | null;
             /**
              * Format: date-time
              * @description Null when nobody has to answer
@@ -1428,6 +1526,7 @@ export interface components {
             waitingSince: string | null;
             /** Format: date-time */
             lastMessageAt: string;
+            /** @description Empty when the last message is only a photo */
             preview: string;
         };
         MessageResponse: {
@@ -1438,12 +1537,18 @@ export interface components {
             body: string;
             /** @description True when only the beginning is shown, because the message is for the doctor */
             shortened: boolean;
+            /** @description A photo was sent, which can only be seen in the original app */
+            photo: boolean;
             /** @enum {string|null} */
             category: "GENERAL" | "BOOKING" | "MEDICAL" | "COMPLAINT" | "SPAM" | null;
             /** @description Null for the visitor and the chatbot */
             staffName: string | null;
             /** Format: date-time */
             sentAt: string;
+        };
+        InboxSettingsResponse: {
+            /** @description Instagram, WhatsApp and SMS are only simulated */
+            simulated: boolean;
         };
         SlotResponse: {
             /** Format: date-time */
@@ -1513,6 +1618,8 @@ export type RoomResponse = components['schemas']['RoomResponse'];
 export type CreateDeviceRequest = components['schemas']['CreateDeviceRequest'];
 export type UpdateDeviceRequest = components['schemas']['UpdateDeviceRequest'];
 export type DeviceResponse = components['schemas']['DeviceResponse'];
+export type CategoryRequest = components['schemas']['CategoryRequest'];
+export type ConversationClientRequest = components['schemas']['ConversationClientRequest'];
 export type ClientDetailsRequest = components['schemas']['ClientDetailsRequest'];
 export type UpdateClientRequest = components['schemas']['UpdateClientRequest'];
 export type ClientResponse = components['schemas']['ClientResponse'];
@@ -1537,6 +1644,7 @@ export type ReplyRequest = components['schemas']['ReplyRequest'];
 export type CreateClosureRequest = components['schemas']['CreateClosureRequest'];
 export type ClosureResponse = components['schemas']['ClosureResponse'];
 export type SearchClientsRequest = components['schemas']['SearchClientsRequest'];
+export type SimulatedMessageRequest = components['schemas']['SimulatedMessageRequest'];
 export type ChangePasswordRequest = components['schemas']['ChangePasswordRequest'];
 export type LoginRequest = components['schemas']['LoginRequest'];
 export type HoldRequest = components['schemas']['HoldRequest'];
@@ -1551,6 +1659,7 @@ export type FreeSlot = components['schemas']['FreeSlot'];
 export type ChatMessage = components['schemas']['ChatMessage'];
 export type ConversationResponse = components['schemas']['ConversationResponse'];
 export type MessageResponse = components['schemas']['MessageResponse'];
+export type InboxSettingsResponse = components['schemas']['InboxSettingsResponse'];
 export type SlotResponse = components['schemas']['SlotResponse'];
 export type AuditEntry = components['schemas']['AuditEntry'];
 export type AuditPage = components['schemas']['AuditPage'];
@@ -1830,6 +1939,55 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["DeviceResponse"];
                 };
+            };
+        };
+    };
+    correctCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                messageId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    connectConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationClientRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2531,7 +2689,27 @@ export interface operations {
             };
         };
     };
-    returnToBot: {
+    release: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    needsNoAnswer: {
         parameters: {
             query?: never;
             header?: never;
@@ -2686,6 +2864,28 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ClientResponse"][];
                 };
+            };
+        };
+    };
+    simulateMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulatedMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3042,6 +3242,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ConversationResponse"][];
+                };
+            };
+        };
+    };
+    inboxSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InboxSettingsResponse"];
                 };
             };
         };

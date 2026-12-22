@@ -38,11 +38,25 @@ class Message {
 
     private Instant sentAt;
 
+    /** The id in the other app; null in the website chat and for our own messages. */
+    private String externalId;
+
+    /** A photo came with it, which we do not keep. */
+    private boolean photo;
+
     protected Message() {
     }
 
     static Message incoming(long conversationId, String body, Instant now) {
         return new Message(conversationId, Direction.IN, body, null, now);
+    }
+
+    /** From Instagram, WhatsApp or SMS. The text is empty when only a photo was sent. */
+    static Message incoming(long conversationId, String body, boolean photo, String externalId, Instant now) {
+        Message message = incoming(conversationId, body, now);
+        message.photo = photo;
+        message.externalId = externalId;
+        return message;
     }
 
     /** From the chatbot or a fixed text. */
@@ -80,6 +94,10 @@ class Message {
 
     String getBody() {
         return body;
+    }
+
+    boolean hasPhoto() {
+        return photo;
     }
 
     Category getCategory() {

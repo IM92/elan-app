@@ -1,4 +1,6 @@
 elan:
+  channels:
+    simulated: true
   chatbot:
     enabled: true
 

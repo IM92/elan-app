@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../api/client'
-import type { ConversationResponse, MessageResponse, StaffResponse } from '../api/schema'
+import type { ConversationResponse, InboxSettingsResponse, MessageResponse, StaffResponse } from '../api/schema'
 import { sectionsFor } from '../nav'
 
 /** Medical messages must be noticed quickly, on whichever screen people are. */
@@ -20,6 +20,15 @@ export function useMessages(conversationId: number) {
     queryKey: ['conversations', conversationId],
     queryFn: () => api.get<MessageResponse[]>(`/api/conversations/${conversationId}/messages`),
     refetchInterval: REFRESH_MS,
+  })
+}
+
+/** Whether Instagram, WhatsApp and SMS are only simulated, which does not change while the app is open. */
+export function useInboxSettings() {
+  return useQuery({
+    queryKey: ['inbox-settings'],
+    queryFn: () => api.get<InboxSettingsResponse>('/api/conversations/settings'),
+    staleTime: Infinity,
   })
 }
 

@@ -72,7 +72,7 @@ class ChatService {
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
         transactions.executeWithoutResult(status -> {
             Conversation conversation = conversations.save(
-                    new Conversation(Conversation.Channel.WEB, hash(token), language, clock.instant()));
+                    new Conversation(hash(token), language, clock.instant()));
             messages.save(Message.automatic(conversation.getId(), text("chat.greeting", language), clock.instant()));
         });
         return token;
@@ -115,8 +115,7 @@ class ChatService {
         if (medical.isPresent()) {
             return new Assessment(Category.MEDICAL, medical.get());
         }
-        if (messages.countByDirectionAndSentAtAfter(Direction.IN, ClinicTime.startOf(ClinicTime.dayOf(clock.instant())))
-                > maxMessagesPerDay) {
+        if (messages.countInChatSince(ClinicTime.startOf(ClinicTime.dayOf(clock.instant()))) > maxMessagesPerDay) {
             log.warn("The chatbot has reached its daily limit; conversation {} goes to the reception", id);
             return null;
         }

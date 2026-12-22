@@ -1,7 +1,7 @@
 # ÉLAN Institute – clinic operations app
 
 Internal app for an aesthetic medicine clinic (Belgrade Waterfront, Serbia):
-one inbox for Instagram / Viber / web messages, appointment scheduling with
+one inbox for Instagram / WhatsApp / SMS / web messages, appointment scheduling with
 rooms and devices, waitlist, staff tasks, stock alerts and an owner overview.
 This is NOT a medical record system: no diagnoses, no clinical notes, no
 treatment photos. The clinic keeps those in its certified medical software.
@@ -54,15 +54,19 @@ Backend packages are by feature, not by layer:
 - **Appointment**: client, treatment, staff, room, device (nullable), starts_at, ends_at,
   blocked_until (= ends_at + buffer_min, for room and device), staff_blocked_until
   (= ends_at + staff_buffer_min), both set on create/update, status, source
-  (WEB, INSTAGRAM, VIBER, PHONE, RECEPTION), created_by (null = booked by the client on the website, in the chat or the calendar),
+  (WEB, INSTAGRAM, WHATSAPP, SMS, PHONE, RECEPTION; VIBER only on old rows), created_by (null = booked by the
+  client on the website, in the chat or the calendar),
   version (optimistic lock)
 - **Appointment status**: HELD (temporary hold, has expires_at) → CONFIRMED → CHECKED_IN →
   COMPLETED; or CANCELLED, NO_SHOW, EXPIRED
 - **WaitlistEntry**: name, contact, preferred_language, interest (own words), treatment (nullable, set by staff),
   contact consent (covers only the waitlist), status (NEW, CONTACTED, BOOKED, CLOSED), note, client (nullable, set
   when the person is booked)
-- **Conversation**: channel, language, client (nullable), handler (BOT, RECEPTION, DOCTOR), waiting_since
+- **Conversation**: channel (WEB, INSTAGRAM, WHATSAPP, SMS), language, client (nullable), handler (BOT, RECEPTION, DOCTOR; BOT only
+  for WEB), waiting_since; outside the website also contact_id (phone number or Instagram id, unique per channel)
+  and contact_name
 - **Message**: conversation, direction, body, category (GENERAL, BOOKING, MEDICAL, COMPLAINT, SPAM),
+  photo (yes/no), external_id (the other app's id, so a repeated delivery is stored once),
   ai_draft (not built yet), approved_by, sent_at
 - **Task**: title, note, for one staff member, one role or everyone, due date, created_by, done_by, done_at.
   People see tasks for them, for their roles, for everyone and their own; ADMIN sees all
@@ -117,11 +121,19 @@ Backend packages are by feature, not by layer:
 
 ## Integrations
 
-Instagram, Viber, SMS and the AI model each sit behind an interface in `integrations`
-(`InstagramClient`, `ViberClient`, `SmsClient`, `ReplyDraftService`, `ChatAssistant`) with a fake
+Instagram, WhatsApp, SMS and the AI model each sit behind an interface in `integrations`
+(`InstagramClient`, `WhatsAppClient`, `SmsClient`, `ReplyDraftService`, `ChatAssistant`) with a fake
 implementation for dev and tests. Never call real external APIs from tests.
 
-- **Reminders** go through a `ReminderChannel` interface: Viber is the main channel, SMS the fallback.
+- **Reminders** go through a `ReminderChannel` interface, over WhatsApp, SMS and email (Viber is left out for
+  now). WhatsApp first with SMS as the fallback is the proposal, to be confirmed before reminders are built.
+- **Instagram, WhatsApp and SMS** are not connected yet. With `elan.channels.simulated` (dev profile) staff type in test
+  messages in the inbox and answers go nowhere; without it sending fails instead of pretending. A real webhook only
+  has to verify the sender and call `ChannelService.receive`. Nobody but staff answers there. Staff can answer
+  freely for 7 days on Instagram and 24 hours on WhatsApp after the client's last message; the apps refuse later ones.
+  Messages are sorted by word lists (`MessageSorter`), not by AI, and everything that is not clearly harmless counts as
+  MEDICAL. Staff can correct a category (audited), but only a doctor can take MEDICAL away. Receiving SMS in Serbia
+  still needs a provider that supports it.
 - **Photos** clients send are never stored. The inbox shows "Fotografija primljena" with a link
   to the original app.
 - **Website chatbot** (`ChatAssistant`, Claude API): public endpoints under `/api/public/chat`, limited per

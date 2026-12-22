@@ -11,7 +11,7 @@ import { useAppointmentChange } from './data'
 import { BookingError } from './SameDayApproval'
 import { SlotPicker } from './SlotPicker'
 
-const SOURCES: HoldRequest['source'][] = ['PHONE', 'RECEPTION', 'INSTAGRAM', 'VIBER', 'WEB']
+const SOURCES: HoldRequest['source'][] = ['PHONE', 'RECEPTION', 'INSTAGRAM', 'WHATSAPP', 'SMS', 'WEB']
 
 interface Choice {
   treatmentId?: number
@@ -65,7 +65,7 @@ export function BookingDialog(props: {
   )
 }
 
-function PickClient({ onPick }: { onPick: (client: ClientResponse) => void }) {
+export function PickClient({ onPick }: { onPick: (client: ClientResponse) => void }) {
   const { t } = useTranslation()
   const [adding, setAdding] = useState(false)
 

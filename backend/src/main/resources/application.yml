@@ -33,6 +33,9 @@ elan:
   hold-expiry-interval: 30s
   # Addresses of the clinic website, separated by commas, whose waitlist form may post to this app.
   website-origins: ${ELAN_WEBSITE_ORIGINS:}
+  channels:
+    # True only for tests: messages from Instagram, WhatsApp and SMS are then typed in by staff and answers go nowhere.
+    simulated: false
   # The home page: false shows the waitlist until the clinic opens, true shows the booking calendar.
   booking-open: ${ELAN_BOOKING_OPEN:false}
   chatbot:
