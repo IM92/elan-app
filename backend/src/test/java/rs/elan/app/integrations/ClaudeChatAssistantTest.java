@@ -39,6 +39,7 @@ class ClaudeChatAssistantTest {
     private final Tools tools = mock();
     private HttpServer server;
     private ClaudeChatAssistant assistant;
+    private ClaudeReplyDraftService drafts;
 
     @BeforeEach
     void startServer() throws Exception {
@@ -53,8 +54,10 @@ class ClaudeChatAssistantTest {
             exchange.close();
         });
         server.start();
-        assistant = new ClaudeChatAssistant("test-key", "http://127.0.0.1:" + server.getAddress().getPort(),
+        var claude = new ClaudeClient("test-key", "http://127.0.0.1:" + server.getAddress().getPort(),
                 "claude-opus-5-6");
+        assistant = new ClaudeChatAssistant(claude);
+        drafts = new ClaudeReplyDraftService(claude);
     }
 
     @AfterEach
@@ -89,6 +92,22 @@ class ClaudeChatAssistantTest {
         List<String> results = JsonPath.read(requests.getLast(), "$.messages[-1:].content[*].content");
         assertThat(results).hasSize(2).first().isEqualTo("Held");
         assertThat(results.getLast()).startsWith("Not done");
+    }
+
+    @Test
+    void aSuggestionCanOnlyLookUpFreeSlots() {
+        answer("tool_use", """
+                {"type": "tool_use", "id": "a", "name": "find_free_slots",
+                 "input": {"treatmentId": 1, "from": "2027-01-04", "to": "2027-01-05"}}""");
+        answer("end_turn", text("Slobodno je u 9:00."));
+
+        assertThat(drafts.draft(HELLO, CONTEXT, (treatment, from, to) -> treatment + " " + from + " " + to))
+                .isEqualTo("Slobodno je u 9:00.");
+
+        assertThat(JsonPath.<List<String>>read(requests.getFirst(), "$.tools[*].name"))
+                .containsExactly("find_free_slots");
+        assertThat(JsonPath.<List<String>>read(requests.getLast(), "$.messages[-1:].content[*].content"))
+                .containsExactly("1 2027-01-04 2027-01-05");
     }
 
     @Test

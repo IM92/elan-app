@@ -2,6 +2,8 @@ elan:
   booking-preview: true
   channels:
     simulated: true
+  drafts:
+    enabled: true
   chatbot:
     enabled: true
 

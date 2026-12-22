@@ -44,6 +44,9 @@ class Message {
     /** A photo came with it, which we do not keep. */
     private boolean photo;
 
+    /** On a client's message a suggested answer; on ours the suggestion it was made from. Null without the AI. */
+    private String aiDraft;
+
     protected Message() {
     }
 
@@ -78,6 +81,23 @@ class Message {
 
     void assess(Category category) {
         this.category = category;
+        if (category == Category.MEDICAL) {
+            aiDraft = null;
+        }
+    }
+
+    void suggest(String draft) {
+        aiDraft = draft;
+    }
+
+    /** Moves the suggestion from the client's message to this answer. */
+    void madeFromDraftOf(Message question) {
+        aiDraft = question.aiDraft;
+        question.aiDraft = null;
+    }
+
+    String getAiDraft() {
+        return aiDraft;
     }
 
     Long getId() {

@@ -46,11 +46,17 @@ class InboxController {
             @Schema(types = {"string", "null"}) Category category,
             @Schema(types = {"string", "null"}, description = "Null for the visitor and the chatbot")
             String staffName,
+            @Schema(description = "One of our answers that began as a suggestion from the AI") boolean aiDrafted,
             Instant sentAt) {
     }
 
     record ReplyRequest(@NotBlank(message = "{validation.required}")
-            @Size(max = 2000, message = "{validation.too-long}") String text) {
+            @Size(max = 2000, message = "{validation.too-long}") String text,
+            @Schema(types = {"integer", "null"}, description = "The client's message whose suggested answer this is")
+            Long draftMessageId) {
+    }
+
+    record DraftResponse(long messageId, String text) {
     }
 
     record CategoryRequest(@NotNull(message = "{validation.required}") Category category) {
@@ -59,14 +65,18 @@ class InboxController {
     record ConversationClientRequest(@NotNull(message = "{validation.required}") Long clientId) {
     }
 
-    record InboxSettingsResponse(@Schema(description = "Instagram, WhatsApp and SMS are only simulated") boolean simulated) {
+    record InboxSettingsResponse(@Schema(description = "Instagram, WhatsApp and SMS are only simulated") boolean simulated,
+            @Schema(description = "The AI can suggest answers") boolean drafts) {
     }
 
     private final InboxService service;
+    private final DraftService drafts;
     private final boolean simulated;
 
-    InboxController(InboxService service, @Value("${elan.channels.simulated}") boolean simulated) {
+    InboxController(InboxService service, DraftService drafts,
+            @Value("${elan.channels.simulated}") boolean simulated) {
         this.service = service;
+        this.drafts = drafts;
         this.simulated = simulated;
     }
 
@@ -91,6 +101,7 @@ class InboxController {
                     shortened ? preview(message.getBody()) : message.getBody(), shortened, message.hasPhoto(),
                     message.getCategory(),
                     message.getApprovedBy() == null ? null : message.getApprovedBy().getFullName(),
+                    message.getDirection() == Message.Direction.OUT && message.getAiDraft() != null,
                     message.getSentAt());
         }).toList();
     }
@@ -99,7 +110,14 @@ class InboxController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void reply(@PathVariable long id, @Valid @RequestBody ReplyRequest request,
             @AuthenticationPrincipal StaffPrincipal principal, HttpServletRequest http) {
-        service.reply(id, request.text().strip(), principal.id(), isDoctor(http));
+        service.reply(id, request.text().strip(), request.draftMessageId(), principal.id(), isDoctor(http));
+    }
+
+    /** Suggests an answer. It is sent only when somebody posts it as a message. */
+    @PostMapping("/{id}/draft")
+    DraftResponse suggestReply(@PathVariable long id) {
+        DraftService.Draft draft = drafts.draft(id);
+        return new DraftResponse(draft.messageId(), draft.text());
     }
 
     @PostMapping("/{id}/release")
@@ -130,7 +148,7 @@ class InboxController {
 
     @GetMapping("/settings")
     InboxSettingsResponse inboxSettings() {
-        return new InboxSettingsResponse(simulated);
+        return new InboxSettingsResponse(simulated, drafts.isEnabled());
     }
 
     private static boolean isDoctor(HttpServletRequest http) {

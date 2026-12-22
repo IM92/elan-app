@@ -129,11 +129,16 @@
       "itemId": "Artikal br.",
       "quantity": "Količina",
       "expiresOn": "Rok trajanja",
-      "category": "Vrsta"
+      "category": "Vrsta",
+      "aiDraft": "AI predlog"
     },
     "newer": "Novije",
     "older": "Starije",
-    "page": "Strana {{page}} od {{total}}"
+    "page": "Strana {{page}} od {{total}}",
+    "aiDraft": {
+      "UNCHANGED": "poslat bez izmena",
+      "EDITED": "izmenjen pre slanja"
+    }
   },
   "common": {
     "save": "Sačuvaj",
@@ -353,7 +358,13 @@
       "account": "Instagram nalog klijenta",
       "phone": "Broj telefona klijenta",
       "senderHint": "Isti nalog ili broj nastavlja isti razgovor. Unosite samo izmišljene podatke, na primer 060 555 903."
-    }
+    },
+    "suggest": "Predloži odgovor",
+    "suggestAgain": "Predloži ponovo",
+    "suggesting": "AI piše predlog…",
+    "checkSuggestion": "Ovo je predložio AI. Proverite i po potrebi izmenite tekst pre slanja.",
+    "aiDrafted": "AI predlog",
+    "pickCategory": "Izaberite vrstu"
   },
   "attention": {
     "inbox": "{{count}} čeka odgovor",

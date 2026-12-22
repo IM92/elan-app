@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,9 @@ class InboxService {
     /** How long after the client's last message these apps let a person answer freely. */
     private static final Map<Channel, Duration> REPLY_WINDOWS =
             Map.of(Channel.INSTAGRAM, Duration.ofDays(7), Channel.WHATSAPP, Duration.ofHours(24));
+
+    /** The AI marks what it does not know, such as a price, for a person to fill in. */
+    private static final Pattern GAP = Pattern.compile("\\[[^\\]]*]");
 
     record Entry(Conversation conversation, Message latest) {
     }
@@ -72,8 +76,11 @@ class InboxService {
     /**
      * The person who writes also takes the conversation over from the chatbot. Sending comes last: when the
      * other app refuses the message, nothing is saved.
+     *
+     * @param draftMessageId the client's message whose suggested answer this is, changed or not; null when a person
+     *         wrote it alone
      */
-    void reply(long conversationId, String body, long staffId, boolean doctor) {
+    void reply(long conversationId, String body, Long draftMessageId, long staffId, boolean doctor) {
         Conversation conversation = lock(conversationId, doctor);
         checkReplyWindow(conversation);
         if (conversation.getHandler() == Handler.BOT) {
@@ -89,6 +96,10 @@ class InboxService {
         Map<String, String> fields = new LinkedHashMap<>();
         fields.put("conversationId", String.valueOf(conversationId));
         fields.put("approvedBy", String.valueOf(staffId));
+        if (draftMessageId != null) {
+            message.madeFromDraftOf(draftedMessage(conversation, draftMessageId, body));
+            fields.put("aiDraft", message.getAiDraft().equals(body) ? "UNCHANGED" : "EDITED");
+        }
         audit.record(Action.CREATED, EntityType.MESSAGE, message.getId(), Change.between(Map.of(), fields));
         messages.flush();
         try {
@@ -96,6 +107,18 @@ class InboxService {
         } catch (NotDeliveredException e) {
             throw ApiException.badGateway("error.not-delivered");
         }
+    }
+
+    private Message draftedMessage(Conversation conversation, long messageId, String body) {
+        if (conversation.getHandler() == Handler.DOCTOR) {
+            throw ApiException.conflict("error.no-draft");
+        }
+        if (GAP.matcher(body).find()) {
+            throw ApiException.invalidField("text", "validation.draft-gaps");
+        }
+        return messages.findByIdAndConversationId(messageId, conversation.getId())
+                .filter(message -> message.getDirection() == Direction.IN && message.getAiDraft() != null)
+                .orElseThrow(() -> ApiException.conflict("error.draft-outdated"));
     }
 
     /** Gives a website chat back to the chatbot, and any other conversation from the doctor to the reception. */

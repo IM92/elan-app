@@ -564,6 +564,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/conversations/{id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["suggestReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/closures": {
         parameters: {
             query?: never;
@@ -1395,6 +1411,16 @@ export interface components {
         };
         ReplyRequest: {
             text: string;
+            /**
+             * Format: int64
+             * @description The client's message whose suggested answer this is
+             */
+            draftMessageId?: number | null;
+        };
+        DraftResponse: {
+            /** Format: int64 */
+            messageId: number;
+            text: string;
         };
         CreateClosureRequest: {
             /** Format: date */
@@ -1544,12 +1570,16 @@ export interface components {
             category: "GENERAL" | "BOOKING" | "MEDICAL" | "COMPLAINT" | "SPAM" | null;
             /** @description Null for the visitor and the chatbot */
             staffName: string | null;
+            /** @description One of our answers that began as a suggestion from the AI */
+            aiDrafted: boolean;
             /** Format: date-time */
             sentAt: string;
         };
         InboxSettingsResponse: {
             /** @description Instagram, WhatsApp and SMS are only simulated */
             simulated: boolean;
+            /** @description The AI can suggest answers */
+            drafts: boolean;
         };
         SlotResponse: {
             /** Format: date-time */
@@ -1642,6 +1672,7 @@ export type ChatMessageRequest = components['schemas']['ChatMessageRequest'];
 export type StartChatRequest = components['schemas']['StartChatRequest'];
 export type ChatStarted = components['schemas']['ChatStarted'];
 export type ReplyRequest = components['schemas']['ReplyRequest'];
+export type DraftResponse = components['schemas']['DraftResponse'];
 export type CreateClosureRequest = components['schemas']['CreateClosureRequest'];
 export type ClosureResponse = components['schemas']['ClosureResponse'];
 export type SearchClientsRequest = components['schemas']['SearchClientsRequest'];
@@ -2773,6 +2804,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    suggestReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DraftResponse"];
+                };
             };
         };
     };
