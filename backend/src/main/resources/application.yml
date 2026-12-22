@@ -36,6 +36,8 @@ elan:
   channels:
     # True only for tests: messages from Instagram, WhatsApp and SMS are then typed in by staff and answers go nowhere.
     simulated: false
+  # The home page: false shows the waitlist until the clinic opens, true shows the booking calendar.
+  booking-open: ${ELAN_BOOKING_OPEN:false}
   chatbot:
     # Off unless a test environment turns it on: the chatbot answers by itself, which business rule 6 in
     # CLAUDE.md allows only for tests with invented clients.

@@ -1,0 +1,140 @@
+{
+  "trial": "Probna verzija. Koristite izmišljena imena i brojeve telefona.",
+  "loading": "Učitavanje…",
+  "retry": "Pokušaj ponovo",
+  "nav": {
+    "main": "Glavni meni",
+    "prices": "Tretmani i cene",
+    "doctors": "Lekari",
+    "clinic": "Klinika",
+    "questions": "Pitanja",
+    "contact": "Kontakt"
+  },
+  "before": {
+    "cta": "Prijavi se na listu",
+    "ctaTreatment": "Zanima me",
+    "ctaDoctor": "Prijavi se za konsultaciju",
+    "headline": "Estetska medicina stiže u Beograd na vodi.",
+    "title": "Budite među prvima.",
+    "intro": "Ostavite kontakt i javićemo Vam čim termini budu otvoreni za zakazivanje.",
+    "contactTitle": "Pišite nam"
+  },
+  "after": {
+    "cta": "Zakaži termin",
+    "ctaTreatment": "Zakaži",
+    "ctaDoctor": "Zakaži konsultaciju",
+    "headline": "Estetska medicina u Beogradu na vodi, u terminu koji sami izaberete.",
+    "title": "Izaberite termin. Potvrđen je odmah.",
+    "intro": "Vidite slobodne termine i cenu pre nego što dođete, bez čekanja da Vas neko pozove.",
+    "contactTitle": "Pišite nam ili dođite"
+  },
+  "intro": {
+    "label": "Uvod",
+    "soon": "Uskoro otvaramo",
+    "picture": "Crtež: lekarka radi tretman lica klijentkinji u bordo haljini",
+    "videoSlot": "[OVDE IDE VIDEO, 10–15 SEKUNDI, BEZ ZVUKA]",
+    "entrance": "Crtež: gospođa ispred ulaza sa bordo tendom ÉLAN Institute",
+    "seePrices": "Pogledajte cene",
+    "question": "Imate pitanje?"
+  },
+  "form": {
+    "firstName": "Ime",
+    "lastName": "Prezime",
+    "phone": "Telefon",
+    "email": "Imejl (nije obavezno)",
+    "again": "Nova prijava"
+  },
+  "waitlist": {
+    "title": "Prijava na listu čekanja",
+    "interest": "Šta Vas zanima?",
+    "consent": "Pristajem da me ÉLAN Institute kontaktira kada se klinika otvori.",
+    "submit": "Prijavi me",
+    "doneTitle": "Na listi ste",
+    "done": "Javićemo Vam se pre otvaranja."
+  },
+  "booking": {
+    "title": "Zakažite termin",
+    "treatment": "Tretman",
+    "visited": "Da li ste već bili kod nas?",
+    "first": "Prvi put",
+    "returning": "Već sam bio/la",
+    "returningNote": "Pišite nam i recepcija će Vam zakazati termin. Tako niko drugi ne može da zakazuje u Vaše ime.",
+    "consultFirst": "Pre ovog tretmana prvo dolazite na konsultaciju. Termini ispod su za konsultaciju.",
+    "day": "Dan",
+    "moreDays": "Prikaži još dana",
+    "time": "Slobodno vreme",
+    "none": "U naredne dve nedelje nema slobodnih termina. Pišite nam.",
+    "chosen": "Vaš termin",
+    "at": "u",
+    "confirm": "Potvrdi termin",
+    "otherTime": "Izaberi drugo vreme",
+    "doneTitle": "Termin je potvrđen",
+    "done": "Ako želite da ga pomerite ili otkažete, pišite nam.",
+    "another": "Nazad na termine"
+  },
+  "prices": {
+    "title": "Tretmani i cene",
+    "intro": "Konačnu cenu znate pre početka tretmana. Trajanje uključuje samo vreme koje provodite sa nama.",
+    "line": "min · [CENA] RSD"
+  },
+  "doctors": {
+    "title": "Ko Vas prima",
+    "name": "Dr Julia Zelenskaya",
+    "speciality": "Dermatologija i estetska medicina",
+    "bio": [
+      "Specijalista dermatologije i venerologije sa 12 godina iskustva. Radila je u Ukrajini i Holandiji, a zatim kao vodeći terapeut za kožu u dve klinike u Sidneju.",
+      "Usavršavala se u anatomiji lica u Beču, a danas drži onlajn kurseve za lekare o primeni botulinum toksina.",
+      "Na prvoj konsultaciji objasniće Vam odakle bi krenula, kakav rezultat realno možete da očekujete i šta bi ostavila baš onako kako jeste."
+    ],
+    "others": "[OSTALI ČLANOVI TIMA, KADA IH KLINIKA PREDSTAVI]"
+  },
+  "clinic": {
+    "title": "O klinici",
+    "picture": "Crtež: analiza kože na konsultaciji",
+    "about": "Élan je francuska reč za energiju, stil, eleganciju i samopouzdanje. Za nas je to i osećaj: tiha sigurnost kada Vam je prijatno u sopstvenoj koži.",
+    "facts": [
+      ["Gde smo:", "Beograd na vodi, [TAČNA ADRESA]"],
+      ["Kada radimo:", "[RADNO VREME]"],
+      ["Jezici:", "[JEZIKE POTVRĐUJE KLINIKA]"]
+    ],
+    "opening": ["Otvaranje:", "uskoro"]
+  },
+  "founder": {
+    "title": "Osnivač",
+    "photo": "[FOTOGRAFIJA OSNIVAČA]",
+    "name": "Nemanja Ivanišević",
+    "role": "Osnivač ÉLAN Instituta",
+    "bio": "Osnivač je i @premier_pharm i @aesthecast, kao i suosnivač i kreativni direktor @danahome."
+  },
+  "instagram": {
+    "title": "Sa našeg Instagrama",
+    "post": "Objava sa Instagrama: crtež tretmana lica aparatom",
+    "clips": [
+      "Klip: lekar odgovara na pitanje",
+      "Klip: priprema ordinacije",
+      "Klip: kako radi aparat",
+      "Klip: upoznajte tim"
+    ]
+  },
+  "promises": {
+    "title": "Šta možete da očekujete",
+    "items": [
+      ["Termin koji važi", "Vreme je Vaše čim ga potvrdite. Prostorija i aparat rezervisani su za Vas."],
+      ["Lekar čita zdravstvena pitanja", "Pitanja o lekovima, alergijama, trudnoći ili reakciji posle tretmana idu direktno lekaru."],
+      ["Otkazivanje bez nelagode", "Besplatno do 24 sata pre termina, jednom porukom. [PRAVILO POTVRĐUJE KLINIKA]"]
+    ]
+  },
+  "questions": {
+    "title": "Pre prvog dolaska",
+    "items": [
+      ["Da li mi je potrebna konsultacija?", "Za neke tretmane jeste. Kada izaberete takav tretman, sajt Vam odmah ponudi termin za konsultaciju."],
+      ["Mogu li dva tretmana istog dana?", "Možda. O tome odlučuje lekar, posebno za Vas i za te tretmane."]
+    ],
+    "cancel": ["Kako da otkažem ili pomerim termin?", "Pišite nam, najkasnije 24 sata ranije. [PRAVILO POTVRĐUJE KLINIKA]"]
+  },
+  "contact": {
+    "lines": ["Beograd na vodi, [TAČNA ADRESA]", "[RADNO VREME]", "[PARKING I ULAZ]"],
+    "missing": ["Viber [BROJ]", "WhatsApp [BROJ]", "Telefon [BROJ]"],
+    "staff": "Prijava za zaposlene"
+  }
+}

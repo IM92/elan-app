@@ -436,6 +436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/website/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/waitlist": {
         parameters: {
             query?: never;
@@ -780,6 +796,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["assignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/website": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["info"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/website/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["slots"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1300,6 +1348,26 @@ export interface components {
             /** Format: date-time */
             approvedAt: string;
         };
+        WebsiteBookingRequest: {
+            /** Format: int64 */
+            treatmentId: number;
+            /** Format: int64 */
+            staffId: number;
+            /** Format: date-time */
+            startsAt: string;
+            firstName: string;
+            lastName: string;
+            phone: string;
+            /** @enum {string} */
+            language: "sr" | "en" | "ru";
+            captchaToken?: string;
+        };
+        WebsiteBooked: {
+            treatmentName: string;
+            staffName: string;
+            /** Format: date-time */
+            startsAt: string;
+        };
         WaitlistFormRequest: {
             firstName: string;
             lastName: string;
@@ -1409,6 +1477,26 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+        };
+        TreatmentInfo: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** Format: int32 */
+            durationMin: number;
+            consultation: boolean;
+            requiresPriorConsultation: boolean;
+        };
+        WebsiteInfo: {
+            bookingOpen: boolean;
+            treatments: components["schemas"]["TreatmentInfo"][];
+        };
+        FreeSlot: {
+            /** Format: int64 */
+            staffId: number;
+            staffName: string;
+            /** Format: date-time */
+            startsAt: string;
         };
         ChatMessage: {
             /** Format: int64 */
@@ -1545,6 +1633,8 @@ export type CreateStaffRequest = components['schemas']['CreateStaffRequest'];
 export type ResetPasswordRequest = components['schemas']['ResetPasswordRequest'];
 export type SameDayApprovalRequest = components['schemas']['SameDayApprovalRequest'];
 export type SameDayApprovalResponse = components['schemas']['SameDayApprovalResponse'];
+export type WebsiteBookingRequest = components['schemas']['WebsiteBookingRequest'];
+export type WebsiteBooked = components['schemas']['WebsiteBooked'];
 export type WaitlistFormRequest = components['schemas']['WaitlistFormRequest'];
 export type WaitlistFormReceived = components['schemas']['WaitlistFormReceived'];
 export type ChatMessageRequest = components['schemas']['ChatMessageRequest'];
@@ -1563,6 +1653,9 @@ export type AbsenceResponse = components['schemas']['AbsenceResponse'];
 export type Period = components['schemas']['Period'];
 export type WorkingTimeResponse = components['schemas']['WorkingTimeResponse'];
 export type AssigneeResponse = components['schemas']['AssigneeResponse'];
+export type TreatmentInfo = components['schemas']['TreatmentInfo'];
+export type WebsiteInfo = components['schemas']['WebsiteInfo'];
+export type FreeSlot = components['schemas']['FreeSlot'];
 export type ChatMessage = components['schemas']['ChatMessage'];
 export type ConversationResponse = components['schemas']['ConversationResponse'];
 export type MessageResponse = components['schemas']['MessageResponse'];
@@ -2432,6 +2525,30 @@ export interface operations {
             };
         };
     };
+    book: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteBookingRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebsiteBooked"];
+                };
+            };
+        };
+    };
     submit: {
         parameters: {
             query?: never;
@@ -3061,6 +3178,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AssigneeResponse"][];
+                };
+            };
+        };
+    };
+    info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebsiteInfo"];
+                };
+            };
+        };
+    };
+    slots: {
+        parameters: {
+            query: {
+                treatmentId: number;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FreeSlot"][];
                 };
             };
         };
