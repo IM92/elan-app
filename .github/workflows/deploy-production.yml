@@ -1,0 +1,27 @@
+# Started by hand: Actions > Production > Run workflow. Takes only a version that has run on the test server.
+name: Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Full commit id. Empty means the newest on main.
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-production:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ inputs.version || github.sha }}
+      server: production
+    secrets:
+      SSH_HOST: ${{ secrets.PRODUCTION_SSH_HOST }}
+      SSH_KEY: ${{ secrets.PRODUCTION_SSH_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.PRODUCTION_SSH_KNOWN_HOSTS }}

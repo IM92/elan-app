@@ -58,6 +58,8 @@ class SecurityConfig {
                 .addFilterBefore(new CurrentStaffFilter(staffRepository), AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        // Says only UP or DOWN.
+                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         // Served only where springdoc is enabled, which is the dev profile and tests.
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated())

@@ -20,6 +20,7 @@ treatment photos. The clinic keeps those in its certified medical software.
 ```
 backend/    Spring Boot app (package rs.elan.app)
 frontend/   React app
+deploy/     What runs on the servers: compose file, scripts, README
 docker-compose.yml
 CLAUDE.md
 ```
@@ -37,6 +38,17 @@ Backend packages are by feature, not by layer:
 - `cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` – run with demo seed data
 - `cd frontend && npm run dev` / `npm run build` / `npm run lint` / `npm test`
 - `cd frontend && npm run generate:api` – regenerate `src/api/schema.ts` after an API change (run `./mvnw verify` first)
+
+## Deployment
+
+GitHub Actions tests every push (`.github/workflows/ci.yml`). `main` then goes to the test server by itself, production
+only by hand and only with a version that has run on test. Steps and settings are in `deploy/README.md`.
+
+- Test and production share nothing. Real data never goes to test, which runs the `dev,testserver` profiles behind a password.
+- The logs of the workflows are public while the repository is: never print app logs, addresses or settings there.
+- When a new version does not start, the previous one runs again on the already migrated database. A migration must
+  therefore work with the previous version too: add first, remove in a later version.
+- The Content-Security-Policy in `frontend/Caddyfile` allows only our own files. A new outside source has to be added there.
 
 ## Domain model
 
