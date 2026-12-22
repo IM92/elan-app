@@ -155,6 +155,7 @@ function Details(props: {
   const { treatment, slot } = props
   const queryClient = useQueryClient()
   const [person, setPerson] = useState({ firstName: '', lastName: '', phone: '' })
+  const [reminder, setReminder] = useState(false)
   const book = useMutation({
     mutationFn: (body: WebsiteBookingRequest) => publicApi.post<WebsiteBooked>('/api/public/website/bookings', body),
     onSuccess: props.onBooked,
@@ -170,7 +171,7 @@ function Details(props: {
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    book.mutate({ ...person, treatmentId: treatment.id, staffId: slot.staffId, startsAt: slot.startsAt, language: 'sr' })
+    book.mutate({ ...person, treatmentId: treatment.id, staffId: slot.staffId, startsAt: slot.startsAt, language: 'sr', reminderConsent: reminder })
   }
 
   return (
@@ -182,6 +183,18 @@ function Details(props: {
         <TextInput required maxLength={100} autoComplete="family-name" {...field('lastName')} />
       </div>
       <TextInput required type="tel" autoComplete="tel" {...field('phone')} />
+      <fieldset>
+        <legend className="mb-1.5 font-semibold">{t.booking.reminderTitle}</legend>
+        <label className="flex min-h-11 cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-6 shrink-0 accent-wine"
+            checked={reminder}
+            onChange={(event) => setReminder(event.target.checked)}
+          />
+          {t.booking.reminder}
+        </label>
+      </fieldset>
       <Problem error={book.error} fields={['firstName', 'lastName', 'phone'].map((name) => fieldError(book.error, name))} />
       <button type="submit" className={`${wineButton} w-full`} disabled={book.isPending}>
         {t.booking.confirm}

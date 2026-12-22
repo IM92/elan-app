@@ -71,6 +71,8 @@
     "none": "U naredne dve nedelje nema slobodnih termina. Pišite nam.",
     "chosen": "Vaš termin",
     "at": "u",
+    "reminderTitle": "Želite li podsetnik?",
+    "reminder": "Da, podsetite me na termin preko WhatsAppa ili SMS-a. Ako se predomislite, samo nam pišite.",
     "confirm": "Potvrdi termin",
     "otherTime": "Izaberi drugo vreme",
     "doneTitle": "Termin je potvrđen",

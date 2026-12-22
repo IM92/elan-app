@@ -1411,6 +1411,8 @@ export interface components {
             phone: string;
             /** @enum {string} */
             language: "sr" | "en" | "ru";
+            /** @description True only when the visitor has ticked it; left out means no */
+            reminderConsent?: boolean;
             captchaToken?: string;
         };
         WebsiteBooked: {

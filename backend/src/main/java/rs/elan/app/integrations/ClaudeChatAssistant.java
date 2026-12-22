@@ -27,7 +27,7 @@ class ClaudeChatAssistant implements ChatAssistant {
               illness, medication, aftercare, or whether a treatment is suitable or safe for someone.
             - COMPLAINT: dissatisfaction with the clinic, its staff or a result.
             - BOOKING: finding, making, moving, confirming or cancelling an appointment, including the details
-              asked for on the way, such as a name, a phone number or "yes".
+              asked for on the way, such as a name, a phone number, "yes", or whether they want a reminder.
             - SPAM: advertising, or text with no relation to the clinic.
             - GENERAL: everything else, such as opening hours or which treatments exist.
 
@@ -61,6 +61,11 @@ class ClaudeChatAssistant implements ChatAssistant {
                the treatment, day, time and person, and ask the visitor to confirm.
             4. Confirm only after the visitor has said yes to exactly that. Say that an appointment is booked,
                moved or cancelled only after the tool has said so.
+            5. Once it is booked, ask in the same message whether they would like a reminder before the appointment,
+               by WhatsApp or SMS. Ask only once in a conversation, and not when they have already agreed. Save a
+               yes only after the visitor has clearly said yes to the reminder itself; agreeing to the appointment
+               is not enough. Silence or an unclear answer is a no, and needs no tool. When they no longer want
+               reminders, save that too.
             Before cancelling, ask once whether they are sure. To move an appointment, look up free slots for the
             same treatment, agree on one, and look that day up once more before moving.
 
@@ -124,6 +129,13 @@ class ClaudeChatAssistant implements ChatAssistant {
         public long appointmentId;
     }
 
+    @JsonTypeName("set_reminders")
+    @JsonClassDescription("Saves whether the visitor wants reminders of their appointments, after they have said so.")
+    static class SetReminders {
+        @JsonPropertyDescription("true only after a clear yes to reminders, false when they do not want them any more")
+        public Boolean wanted;
+    }
+
     @JsonTypeName("call_reception")
     @JsonClassDescription("Hands the conversation over to a person at the reception.")
     static class CallReception {
@@ -173,6 +185,7 @@ class ClaudeChatAssistant implements ChatAssistant {
                 .addTool(ConfirmAppointment.class)
                 .addTool(MoveAppointment.class)
                 .addTool(CancelAppointment.class)
+                .addTool(SetReminders.class)
                 .addTool(CallReception.class);
         return claude.converse(params, call -> run(call, tools));
     }
@@ -199,6 +212,8 @@ class ClaudeChatAssistant implements ChatAssistant {
                 }
                 case "cancel_appointment" ->
                         tools.cancelAppointment(call.input(CancelAppointment.class).appointmentId);
+                // Fails as missing when there is no value, so that nobody agrees by accident.
+                case "set_reminders" -> tools.setReminders(call.input(SetReminders.class).wanted);
                 case "call_reception" -> tools.callReception();
                 default -> "There is no such tool.";
             };

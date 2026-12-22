@@ -111,6 +111,7 @@ Backend packages are by feature, not by layer:
    a doctor returns the conversation to it.
 8. **Reminders**: 24 h before every appointment, plus 2 h before a client's first visit.
    Only to clients with a channel and consent, in the client's preferred_language.
+   The website form and the chat ask "Želite li podsetnik?"; only the client's own clear yes counts as consent.
    Whoever books later than 24 h ahead is reminded at once, but not in the last 3 h.
 9. **Every change to an appointment, message approval or client record writes an
    AuditLog row** (who, what, when, old → new).

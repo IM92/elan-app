@@ -67,9 +67,12 @@ public class ClientService {
     /**
      * For someone who writes to us without being known. Empty when the phone number already belongs to a
      * client: anybody can type a number, so only staff may connect it with an existing person.
+     *
+     * @param reminderConsent true only when the person has said so themselves
      */
     @Transactional
-    public Optional<Client> register(String firstName, String lastName, String phone, Language language) {
+    public Optional<Client> register(String firstName, String lastName, String phone, Language language,
+            boolean reminderConsent) {
         String normalized = normalizePhone(phone);
         if (normalized == null) {
             throw ApiException.invalidField("phone", "validation.phone");
@@ -77,7 +80,8 @@ public class ClientService {
         if (repository.existsByPhone(normalized)) {
             return Optional.empty();
         }
-        return Optional.of(add(firstName, lastName, normalized, null, language));
+        return Optional.of(create(new Client.Details(requireName("firstName", firstName),
+                requireName("lastName", lastName), normalized, null, null, language, reminderConsent, false)));
     }
 
     /** Without any consent: agreeing to one thing elsewhere does not cover reminders or marketing. */
@@ -85,6 +89,15 @@ public class ClientService {
     public Client add(String firstName, String lastName, String phone, String email, Language language) {
         return create(new Client.Details(requireName("firstName", firstName), requireName("lastName", lastName),
                 normalizePhone(phone), null, email, language, false, false));
+    }
+
+    /** For the client's own answer, in either direction. */
+    @Transactional
+    public void setReminderConsent(long id, boolean given) {
+        Client client = get(id);
+        update(id, new Client.Details(client.getFirstName(), client.getLastName(), client.getPhone(),
+                client.getInstagram(), client.getEmail(), client.getPreferredLanguage(), given,
+                client.getMarketingConsentAt() != null), client.getVersion());
     }
 
     private static String requireName(String field, String name) {

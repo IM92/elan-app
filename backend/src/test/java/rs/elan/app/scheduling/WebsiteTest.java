@@ -72,6 +72,17 @@ class WebsiteTest extends SchedulingTest {
     }
 
     @Test
+    void remindersNeedTheVisitorsOwnYes() {
+        book(consultation, "10:00", "060 555 0406");
+        assertThat(clientsWithReminders()).isZero();
+
+        assertThat(book(consultation, "11:00", "060 555 0407", ", \"reminderConsent\": true")).hasStatus(201);
+        assertThat(clientsWithReminders()).isEqualTo(1);
+        assertThat(jdbc.sql("SELECT count(*) FROM client WHERE marketing_consent_at IS NOT NULL").query(Long.class)
+                .single()).isZero();
+    }
+
+    @Test
     void wrongDetailsAreExplainedAndTooManyBookingsRefused() {
         assertThat(book(consultation, "10:00", "nemam")).hasStatus(400).bodyJson()
                 .extractingPath("errors[0].field").isEqualTo("phone");
@@ -89,10 +100,19 @@ class WebsiteTest extends SchedulingTest {
         return mvc.get().uri("/api/public/website" + path).exchange();
     }
 
+    private long clientsWithReminders() {
+        return jdbc.sql("SELECT count(*) FROM client WHERE reminder_consent_at IS NOT NULL").query(Long.class)
+                .single();
+    }
+
     private MvcTestResult book(long treatment, String time, String phone) {
+        return book(treatment, time, phone, "");
+    }
+
+    private MvcTestResult book(long treatment, String time, String phone, String more) {
         return mvc.post().uri("/api/public/website/bookings").contentType(MediaType.APPLICATION_JSON).content("""
                         {"treatmentId": %d, "staffId": %d, "startsAt": "%s", "firstName": "Vera", "lastName": "Test",
-                         "phone": "%s", "language": "sr"}""".formatted(treatment, doctor, at(time), phone))
+                         "phone": "%s", "language": "sr"%s}""".formatted(treatment, doctor, at(time), phone, more))
                 .with(request -> {
                     request.setRemoteAddr(address);
                     return request;

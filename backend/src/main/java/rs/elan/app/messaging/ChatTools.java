@@ -68,6 +68,8 @@ class ChatTools {
         }
         List<OwnAppointment> upcoming = booking.upcoming(client.getId());
         return now + " The visitor is " + client.getFullName() + ". "
+                + (client.getReminderConsentAt() == null ? "They have not agreed to reminders. "
+                        : "They have agreed to reminders. ")
                 + (upcoming.isEmpty() ? "They have no upcoming appointments."
                         : "Their upcoming appointments:\n" + upcoming.stream().map(ChatTools::describe)
                                 .collect(Collectors.joining("\n")));
@@ -114,7 +116,8 @@ class ChatTools {
                 return attempt(() -> transactions.execute(status -> {
                     Conversation conversation = conversations.lock(conversationId).orElseThrow();
                     if (conversation.getClient() == null) {
-                        var client = clients.register(firstName, lastName, phone, conversation.getLanguage());
+                        var client = clients.register(firstName, lastName, phone, conversation.getLanguage(),
+                                false);
                         if (client.isEmpty()) {
                             return "Not done: only the reception can book this. Call the reception.";
                         }
@@ -142,6 +145,15 @@ class ChatTools {
                 return attempt(() -> {
                     booking.cancel(clientId(), appointmentId);
                     return "Cancelled.";
+                });
+            }
+
+            @Override
+            public String setReminders(boolean wanted) {
+                return attempt(() -> {
+                    clients.setReminderConsent(clientId(), wanted);
+                    return wanted ? "Saved: the visitor agrees to reminders."
+                            : "Saved: the visitor gets no reminders.";
                 });
             }
 

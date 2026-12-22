@@ -1,5 +1,6 @@
 package rs.elan.app.scheduling;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -46,6 +47,7 @@ class WebsiteController {
             @Size(max = 100, message = "{validation.too-long}") String lastName,
             @NotBlank(message = "{validation.required}") String phone,
             @NotNull(message = "{validation.required}") Language language,
+            @Schema(description = "True only when the visitor has ticked it; left out means no") Boolean reminderConsent,
             @Size(max = 4000, message = "{validation.too-long}") String captchaToken) {
     }
 
@@ -94,8 +96,8 @@ class WebsiteController {
         if (!captcha.isHuman(body.captchaToken())) {
             throw ApiException.invalidField("captchaToken", "validation.captcha");
         }
-        var booked = booking.book(body.firstName(), body.lastName(), phone, body.language(), body.treatmentId(),
-                body.staffId(), body.startsAt(), AppointmentSource.WEB);
+        var booked = booking.book(body.firstName(), body.lastName(), phone, body.language(),
+                Boolean.TRUE.equals(body.reminderConsent()), body.treatmentId(), body.staffId(), body.startsAt(), AppointmentSource.WEB);
         return new WebsiteBooked(booked.treatmentName(), booked.staffName(), booked.startsAt());
     }
 

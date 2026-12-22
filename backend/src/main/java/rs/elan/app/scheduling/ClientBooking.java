@@ -97,9 +97,9 @@ public class ClientBooking {
      * Holds and confirms in one step for a new client, who leaves nothing behind when the slot is refused.
      * Someone already known is sent to the reception, without saying why: anybody can type a phone number.
      */
-    public OwnAppointment book(String firstName, String lastName, String phone, Language language, long treatmentId,
-            long staffId, Instant startsAt, AppointmentSource source) {
-        Client client = clients.register(firstName, lastName, phone, language)
+    public OwnAppointment book(String firstName, String lastName, String phone, Language language,
+            boolean reminderConsent, long treatmentId, long staffId, Instant startsAt, AppointmentSource source) {
+        Client client = clients.register(firstName, lastName, phone, language, reminderConsent)
                 .orElseThrow(() -> ApiException.conflict("error.reception-only"));
         return confirm(client.getId(), hold(client.getId(), treatmentId, staffId, startsAt, source).id());
     }
