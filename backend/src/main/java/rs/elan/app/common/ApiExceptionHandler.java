@@ -3,7 +3,7 @@ package rs.elan.app.common;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import org.hibernate.exception.ConstraintViolationException;
+import org.postgresql.util.PSQLException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
@@ -30,7 +30,13 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     /** Database constraints that a user can run into, and the message for each. */
     private static final Map<String, String> CONSTRAINT_MESSAGES = Map.of(
-            "staff_username_key", "error.username-taken");
+            "staff_username_key", "error.username-taken",
+            "treatment_name_key", "error.name-taken",
+            "room_name_key", "error.name-taken",
+            "device_name_key", "error.name-taken",
+            "appointment_room_excl", "error.slot-taken",
+            "appointment_device_excl", "error.slot-taken",
+            "appointment_staff_excl", "error.slot-taken");
 
     record FieldProblem(String field, String message) {
     }
@@ -68,10 +74,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler
     ProblemDetail handle(DataIntegrityViolationException e) {
-        if (e.getCause() instanceof ConstraintViolationException violation && violation.getConstraintName() != null) {
-            String key = CONSTRAINT_MESSAGES.get(violation.getConstraintName());
-            if (key != null) {
-                return problem(HttpStatus.CONFLICT, key);
+        if (e.getMostSpecificCause() instanceof PSQLException cause && cause.getServerErrorMessage() != null) {
+            String constraint = cause.getServerErrorMessage().getConstraint();
+            if (constraint != null && CONSTRAINT_MESSAGES.containsKey(constraint)) {
+                return problem(HttpStatus.CONFLICT, CONSTRAINT_MESSAGES.get(constraint));
             }
         }
         return handleUnexpected(e);
@@ -112,7 +118,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private ProblemDetail problem(HttpStatusCode status, String messageKey) {
-        return ProblemDetail.forStatusAndDetail(status, text(messageKey));
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, text(messageKey));
+        // Lets the frontend react to one particular problem without comparing message texts.
+        problem.setProperty("code", messageKey.substring(messageKey.indexOf('.') + 1));
+        return problem;
     }
 
     private String text(String key) {

@@ -110,6 +110,10 @@ public class Staff {
         return lastName;
     }
 
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
+
     String getPasswordHash() {
         return passwordHash;
     }

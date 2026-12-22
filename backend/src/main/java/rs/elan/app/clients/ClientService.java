@@ -1,0 +1,90 @@
+package rs.elan.app.clients;
+
+import java.time.Clock;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import rs.elan.app.audit.AuditLog.Action;
+import rs.elan.app.audit.AuditLog.EntityType;
+import rs.elan.app.audit.AuditService;
+import rs.elan.app.audit.Change;
+import rs.elan.app.common.ApiException;
+
+@Service
+public class ClientService {
+
+    private final ClientRepository repository;
+    private final AuditService audit;
+    private final Clock clock;
+
+    ClientService(ClientRepository repository, AuditService audit, Clock clock) {
+        this.repository = repository;
+        this.audit = audit;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public Client get(long id) {
+        return repository.findById(id).orElseThrow(ApiException::notFound);
+    }
+
+    @Transactional(readOnly = true)
+    List<Client> search(String text) {
+        String digits = text.replaceAll("[\\s()/+-]", "");
+        // Local "060…" and international "+38160…" both contain "60…".
+        digits = digits.matches("\\d{3,}") ? digits.replaceFirst("^0+", "") : "";
+        return repository.search(text.strip().replaceFirst("^@", ""), digits);
+    }
+
+    @Transactional
+    Client create(Client.Details details) {
+        Client client = repository.save(new Client(details, clock.instant()));
+        audit.record(Action.CREATED, EntityType.CLIENT, client.getId(), Change.between(Map.of(), client.snapshot()));
+        return client;
+    }
+
+    @Transactional
+    Client update(long id, Client.Details details, long version) {
+        Client client = get(id);
+        if (client.getVersion() != version) {
+            throw new ObjectOptimisticLockingFailureException(Client.class, id);
+        }
+        Map<String, String> before = client.snapshot();
+        client.update(details, clock.instant());
+        Map<String, Change> changes = Change.between(before, client.snapshot());
+        if (!changes.isEmpty()) {
+            audit.record(Action.UPDATED, EntityType.CLIENT, id, changes);
+        }
+        repository.flush();
+        return client;
+    }
+
+    /** Stores numbers in one form, so that they can be searched and dialled. Null when blank. */
+    static String normalizePhone(String phone) {
+        String compact = phone == null ? "" : phone.replaceAll("[\\s()/.-]", "");
+        if (compact.isEmpty()) {
+            return null;
+        }
+        String international = compact.startsWith("00") ? "+" + compact.substring(2)
+                : compact.startsWith("0") ? "+381" + compact.substring(1)
+                : compact;
+        if (!international.matches("\\+[1-9]\\d{7,14}")) {
+            throw ApiException.invalidField("phone", "validation.phone");
+        }
+        return international;
+    }
+
+    static String normalizeInstagram(String handle) {
+        String compact = handle == null ? "" : handle.strip().replaceFirst("^@", "").toLowerCase(Locale.ROOT);
+        if (compact.isEmpty()) {
+            return null;
+        }
+        if (!compact.matches("[a-z0-9._]{1,30}")) {
+            throw ApiException.invalidField("instagram", "validation.instagram");
+        }
+        return compact;
+    }
+}

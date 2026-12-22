@@ -25,8 +25,19 @@ public class AuditService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void record(AuditLog.Action action, AuditLog.EntityType entityType, Long entityId,
             Map<String, Change> changes) {
-        repository.save(new AuditLog(clock.instant(), CurrentUser.id().orElse(null), action, entityType, entityId,
-                changes));
+        save(CurrentUser.id().orElse(null), action, entityType, entityId, changes);
+    }
+
+    /** For changes nobody asked for, even when a user's request happened to trigger them. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordBySystem(AuditLog.Action action, AuditLog.EntityType entityType, Long entityId,
+            Map<String, Change> changes) {
+        save(null, action, entityType, entityId, changes);
+    }
+
+    private void save(Long actorId, AuditLog.Action action, AuditLog.EntityType entityType, Long entityId,
+            Map<String, Change> changes) {
+        repository.save(new AuditLog(clock.instant(), actorId, action, entityType, entityId, changes));
     }
 
     @Transactional(readOnly = true)
