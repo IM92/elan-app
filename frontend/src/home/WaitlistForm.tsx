@@ -5,6 +5,7 @@ import type { TreatmentInfo, WaitlistFormReceived, WaitlistFormRequest } from '.
 import { fieldError } from '../components/ui'
 import t from '../locales/home.json'
 import { outlineButton, Problem, TextInput, TreatmentSelect, wineButton } from './parts'
+import { countStep } from './visits'
 
 /** Shown until the clinic opens. The entry appears on the reception's waitlist. */
 export function WaitlistForm(props: { treatments: TreatmentInfo[]; chosen: TreatmentInfo; onChoose: (id: number) => void }) {
@@ -12,6 +13,7 @@ export function WaitlistForm(props: { treatments: TreatmentInfo[]; chosen: Treat
   const [consent, setConsent] = useState(false)
   const join = useMutation({
     mutationFn: (body: WaitlistFormRequest) => publicApi.post<WaitlistFormReceived>('/api/public/waitlist', body),
+    onSuccess: () => countStep('WAITLIST'),
   })
   const field = (name: keyof typeof person) => ({
     label: t.form[name],

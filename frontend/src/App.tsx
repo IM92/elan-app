@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router'
+import { AnalyticsPage } from './analytics/AnalyticsPage'
 import type { StaffResponse } from './api/schema'
 import { useMe } from './auth'
 import { CalendarPage } from './calendar/CalendarPage'
@@ -60,6 +61,8 @@ function StaffApp() {
 
 function routesOf(section: Section, me: StaffResponse) {
   switch (section) {
+    case 'analytics':
+      return <Route index element={<AnalyticsPage />} />
     case 'calendar':
       return <Route index element={<CalendarPage me={me} />} />
     case 'clients':

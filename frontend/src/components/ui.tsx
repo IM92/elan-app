@@ -159,7 +159,7 @@ export function Choice<T extends string>(props: {
   onChange: (value: T) => void
 }) {
   return (
-    <div role="group" aria-label={props.label} className="inline-flex rounded-lg border border-muted/40 bg-white p-0.5">
+    <div role="group" aria-label={props.label} className="inline-flex flex-wrap rounded-lg border border-muted/40 bg-white p-0.5">
       {props.options.map((option) => (
         <button
           key={option.value}

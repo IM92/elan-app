@@ -2,6 +2,7 @@ import type { Role } from './auth'
 
 export type Section =
   | 'overview'
+  | 'analytics'
   | 'calendar'
   | 'clients'
   | 'inbox'
@@ -15,6 +16,7 @@ export type Section =
 /** The menu, in order, with the roles that see each section. The server checks access as well. */
 const SECTIONS: Record<Section, Role[]> = {
   overview: ['ADMIN'],
+  analytics: ['ADMIN'],
   calendar: ['ADMIN', 'RECEPTION', 'DOCTOR', 'NURSE'],
   clients: ['ADMIN', 'RECEPTION'],
   inbox: ['ADMIN', 'RECEPTION', 'DOCTOR'],

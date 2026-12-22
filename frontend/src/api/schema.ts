@@ -468,6 +468,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["count"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/visits/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/chat/messages": {
         parameters: {
             query?: never;
@@ -924,6 +956,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["list_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["now"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1399,6 +1463,17 @@ export interface components {
         WaitlistFormReceived: {
             message: string;
         };
+        VisitStepRequest: {
+            /** @enum {string} */
+            step: "VISIT" | "CHAT" | "WAITLIST" | "BOOKING";
+            /** @enum {string} */
+            source: "INSTAGRAM" | "SEARCH" | "SOCIAL" | "REFERRAL" | "DIRECT" | "ADS";
+        };
+        OpenPageRequest: {
+            /** Format: uuid */
+            page: string;
+            open: boolean;
+        };
         ChatMessageRequest: {
             text: string;
         };
@@ -1619,6 +1694,47 @@ export interface components {
             from: string | null;
             to: string | null;
         };
+        AiUse: {
+            /** Format: int32 */
+            conversations: number;
+            /** Format: int32 */
+            visitorMessages: number;
+            /** Format: int32 */
+            chatBookings: number;
+            /** Format: int32 */
+            repliesUnchanged: number;
+            /** Format: int32 */
+            repliesEdited: number;
+        };
+        Analytics: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            visits: components["schemas"]["VisitCount"][];
+            bookings: components["schemas"]["Bookings"][];
+            ai: components["schemas"]["AiUse"];
+        };
+        Bookings: {
+            /** @enum {string} */
+            source: "WEB" | "INSTAGRAM" | "WHATSAPP" | "SMS" | "VIBER" | "PHONE" | "RECEPTION";
+            /** Format: int32 */
+            count: number;
+        };
+        VisitCount: {
+            /** Format: date */
+            day: string;
+            /** @enum {string} */
+            source: "INSTAGRAM" | "SEARCH" | "SOCIAL" | "REFERRAL" | "DIRECT" | "ADS";
+            /** @enum {string} */
+            step: "VISIT" | "CHAT" | "WAITLIST" | "BOOKING";
+            /** Format: int32 */
+            visits: number;
+        };
+        VisitorsNow: {
+            /** Format: int32 */
+            visitors: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1668,6 +1784,8 @@ export type WebsiteBookingRequest = components['schemas']['WebsiteBookingRequest
 export type WebsiteBooked = components['schemas']['WebsiteBooked'];
 export type WaitlistFormRequest = components['schemas']['WaitlistFormRequest'];
 export type WaitlistFormReceived = components['schemas']['WaitlistFormReceived'];
+export type VisitStepRequest = components['schemas']['VisitStepRequest'];
+export type OpenPageRequest = components['schemas']['OpenPageRequest'];
 export type ChatMessageRequest = components['schemas']['ChatMessageRequest'];
 export type StartChatRequest = components['schemas']['StartChatRequest'];
 export type ChatStarted = components['schemas']['ChatStarted'];
@@ -1696,6 +1814,11 @@ export type SlotResponse = components['schemas']['SlotResponse'];
 export type AuditEntry = components['schemas']['AuditEntry'];
 export type AuditPage = components['schemas']['AuditPage'];
 export type Change = components['schemas']['Change'];
+export type AiUse = components['schemas']['AiUse'];
+export type Analytics = components['schemas']['Analytics'];
+export type Bookings = components['schemas']['Bookings'];
+export type VisitCount = components['schemas']['VisitCount'];
+export type VisitorsNow = components['schemas']['VisitorsNow'];
 export type $defs = Record<string, never>;
 export interface operations {
     update: {
@@ -2605,6 +2728,50 @@ export interface operations {
             };
         };
     };
+    count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitStepRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenPageRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     messages: {
         parameters: {
             query?: {
@@ -3385,6 +3552,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AuditPage"];
+                };
+            };
+        };
+    };
+    analytics: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Analytics"];
+                };
+            };
+        };
+    };
+    now: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VisitorsNow"];
                 };
             };
         };

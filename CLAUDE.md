@@ -26,7 +26,7 @@ CLAUDE.md
 
 Backend packages are by feature, not by layer:
 `scheduling`, `clients`, `messaging`, `waitlist`, `tasks`, `stock`, `staff`,
-`audit`, `integrations`, `common`. Inside a feature: `*Controller`,
+`analytics`, `audit`, `integrations`, `common`. Inside a feature: `*Controller`,
 `*Service`, `*Repository`, entities, and DTOs as Java records.
 
 ## Commands
@@ -74,6 +74,8 @@ Backend packages are by feature, not by layer:
 - **StockItem** (name, unit, minimum) with **StockBatch** (one delivery: quantity, expiry date). Low = usable quantity
   at or below the minimum; expired batches do not count; use takes what expires first
 - **AuditLog**
+- **website_visit_count**: visits to the home page per day, source (INSTAGRAM, SEARCH, SOCIAL, REFERRAL,
+  DIRECT, ADS) and step (VISIT, CHAT, WAITLIST, BOOKING). Totals only, nothing about single visitors
 
 ## Business rules (do not weaken these)
 
@@ -152,6 +154,12 @@ implementation for dev and tests. Never call real external APIs from tests.
   through the same service as the reception; a known phone number is sent to the reception. The setting does not
   change what the chatbot can book. Texts in square brackets (prices, address, hours) wait for the clinic,
   and so does its approval of the pictures and the doctor's biography.
+- **Analytics** (`/analytics` in the frontend, ADMIN only): website visits, visitors on the site now, bookings per
+  channel and use of the AI. The home page reports visits in the background without cookies or browser storage and
+  sends only the source and the step, never an address or an id that is stored; keep it that way. Instagram visits are
+  recognised by `?utm_source=instagram` (the link for the clinic's profile), the Instagram app or the referrer, ads by `utm_medium`. Bookings
+  and AI use are counted from the audit log and messages. Visits to the Instagram profile itself are not connected: they
+  need the clinic's professional account and Meta's API.
 - **Website waitlist form**: the clinic website posts to one public endpoint of our API. It is
   rate-limited, strictly validated and ready for a CAPTCHA token (`CaptchaVerifier`, accepts everybody for now).
   `POST /api/public/waitlist` with firstName, lastName, phone, email, language, interest, contactConsent and

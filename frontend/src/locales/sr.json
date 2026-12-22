@@ -6,6 +6,7 @@
   },
   "nav": {
     "overview": "Pregled",
+    "analytics": "Analitika",
     "calendar": "Kalendar",
     "clients": "Klijenti",
     "inbox": "Poruke",
@@ -468,5 +469,56 @@
       "soon": "Rok uskoro ističe",
       "expired": "Ima isteklih"
     }
+  },
+  "analytics": {
+    "period": "Period",
+    "lastDays": "{{count}} dana",
+    "now": "Trenutno na sajtu",
+    "nowHint": "Posetioci kojima je početna strana sada otvorena.",
+    "visits": "Posete sajta",
+    "visitsHint": "Od toga sa Instagrama: {{count}}",
+    "bookings": "Zakazivanja preko sajta",
+    "bookingsHint": "Od toga u razgovoru sa chatbotom: {{count}}",
+    "instagramBookings": "Zakazivanja preko Instagrama",
+    "instagramBookingsHint": "Recepcija ih je zakazala iz poruka na Instagramu.",
+    "byDay": "Posete sajta po danima",
+    "sources": {
+      "ALL": "Sve",
+      "INSTAGRAM": "Instagram",
+      "SEARCH": "Pretraga",
+      "SOCIAL": "Druge mreže",
+      "REFERRAL": "Drugi sajtovi",
+      "DIRECT": "Direktno",
+      "ADS": "Oglasi"
+    },
+    "day": "Dan",
+    "total": "Ukupno",
+    "table": "Prikaži kao tabelu",
+    "steps": "Odakle dolaze i šta urade",
+    "stepsHint": "Broje se posete, a ne pojedinačne osobe. Pretraga obuhvata i AI asistente, a „Direktno“ su i posete za koje se ne zna odakle dolaze.",
+    "step": {
+      "VISIT": "Posete",
+      "CHAT": "Otvoren razgovor",
+      "WAITLIST": "Prijava na listu čekanja",
+      "BOOKING": "Zakazan termin"
+    },
+    "allBookings": "Zakazivanja po kanalu",
+    "allBookingsHint": "Potvrđeni termini, i oni koji su kasnije otkazani.",
+    "noBookings": "U ovom periodu još nema zakazivanja.",
+    "ai": "Upotreba AI alata",
+    "chatbot": "Chatbot na sajtu",
+    "replies": "Predlozi odgovora u porukama",
+    "conversations": "Razgovori",
+    "visitorMessages": "Poruke posetilaca",
+    "chatBookings": "Zakazani termini",
+    "repliesUnchanged": "Poslati bez izmene",
+    "repliesEdited": "Poslati posle izmene",
+    "profile": "Posete Instagram profila",
+    "notConnected": "Nije povezano",
+    "profileNeeds": "Ove brojke ima samo Instagram. Da bi se videle ovde, potrebni su poslovni Instagram nalog klinike i dozvola preko kompanije Meta.",
+    "profileLink": "Da bi se posete sa Instagrama tačnije brojale, u profil na Instagramu stavite ovaj link kada sajt bude javan:",
+    "source": "Odakle dolaze",
+    "number": "Brojka na grafikonu",
+    "nothing": "Za ovaj izbor još nema podataka."
   }
 }
