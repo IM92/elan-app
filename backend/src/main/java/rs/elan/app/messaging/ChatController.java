@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import rs.elan.app.clients.Language;
+import rs.elan.app.common.RateLimiter;
 
 /** Open to anyone on the internet, and only there at all when the chatbot is turned on. */
 @RestController

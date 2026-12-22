@@ -31,6 +31,8 @@ server:
 
 elan:
   hold-expiry-interval: 30s
+  # Addresses of the clinic website, separated by commas, whose waitlist form may post to this app.
+  website-origins: ${ELAN_WEBSITE_ORIGINS:}
   chatbot:
     # Off unless a test environment turns it on: the chatbot answers by itself, which business rule 6 in
     # CLAUDE.md allows only for tests with invented clients.

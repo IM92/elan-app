@@ -92,7 +92,10 @@
       "CLIENT": "klijent",
       "APPOINTMENT": "termin",
       "SAME_DAY_APPROVAL": "odobrenje za isti dan",
-      "MESSAGE": "odgovor klijentu"
+      "MESSAGE": "odgovor klijentu",
+      "WAITLIST_ENTRY": "prijava na listi čekanja",
+      "STOCK_ITEM": "artikal na zalihama",
+      "STOCK_BATCH": "isporuka"
     },
     "fields": {
       "username": "Korisničko ime",
@@ -116,7 +119,16 @@
       "status": "Status",
       "day": "Dan",
       "conversationId": "Razgovor br.",
-      "approvedBy": "Poslao"
+      "approvedBy": "Poslao",
+      "interest": "Želja",
+      "note": "Napomena",
+      "contactConsentAt": "Saglasnost za kontakt",
+      "name": "Naziv",
+      "unit": "Jedinica",
+      "minimum": "Minimum",
+      "itemId": "Artikal br.",
+      "quantity": "Količina",
+      "expiresOn": "Rok trajanja"
     },
     "newer": "Novije",
     "older": "Starije",
@@ -133,7 +145,8 @@
     "saved": "Sačuvano.",
     "choose": "Izaberite…",
     "active": "Aktivno",
-    "inactive": "Neaktivno"
+    "inactive": "Neaktivno",
+    "noHealthData": "Ne upisujte zdravstvene podatke."
   },
   "errors": {
     "network": "Nema veze sa serverom. Proverite internet i pokušajte ponovo."
@@ -312,7 +325,109 @@
     "send": "Pošalji",
     "returnToBot": "Vrati chatbotu",
     "takeOver": "Kada odgovorite, preuzimate razgovor od chatbota.",
-    "doctorOnly": "Na ovaj razgovor odgovara lekar.",
-    "waitingCount": "{{count}} čeka odgovor"
+    "doctorOnly": "Na ovaj razgovor odgovara lekar."
+  },
+  "attention": {
+    "inbox": "{{count}} čeka odgovor",
+    "waitlist": "novih prijava: {{count}}",
+    "tasks": "zadataka kojima je stigao rok: {{count}}",
+    "stock": "artikala koji traže pažnju: {{count}}"
+  },
+  "waitlist": {
+    "add": "Dodaj na listu",
+    "newTitle": "Nova prijava na listi čekanja",
+    "view": "Prikaz",
+    "waiting": "Čekaju",
+    "finished": "Završeno",
+    "nobody": "Niko ne čeka.",
+    "nothingFinished": "Još nema završenih prijava.",
+    "edit": "Izmeni",
+    "book": "Zakaži",
+    "bookTitle": "Zakazivanje sa liste čekanja",
+    "sameNumber": "Klijent sa ovim brojem već postoji. Ako je to ista osoba, izaberite je:",
+    "orNew": "Ako nije, dodajte novog klijenta.",
+    "addClient": "Dodaj u klijente i zakaži",
+    "interest": "Šta i kada",
+    "interestHint": "Na primer: radnim danima posle 16. Ne upisujte zdravstvene podatke.",
+    "consent": "Osoba je saglasna da je kontaktiramo",
+    "consentNeeded": "Bez saglasnosti ne smemo da sačuvamo prijavu.",
+    "status": "Status",
+    "note": "Napomena",
+    "notChosen": "Nije izabran",
+    "offerTitle": "Termin je otkazan",
+    "offerHint": "Na listi čekanja neko čeka isti tretman: {{treatment}}. Oslobođen je termin {{when}}.",
+    "statuses": {
+      "NEW": "Nova prijava",
+      "CONTACTED": "Kontaktirana osoba",
+      "BOOKED": "Zakazano",
+      "CLOSED": "Zatvoreno"
+    },
+    "sources": {
+      "WEB": "Sajt",
+      "RECEPTION": "Recepcija"
+    }
+  },
+  "tasks": {
+    "add": "Novi zadatak",
+    "newTitle": "Novi zadatak",
+    "editTitle": "Izmena zadatka",
+    "view": "Prikaz",
+    "open": "Za uraditi",
+    "done": "Urađeno",
+    "nothingOpen": "Nema otvorenih zadataka.",
+    "nothingDone": "Još nema urađenih zadataka.",
+    "title": "Šta treba uraditi",
+    "note": "Napomena",
+    "for": "Za",
+    "from": "Od",
+    "everyone": "Svi",
+    "people": "Osobe",
+    "due": "Rok",
+    "dueToday": "Rok je danas",
+    "overdue": "Rok je prošao: {{day}}",
+    "dueOn": "Rok: {{day}}",
+    "doneBy": "{{name}}, {{when}}",
+    "finish": "Urađeno",
+    "reopen": "Vrati u otvorene",
+    "edit": "Izmeni",
+    "delete": "Obriši",
+    "deleteYes": "Da, obriši zadatak"
+  },
+  "stock": {
+    "add": "Dodaj artikal",
+    "newTitle": "Novi artikal",
+    "empty": "Još nema artikala.",
+    "needAttention": "Treba pažnja",
+    "fine": "U redu",
+    "inactive": "Neaktivni artikli",
+    "minimumIs": "minimum {{count}}",
+    "noExpiry": "bez roka trajanja",
+    "expiresOn": "rok {{day}}",
+    "expiredOn": "rok je istekao {{day}}",
+    "use": "Utroši",
+    "useTitle": "Utrošak: {{name}}",
+    "useHint": "Skida se sa isporuke kojoj rok prvo ističe.",
+    "useConfirm": "Skini sa stanja",
+    "deliver": "Nova isporuka",
+    "deliverTitle": "Nova isporuka: {{name}}",
+    "correct": "Ispravi",
+    "correctBatch": "Ispravi isporuku: {{name}}, {{quantity}}",
+    "correctTitle": "Ispravka isporuke: {{name}}",
+    "correctHint": "Za bačenu robu upišite 0.",
+    "edit": "Izmeni artikal",
+    "name": "Naziv",
+    "unit": "Jedinica",
+    "unitHint": "Na primer komad ili kutija",
+    "minimum": "Minimum",
+    "minimumHint": "Upozorenje stiže kad stanje padne na ovaj broj.",
+    "quantity": "Količina",
+    "expiry": "Rok trajanja",
+    "expiryHint": "Ostavite prazno ako roka nema.",
+    "active": "Artikal se koristi",
+    "alerts": {
+      "low": "Treba naručiti",
+      "soon": "Rok uskoro ističe",
+      "expired": "Ima isteklih"
+    }
   }
 }

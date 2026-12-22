@@ -5,7 +5,7 @@ import { api } from '../api/client'
 import type { AuditPage as AuditPageData } from '../api/schema'
 import { LoadError, Loading, PageTitle, secondaryButton } from '../components/ui'
 import { useStaff } from '../staff'
-import { formatDateTime } from '../time'
+import { formatDateTime, formatLongDay } from '../time'
 
 
 export function AuditPage() {
@@ -24,7 +24,7 @@ export function AuditPage() {
 
   const names = new Map(staff.data.map((person) => [person.id, `${person.firstName} ${person.lastName}`]))
 
-  function display(field: string, value: string | null) {
+  function display(entity: string, field: string, value: string | null) {
     if (value === null || value === '') return t('audit.none')
     switch (field) {
       case 'active':
@@ -38,14 +38,17 @@ export function AuditPage() {
       case 'approvedBy':
         return names.get(Number(value)) ?? value
       case 'status':
-        return t(`appointmentStatus.${value}`)
+        return t(entity === 'WAITLIST_ENTRY' ? `waitlist.statuses.${value}` : `appointmentStatus.${value}`)
       case 'preferredLanguage':
         return t(`languages.${value}`)
       case 'startsAt':
       case 'endsAt':
       case 'reminderConsentAt':
       case 'marketingConsentAt':
+      case 'contactConsentAt':
         return formatDateTime(value)
+      case 'expiresOn':
+        return formatLongDay(value)
       default:
         return value
     }
@@ -82,8 +85,8 @@ export function AuditPage() {
                     {Object.entries(entry.changes).map(([field, change]) => (
                       <p key={field}>
                         <span className="text-muted">{t(`audit.fields.${field}`)}:</span>{' '}
-                        {entry.action !== 'CREATED' && `${display(field, change.from)} → `}
-                        {display(field, change.to)}
+                        {entry.action !== 'CREATED' && `${display(entry.entityType, field, change.from)} → `}
+                        {display(entry.entityType, field, change.to)}
                       </p>
                     ))}
                   </td>

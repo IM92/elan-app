@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { api } from '../api/client'
-import type { AppointmentResponse, MoveRequest, StaffResponse } from '../api/schema'
+import type { AppointmentResponse, MoveRequest, StaffResponse, WaitlistEntryResponse } from '../api/schema'
 import { canBook } from '../auth'
 import { dangerButton, Dialog, FormError, primaryButton, secondaryButton } from '../components/ui'
 import { dayOf, formatLongDay, formatTime, today } from '../time'
+import { useWaitlist, waitingForTreatment } from '../waitlist/data'
+import { WaitlistBooking } from '../waitlist/WaitlistBooking'
 import { useAppointmentChange } from './data'
 import { BookingError, SameDayApprovalForm } from './SameDayApproval'
 import { SlotPicker } from './SlotPicker'
@@ -16,11 +18,21 @@ type Action = 'confirm' | 'check-in' | 'complete' | 'no-show' | 'cancel'
 export function AppointmentDialog(props: { appointment: AppointmentResponse; me: StaffResponse; onClose: () => void }) {
   const { appointment, me, onClose } = props
   const { t } = useTranslation()
-  const [step, setStep] = useState<'details' | 'move' | 'cancel'>('details')
+  const [step, setStep] = useState<'details' | 'move' | 'cancel' | 'offer'>('details')
+  const waiting = waitingForTreatment(appointment, useWaitlist(me).data ?? [])
   const change = useAppointmentChange((action: Action) =>
     api.post<AppointmentResponse>(`/api/appointments/${appointment.id}/${action}`),
   )
-  const run = (action: Action) => change.mutate(action, { onSuccess: onClose })
+  const run = (action: Action) =>
+    change.mutate(action, {
+      onSuccess: () => {
+        const slotIsFree = action === 'cancel' && Date.parse(appointment.startsAt) > Date.now()
+        if (slotIsFree && waiting.length > 0) setStep('offer')
+        else onClose()
+      },
+    })
+
+  if (step === 'offer') return <OfferSlot appointment={appointment} waiting={waiting} onClose={onClose} />
 
   if (step === 'move') {
     return (
@@ -101,6 +113,47 @@ export function AppointmentDialog(props: { appointment: AppointmentResponse; me:
         {me.roles.includes('DOCTOR') && day >= today() && (
           <SameDayApprovalForm clientId={appointment.clientId} day={day} />
         )}
+      </div>
+    </Dialog>
+  )
+}
+
+/** After a cancellation: the people on the waitlist who could take the slot. */
+function OfferSlot(props: { appointment: AppointmentResponse; waiting: WaitlistEntryResponse[]; onClose: () => void }) {
+  const { appointment, onClose } = props
+  const { t } = useTranslation()
+  const [entry, setEntry] = useState<WaitlistEntryResponse>()
+  const day = dayOf(appointment.startsAt)
+
+  if (entry) {
+    return <WaitlistBooking entry={entry} day={day} treatmentId={appointment.treatmentId} onClose={onClose} />
+  }
+  return (
+    <Dialog title={t('waitlist.offerTitle')} onClose={onClose}>
+      <div className="space-y-5">
+        <p>
+          {t('waitlist.offerHint', {
+            treatment: appointment.treatmentName,
+            when: `${formatLongDay(day)}, ${formatTime(appointment.startsAt)}`,
+          })}
+        </p>
+        <ul className="divide-y divide-blush rounded-xl border border-blush">
+          {props.waiting.map((person) => (
+            <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
+              <span className="min-w-0 flex-1 basis-48 break-words">
+                <span className="font-semibold">
+                  {person.firstName} {person.lastName}
+                </span>
+                , {person.phone}
+                <br />
+                <span className="text-muted">{person.interest}</span>
+              </span>
+              <button type="button" className={primaryButton} onClick={() => setEntry(person)}>
+                {t('waitlist.book')}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </Dialog>
   )

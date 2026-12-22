@@ -50,7 +50,8 @@ public abstract class IntegrationTest {
     void emptyDatabase() {
         jdbc.sql("""
                 TRUNCATE staff, staff_role, audit_log, client, treatment, treatment_role, room, device,
-                    working_hours, absence, closure, same_day_approval, appointment, conversation, message
+                    working_hours, absence, closure, same_day_approval, appointment, conversation, message,
+                    waitlist_entry, task, stock_item, stock_batch
                 RESTART IDENTITY""").update();
     }
 

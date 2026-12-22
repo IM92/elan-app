@@ -58,11 +58,17 @@ Backend packages are by feature, not by layer:
   version (optimistic lock)
 - **Appointment status**: HELD (temporary hold, has expires_at) → CONFIRMED → CHECKED_IN →
   COMPLETED; or CANCELLED, NO_SHOW, EXPIRED
-- **WaitlistEntry**: name, contact, interest, consent, status (NEW, CONTACTED, BOOKED, CLOSED), note
+- **WaitlistEntry**: name, contact, preferred_language, interest (own words), treatment (nullable, set by staff),
+  contact consent (covers only the waitlist), status (NEW, CONTACTED, BOOKED, CLOSED), note, client (nullable, set
+  when the person is booked)
 - **Conversation**: channel, language, client (nullable), handler (BOT, RECEPTION, DOCTOR), waiting_since
 - **Message**: conversation, direction, body, category (GENERAL, BOOKING, MEDICAL, COMPLAINT, SPAM),
   ai_draft (not built yet), approved_by, sent_at
-- **Task**, **StockItem** (quantity, minimum, expiry date), **AuditLog**
+- **Task**: title, note, for one staff member, one role or everyone, due date, created_by, done_by, done_at.
+  People see tasks for them, for their roles, for everyone and their own; ADMIN sees all
+- **StockItem** (name, unit, minimum) with **StockBatch** (one delivery: quantity, expiry date). Low = usable quantity
+  at or below the minimum; expired batches do not count; use takes what expires first
+- **AuditLog**
 
 ## Business rules (do not weaken these)
 
@@ -122,7 +128,9 @@ implementation for dev and tests. Never call real external APIs from tests.
   address and per day. The key comes from `ANTHROPIC_API_KEY`. Try it at `/chat` in the frontend. Before real
   clients use it, check where the AI provider processes and keeps the data (hosting must be in the EU).
 - **Website waitlist form**: the clinic website posts to one public endpoint of our API. It is
-  rate-limited, strictly validated and ready for a CAPTCHA token.
+  rate-limited, strictly validated and ready for a CAPTCHA token (`CaptchaVerifier`, accepts everybody for now).
+  `POST /api/public/waitlist` with firstName, lastName, phone, email, language, interest, contactConsent and
+  captchaToken; the website's address must be in `ELAN_WEBSITE_ORIGINS`.
 
 ## Conventions
 
