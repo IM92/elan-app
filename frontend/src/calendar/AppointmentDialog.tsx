@@ -16,14 +16,21 @@ import { StatusLabel } from './StatusLabel'
 
 type Action = 'confirm' | 'check-in' | 'complete' | 'no-show' | 'cancel'
 
-export function AppointmentDialog(props: { appointment: AppointmentResponse; me: StaffResponse; onClose: () => void }) {
-  const { appointment, me, onClose } = props
+export function AppointmentDialog(props: {
+  appointment: AppointmentResponse
+  me: StaffResponse
+  /** Left out where the client's page is already open. */
+  linkToClient?: boolean
+  onClose: () => void
+}) {
+  const { appointment, me, linkToClient = true, onClose } = props
   const { t } = useTranslation()
   const [step, setStep] = useState<'details' | 'move' | 'cancel' | 'offer'>('details')
   const waiting = waitingForTreatment(appointment, useWaitlist(me).data ?? [])
   const change = useAppointmentChange((action: Action) =>
     api.post<AppointmentResponse>(`/api/appointments/${appointment.id}/${action}`),
   )
+  const see = useAppointmentChange(() => api.post<AppointmentResponse>(`/api/appointments/${appointment.id}/seen`))
   const run = (action: Action) =>
     change.mutate(action, {
       onSuccess: () => {
@@ -66,6 +73,14 @@ export function AppointmentDialog(props: { appointment: AppointmentResponse; me:
     <Dialog title={appointment.clientName} onClose={onClose}>
       <div className="space-y-5">
         <StatusLabel status={status} />
+        {booker && appointment.unseen && status === 'CONFIRMED' && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-600 bg-amber-100 p-3 text-amber-950">
+            <span className="font-medium">{t('appointment.newHint')}</span>
+            <button type="button" className={secondaryButton} disabled={see.isPending} onClick={() => see.mutate(undefined)}>
+              {t('appointment.seen')}
+            </button>
+          </div>
+        )}
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
           {facts.map(([label, value]) => (
             <div key={label} className="contents">
@@ -82,7 +97,7 @@ export function AppointmentDialog(props: { appointment: AppointmentResponse; me:
             </div>
           )}
         </dl>
-        {booker && (
+        {booker && linkToClient && (
           <Link
             to={`/clients/${appointment.clientId}`}
             className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
@@ -90,7 +105,7 @@ export function AppointmentDialog(props: { appointment: AppointmentResponse; me:
             {t('appointment.openClient')}
           </Link>
         )}
-        <FormError error={change.error} />
+        <FormError error={change.error ?? see.error} />
         {step === 'cancel' ? (
           <div className="space-y-3">
             <p className="font-medium">{t('appointment.cancelQuestion')}</p>

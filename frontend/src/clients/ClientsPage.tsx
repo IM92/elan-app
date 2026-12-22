@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/client'
-import type { ClientResponse } from '../api/schema'
+import type { ClientResponse, StaffResponse } from '../api/schema'
 import { LoadError, Loading, PageTitle, primaryButton, secondaryButton } from '../components/ui'
+import { ClientAppointments } from './ClientAppointments'
 import { ClientForm } from './ClientForm'
 import { ClientSearch, ClientSummary, clientRowClass } from './ClientSearch'
 
@@ -39,7 +40,7 @@ export function NewClientPage() {
   )
 }
 
-export function EditClientPage() {
+export function EditClientPage({ me }: { me: StaffResponse }) {
   const { id } = useParams()
   const navigate = useNavigate()
   const client = useQuery({
@@ -54,6 +55,7 @@ export function EditClientPage() {
       <PageTitle>
         {client.data.firstName} {client.data.lastName}
       </PageTitle>
+      <ClientAppointments clientId={client.data.id} me={me} />
       <ClientForm
         key={client.data.id}
         client={client.data}

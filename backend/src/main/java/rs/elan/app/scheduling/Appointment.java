@@ -60,6 +60,9 @@ public class Appointment {
     @ManyToOne(fetch = FetchType.LAZY)
     private Staff createdBy;
 
+    /** Booked by the client without us, and nobody at the reception has noticed it yet. */
+    private boolean unseen;
+
     @Version
     private long version;
 
@@ -73,6 +76,7 @@ public class Appointment {
         appointment.treatment = treatment;
         appointment.source = source;
         appointment.createdBy = createdBy;
+        appointment.unseen = createdBy == null;
         appointment.status = AppointmentStatus.HELD;
         appointment.expiresAt = expiresAt;
         appointment.moveTo(slot);
@@ -92,6 +96,10 @@ public class Appointment {
     void changeStatus(AppointmentStatus status) {
         this.status = status;
         this.expiresAt = null;
+    }
+
+    void markSeen() {
+        unseen = false;
     }
 
     /** Replaces the planned end with the real one. */
@@ -115,6 +123,7 @@ public class Appointment {
         fields.put("startsAt", startsAt.toString());
         fields.put("endsAt", endsAt.toString());
         fields.put("status", status.name());
+        fields.put("unseen", String.valueOf(unseen));
         return fields;
     }
 
@@ -168,6 +177,10 @@ public class Appointment {
 
     public AppointmentSource getSource() {
         return source;
+    }
+
+    public boolean isUnseen() {
+        return unseen;
     }
 
     public long getVersion() {

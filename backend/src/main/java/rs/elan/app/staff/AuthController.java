@@ -48,7 +48,7 @@ class AuthController {
     @PostMapping("/login")
     StaffResponse login(@Valid @RequestBody LoginRequest body, HttpServletRequest request,
             HttpServletResponse response) {
-        Staff staff = loginService.login(body.username(), body.password())
+        Staff staff = loginService.login(body.username(), body.password(), request.getRemoteAddr())
                 .orElseThrow(() -> ApiException.unauthorized("error.bad-credentials"));
         signIn(staff, request, response);
         return StaffResponse.of(staff);

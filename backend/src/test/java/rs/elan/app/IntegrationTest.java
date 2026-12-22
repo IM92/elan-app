@@ -1,6 +1,7 @@
 package rs.elan.app;
 
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,6 +37,11 @@ public abstract class IntegrationTest {
     static {
         POSTGRES.start();
     }
+
+    private static final AtomicInteger ADDRESSES = new AtomicInteger();
+
+    /** Every test signs in from its own address, because wrong passwords are counted per address. */
+    private final String staffAddress = "10.9.%d.%d".formatted(ADDRESSES.incrementAndGet() / 250, ADDRESSES.get() % 250);
 
     @Autowired
     protected MockMvcTester mvc;
@@ -73,8 +79,19 @@ public abstract class IntegrationTest {
     }
 
     protected MvcTestResult login(String username, String password, MockHttpSession session) {
-        return send(HttpMethod.POST, "/api/auth/login",
-                "{\"username\": \"%s\", \"password\": \"%s\"}".formatted(username, password), session);
+        return login(username, password, session, staffAddress);
+    }
+
+    protected MvcTestResult login(String username, String password, MockHttpSession session, String address) {
+        return mvc.post().uri("/api/auth/login").session(session)
+                .with(SecurityMockMvcRequestPostProcessors.csrf())
+                .with(request -> {
+                    request.setRemoteAddr(address);
+                    return request;
+                })
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"%s\", \"password\": \"%s\"}".formatted(username, password))
+                .exchange();
     }
 
     protected MockHttpSession loggedIn(String username) {

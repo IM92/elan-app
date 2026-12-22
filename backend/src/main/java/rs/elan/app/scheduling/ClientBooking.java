@@ -4,10 +4,12 @@ import static rs.elan.app.scheduling.AppointmentStatus.CONFIRMED;
 import static rs.elan.app.scheduling.AppointmentStatus.HELD;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.elan.app.clients.Client;
@@ -43,15 +45,19 @@ public class ClientBooking {
     private final AppointmentRepository appointments;
     private final ClientService clients;
     private final Clock clock;
+    /** Whoever books themselves must leave the clinic this much time to notice. */
+    private final Duration minimumNotice;
 
     ClientBooking(BookingService bookings, AvailabilityService availability, CatalogService catalog,
-            AppointmentRepository appointments, ClientService clients, Clock clock) {
+            AppointmentRepository appointments, ClientService clients, Clock clock,
+            @Value("${elan.booking-minimum-notice}") Duration minimumNotice) {
         this.bookings = bookings;
         this.availability = availability;
         this.catalog = catalog;
         this.appointments = appointments;
         this.clients = clients;
         this.clock = clock;
+        this.minimumNotice = minimumNotice;
     }
 
     @Transactional(readOnly = true)
@@ -65,6 +71,7 @@ public class ClientBooking {
     @Transactional(readOnly = true)
     public List<FreeSlot> freeSlots(long treatmentId, LocalDate from, LocalDate to) {
         return availability.freeSlots(treatmentId, new DateRange(from, to), null).stream()
+                .filter(slot -> !isTooSoon(slot.startsAt()))
                 .map(slot -> new FreeSlot(slot.staff().getId(), slot.staff().getFullName(), slot.startsAt()))
                 .toList();
     }
@@ -81,6 +88,7 @@ public class ClientBooking {
     /** Lets go of whatever the client was holding before, so that one person holds one slot at a time. */
     public OwnAppointment hold(long clientId, long treatmentId, long staffId, Instant startsAt,
             AppointmentSource source) {
+        requireNotice(startsAt);
         bookings.expireHolds();
         for (Appointment appointment : open(clientId)) {
             if (appointment.getStatus() == HELD) {
@@ -96,12 +104,23 @@ public class ClientBooking {
     /**
      * Holds and confirms in one step for a new client, who leaves nothing behind when the slot is refused.
      * Someone already known is sent to the reception, without saying why: anybody can type a phone number.
+     * What is wrong with the slot is said first, to everybody alike, so a number cannot be looked up for free.
      */
     public OwnAppointment book(String firstName, String lastName, String phone, Language language,
             boolean reminderConsent, long treatmentId, long staffId, Instant startsAt, AppointmentSource source) {
+        requireFreeForNewClient(treatmentId, staffId, startsAt);
         Client client = clients.register(firstName, lastName, phone, language, reminderConsent)
                 .orElseThrow(() -> ApiException.conflict("error.reception-only"));
         return confirm(client.getId(), hold(client.getId(), treatmentId, staffId, startsAt, source).id());
+    }
+
+    /**
+     * To be called before {@link ClientService#register}, in the same transaction. Bookings then wait for each
+     * other, so that the same phone number sent several times at once becomes one client.
+     */
+    public void requireFreeForNewClient(long treatmentId, long staffId, Instant startsAt) {
+        requireNotice(startsAt);
+        bookings.requireFreeForNewClient(treatmentId, staffId, startsAt);
     }
 
     // As in BookingService: an expired hold must stay marked as expired although the caller gets an error.
@@ -112,6 +131,7 @@ public class ClientBooking {
     }
 
     public OwnAppointment move(long clientId, long appointmentId, long staffId, Instant startsAt) {
+        requireNotice(startsAt);
         Appointment appointment = requireUpcoming(clientId, appointmentId);
         return of(bookings.move(appointmentId, staffId, startsAt, appointment.getVersion()));
     }
@@ -124,6 +144,17 @@ public class ClientBooking {
     private List<Appointment> open(long clientId) {
         return appointments.findAllByClientIdAndStatusInAndStartsAtAfterOrderByStartsAt(clientId, OPEN,
                 clock.instant());
+    }
+
+    private void requireNotice(Instant startsAt) {
+        // A slot in the past gets its own explanation further on.
+        if (startsAt.isAfter(clock.instant()) && isTooSoon(startsAt)) {
+            throw ApiException.conflict("error.short-notice");
+        }
+    }
+
+    private boolean isTooSoon(Instant startsAt) {
+        return startsAt.isBefore(clock.instant().plus(minimumNotice));
     }
 
     /** Someone else's appointment looks the same as one that does not exist. */

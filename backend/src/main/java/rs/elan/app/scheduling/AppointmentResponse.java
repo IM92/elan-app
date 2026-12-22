@@ -9,7 +9,9 @@ record AppointmentResponse(long id, long clientId, String clientName, long treat
         @Schema(types = {"string", "null"}) String deviceName,
         Instant startsAt, Instant endsAt, Instant blockedUntil, Instant staffBlockedUntil,
         AppointmentStatus status, @Schema(types = {"string", "null"}) Instant expiresAt,
-        AppointmentSource source, long version) {
+        AppointmentSource source,
+        @Schema(description = "Booked by the client, and nobody at the reception has noticed it yet") boolean unseen,
+        long version) {
 
     static AppointmentResponse of(Appointment a) {
         return new AppointmentResponse(a.getId(), a.getClient().getId(), a.getClient().getFullName(),
@@ -18,6 +20,6 @@ record AppointmentResponse(long id, long clientId, String clientName, long treat
                 a.getDevice() == null ? null : a.getDevice().getId(),
                 a.getDevice() == null ? null : a.getDevice().getName(), a.getStartsAt(), a.getEndsAt(),
                 a.getBlockedUntil(), a.getStaffBlockedUntil(), a.getStatus(), a.getExpiresAt(), a.getSource(),
-                a.getVersion());
+                a.isUnseen(), a.getVersion());
     }
 }
