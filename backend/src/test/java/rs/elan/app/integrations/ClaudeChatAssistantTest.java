@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import com.jayway.jsonpath.JsonPath;
 import com.sun.net.httpserver.HttpServer;
@@ -85,13 +87,30 @@ class ClaudeChatAssistantTest {
 
         assertThat(JsonPath.<List<String>>read(requests.getFirst(), "$.tools[*].name")).containsExactlyInAnyOrder(
                 "find_free_slots", "hold_slot", "confirm_appointment", "move_appointment", "cancel_appointment",
-                "call_reception");
+                "set_reminders", "call_reception");
         assertThat(JsonPath.<String>read(requests.getFirst(), "$.system[0].text")).contains("- id 1: Konsultacija");
         assertThat(JsonPath.<List<String>>read(requests.getFirst(), "$.messages[*].role"))
                 .containsExactly("user", "system");
         List<String> results = JsonPath.read(requests.getLast(), "$.messages[-1:].content[*].content");
         assertThat(results).hasSize(2).first().isEqualTo("Held");
         assertThat(results.getLast()).startsWith("Not done");
+    }
+
+    @Test
+    void aMissingAnswerAboutRemindersIsNotAYes() {
+        given(tools.setReminders(true)).willReturn("Saved");
+        answer("tool_use", """
+                {"type": "tool_use", "id": "a", "name": "set_reminders", "input": {"wanted": true}},
+                {"type": "tool_use", "id": "b", "name": "set_reminders", "input": {}}""");
+        answer("end_turn", text("Podsetnik je uključen."));
+
+        assistant.reply(HELLO, CONTEXT, tools);
+
+        assertThat(JsonPath.<List<String>>read(requests.getLast(), "$.messages[-1:].content[*].content"))
+                .satisfiesExactly(yes -> assertThat(yes).isEqualTo("Saved"),
+                        missing -> assertThat(missing).startsWith("Not done"));
+        verify(tools).setReminders(true);
+        verifyNoMoreInteractions(tools);
     }
 
     @Test

@@ -77,6 +77,26 @@ class ChatTest extends SchedulingTest {
     }
 
     @Test
+    void remindersFollowTheVisitorsOwnAnswer() {
+        String chat = start();
+        assertThat(asks(chat, tools -> tools.setReminders(true))).startsWith("Not done");
+        asks(chat, tools -> hold(tools, "0605550209", "10:00"));
+        assertThat(remindersAllowed()).isFalse();
+
+        assertThat(asks(chat, tools -> tools.setReminders(true))).startsWith("Saved");
+        assertThat(remindersAllowed()).isTrue();
+        asks(chat, tools -> tools.setReminders(false));
+        assertThat(remindersAllowed()).isFalse();
+        assertThat(jdbc.sql("SELECT count(*) FROM audit_log WHERE entity_type = 'CLIENT' AND action = 'UPDATED'")
+                .query(Long.class).single()).isEqualTo(2);
+    }
+
+    private boolean remindersAllowed() {
+        return jdbc.sql("SELECT reminder_consent_at IS NOT NULL FROM client WHERE last_name = 'Posetilac'")
+                .query(Boolean.class).single();
+    }
+
+    @Test
     void severalVisitorsAtOnceNeverGetTheSameSlot() throws Exception {
         List<String> chats = IntStream.range(0, 6).mapToObj(i -> start()).toList();
         CountDownLatch allReady = new CountDownLatch(chats.size());

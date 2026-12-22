@@ -39,6 +39,9 @@ public interface ChatAssistant {
 
         String cancelAppointment(long appointmentId);
 
+        /** Records the visitor's own answer to whether they want reminders of their appointments. */
+        String setReminders(boolean wanted);
+
         String callReception();
     }
 
