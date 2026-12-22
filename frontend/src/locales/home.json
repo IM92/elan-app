@@ -9,7 +9,7 @@
   "retry": "Pokušaj ponovo",
   "nav": {
     "main": "Glavni meni",
-    "prices": "Tretmani i cene",
+    "prices": "Tretmani",
     "doctors": "Lekari",
     "clinic": "Klinika",
     "questions": "Pitanja",
@@ -22,25 +22,37 @@
     "headline": "Estetska medicina stiže u Beograd na vodi.",
     "title": "Budite među prvima.",
     "intro": "Ostavite kontakt i javićemo Vam čim termini budu otvoreni za zakazivanje.",
-    "contactTitle": "Pišite nam"
+    "contactTitle": "Pišite nam",
+    "lead": "Prvi saznajte kada se termini otvore i krenite od razgovora sa lekarom.",
+    "steps": [
+      ["Ostavite kontakt", "Upišite se na listu i recite nam šta Vas zanima."],
+      ["Dođite na konsultaciju", "Lekar Vam objašnjava odakle krenuti i kakav rezultat realno možete da očekujete."],
+      ["Izaberite termin", "Tretman zakazujete kada Vama odgovara. Vreme, prostorija i aparat su Vaši."]
+    ]
   },
   "after": {
     "cta": "Zakaži termin",
     "ctaTreatment": "Zakaži",
     "ctaDoctor": "Zakaži konsultaciju",
-    "headline": "Estetska medicina u Beogradu na vodi, u terminu koji sami izaberete.",
+    "headline": "Estetska medicina u Beogradu na vodi.",
     "title": "Izaberite termin. Potvrđen je odmah.",
-    "intro": "Vidite slobodne termine i cenu pre nego što dođete, bez čekanja da Vas neko pozove.",
-    "contactTitle": "Pišite nam ili dođite"
+    "intro": "Termin je Vaš čim ga potvrdite kodom iz SMS poruke.",
+    "contactTitle": "Pišite nam ili dođite",
+    "lead": "Vidite slobodne termine i cenu pre nego što dođete, bez čekanja da Vas neko pozove.",
+    "steps": [
+      ["Izaberite termin", "Vidite slobodna vremena i odmah potvrdite ono koje Vam odgovara."],
+      ["Dođite na konsultaciju", "Lekar Vam objašnjava odakle krenuti i kakav rezultat realno možete da očekujete."],
+      ["Vratite se na tretman", "Tretman zakazujete kada Vama odgovara. Vreme, prostorija i aparat su Vaši."]
+    ]
   },
   "intro": {
     "label": "Uvod",
     "soon": "Uskoro otvaramo",
     "picture": "Crtež: lekarka radi tretman lica klijentkinji u bordo haljini",
-    "videoSlot": "[OVDE IDE VIDEO, 10–15 SEKUNDI, BEZ ZVUKA]",
     "entrance": "Crtež: gospođa ispred ulaza sa bordo tendom ÉLAN Institute",
-    "seePrices": "Pogledajte cene",
-    "question": "Imate pitanje?"
+    "seePrices": "Pogledajte tretmane",
+    "question": "Imate pitanje?",
+    "doctor": "Upoznajte lekarku na konsultaciji"
   },
   "form": {
     "firstName": "Ime",
@@ -88,24 +100,19 @@
   },
   "prices": {
     "title": "Tretmani i cene",
-    "intro": "Konačnu cenu znate pre početka tretmana. Trajanje uključuje samo vreme koje provodite sa nama.",
+    "intro": "Trajanje uključuje samo vreme koje provodite sa nama.",
     "line": "min · [CENA] RSD"
   },
   "doctors": {
-    "title": "Ko Vas prima",
     "name": "Dr Julia Zelenskaya",
     "speciality": "Dermatologija i estetska medicina",
-    "bio": [
-      "Specijalista dermatologije i venerologije sa 12 godina iskustva. Radila je u Ukrajini i Holandiji, a zatim kao vodeći terapeut za kožu u dve klinike u Sidneju.",
-      "Usavršavala se u anatomiji lica u Beču, a danas drži onlajn kurseve za lekare o primeni botulinum toksina.",
-      "Na prvoj konsultaciji objasniće Vam odakle bi krenula, kakav rezultat realno možete da očekujete i šta bi ostavila baš onako kako jeste."
-    ],
+    "bio": ["Specijalista dermatologije i venerologije sa 12 godina iskustva. Radila je u Ukrajini i Holandiji, a zatim kao vodeći terapeut za kožu u dve klinike u Sidneju.", "Usavršavala se u anatomiji lica u Beču, a danas drži onlajn kurseve za lekare o primeni botulinum toksina.", "Na prvoj konsultaciji objasniće Vam odakle bi krenula, kakav rezultat realno možete da očekujete i šta bi ostavila baš onako kako jeste."],
     "others": "[OSTALI ČLANOVI TIMA, KADA IH KLINIKA PREDSTAVI]"
   },
   "clinic": {
     "title": "O klinici",
     "picture": "Crtež: analiza kože na konsultaciji",
-    "about": "Élan je francuska reč za energiju, stil, eleganciju i samopouzdanje. Za nas je to i osećaj: tiha sigurnost kada Vam je prijatno u sopstvenoj koži.",
+    "about": "Élan je francuska reč za energiju, stil, eleganciju i samopouzdanje.",
     "facts": [
       ["Gde smo:", "Beograd na vodi, [TAČNA ADRESA]"],
       ["Kada radimo:", "[RADNO VREME]"],
@@ -117,26 +124,7 @@
     "title": "Osnivač",
     "photo": "[FOTOGRAFIJA OSNIVAČA]",
     "name": "Nemanja Ivanišević",
-    "role": "Osnivač ÉLAN Instituta",
     "bio": "Osnivač je i @premier_pharm i @aesthecast, kao i suosnivač i kreativni direktor @danahome."
-  },
-  "instagram": {
-    "title": "Sa našeg Instagrama",
-    "post": "Objava sa Instagrama: crtež tretmana lica aparatom",
-    "clips": [
-      "Klip: lekar odgovara na pitanje",
-      "Klip: priprema ordinacije",
-      "Klip: kako radi aparat",
-      "Klip: upoznajte tim"
-    ]
-  },
-  "promises": {
-    "title": "Šta možete da očekujete",
-    "items": [
-      ["Termin koji važi", "Vreme je Vaše čim ga potvrdite. Prostorija i aparat rezervisani su za Vas."],
-      ["Lekar čita zdravstvena pitanja", "Pitanja o lekovima, alergijama, trudnoći ili reakciji posle tretmana idu direktno lekaru."],
-      ["Otkazivanje bez nelagode", "Besplatno do 24 sata pre termina, jednom porukom. [PRAVILO POTVRĐUJE KLINIKA]"]
-    ]
   },
   "questions": {
     "title": "Pre prvog dolaska",
@@ -149,6 +137,30 @@
   "contact": {
     "lines": ["Beograd na vodi, [TAČNA ADRESA]", "[RADNO VREME]", "[PARKING I ULAZ]"],
     "missing": ["Viber [BROJ]", "WhatsApp [BROJ]", "Telefon [BROJ]"],
+    "where": "Gde smo",
     "staff": "Prijava za zaposlene"
+  },
+  "reasons": {
+    "label": "Zašto ÉLAN",
+    "title": "Tiha sigurnost, kada Vam je prijatno u sopstvenoj koži.",
+    "items": [
+      ["Lekar na prvom mestu", "Pitanja o lekovima, alergijama ili trudnoći idu direktno lekaru."],
+      ["Cena unapred", "Konačnu cenu znate pre početka tretmana."],
+      ["Termin koji važi", "Vreme je Vaše čim ga potvrdite."],
+      ["Iskren razgovor", "Čujete i šta je bolje ostaviti baš onako kako jeste."]
+    ]
+  },
+  "start": {
+    "title": "Od čega želite da krenete?",
+    "all": "Svi tretmani i cene",
+    "more": "Pogledajte tretmane",
+    "consultation": ["Konsultacija", "Razgovor i analiza kože. Za neke tretmane je ovo prvi korak."],
+    "care": ["Nega i obnova kože", "Čišćenje, piling, mezoterapija, biorevitalizacija i PRP."],
+    "laser": ["Laser i aparati", "Uklanjanje fleka i kapilara i laserska epilacija."],
+    "carePicture": "Crtež: lekarka radi tretman lica",
+    "laserPicture": "Crtež: tretman lica aparatom"
+  },
+  "visit": {
+    "title": "Kako izgleda prvi dolazak"
   }
 }
