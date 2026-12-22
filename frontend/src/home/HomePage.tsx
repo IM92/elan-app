@@ -11,7 +11,7 @@ import doctor from './images/doctor.jpg'
 import entrance from './images/entrance.jpg'
 import skinAnalysis from './images/skin-analysis.jpg'
 import treatmentCloseup from './images/treatment-closeup.jpg'
-import { linkButton, outlineButton, PictureSlot, Problem, SectionTitle, wineButton } from './parts'
+import { linkButton, outlineButton, pickButton, PictureSlot, Problem, SectionTitle, wineButton } from './parts'
 import { WaitlistForm } from './WaitlistForm'
 
 const INSTAGRAM = 'https://www.instagram.com/elaninstitute/'
@@ -37,6 +37,8 @@ export function HomePage() {
   // The chat opens once by itself, but not over somebody who is already filling in the form or chatting,
   // and not on a phone, where it would cover the page.
   const [touched, setTouched] = useState(false)
+  // In a demo before the opening, the whole page can be shown as it will be afterwards.
+  const [previewing, setPreviewing] = useState(false)
   const [chosenId, setChosenId] = useState<number>()
   const site = useQuery({
     queryKey: ['website', 'info'],
@@ -54,7 +56,8 @@ export function HomePage() {
     setChatOpen(open)
   }
 
-  const open = site.data?.bookingOpen ?? false
+  const preview = site.data?.bookingPreview ?? false
+  const open = site.data?.bookingOpen || (preview && previewing)
   const phase = open ? t.after : t.before
   const treatments = site.data?.treatments ?? []
   const consultation = treatments.find((treatment) => treatment.consultation)
@@ -126,6 +129,16 @@ export function HomePage() {
               className="home-frame-light min-w-0 flex-[1_1_340px] scroll-mt-24 bg-white p-8"
               onFocusCapture={() => setTouched(true)}
             >
+              {preview && (
+                <div role="group" aria-label={t.preview.label} className="mb-6 grid grid-cols-2">
+                  <button type="button" className={pickButton} aria-pressed={!previewing} onClick={() => setPreviewing(false)}>
+                    {t.preview.waitlist}
+                  </button>
+                  <button type="button" className={pickButton} aria-pressed={previewing} onClick={() => setPreviewing(true)}>
+                    {t.preview.calendar}
+                  </button>
+                </div>
+              )}
               {site.isPending && <p role="status">{t.loading}</p>}
               {site.isError && (
                 <div className="space-y-4">

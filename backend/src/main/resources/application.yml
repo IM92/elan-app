@@ -38,6 +38,8 @@ elan:
     simulated: false
   # The home page: false shows the waitlist until the clinic opens, true shows the booking calendar.
   booking-open: ${ELAN_BOOKING_OPEN:false}
+  # Shows the calendar in a second tab before the opening. Only for demos with invented clients.
+  booking-preview: false
   chatbot:
     # Off unless a test environment turns it on: the chatbot answers by itself, which business rule 6 in
     # CLAUDE.md allows only for tests with invented clients.

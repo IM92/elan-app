@@ -1489,6 +1489,7 @@ export interface components {
         };
         WebsiteInfo: {
             bookingOpen: boolean;
+            bookingPreview: boolean;
             treatments: components["schemas"]["TreatmentInfo"][];
         };
         FreeSlot: {

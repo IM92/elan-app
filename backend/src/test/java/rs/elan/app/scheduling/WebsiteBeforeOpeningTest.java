@@ -11,7 +11,7 @@ class WebsiteBeforeOpeningTest extends SchedulingTest {
     @Test
     void nothingCanBeBookedYet() {
         assertThat(mvc.get().uri("/api/public/website")).hasStatusOk().bodyJson()
-                .extractingPath("bookingOpen").isEqualTo(false);
+                .isLenientlyEqualTo("{\"bookingOpen\": false, \"bookingPreview\": false}");
         assertThat(mvc.get().uri("/api/public/website/slots?treatmentId=%d&from=%s&to=%s"
                 .formatted(consultation, MONDAY, MONDAY))).hasStatus(404);
         assertThat(mvc.post().uri("/api/public/website/bookings").contentType(MediaType.APPLICATION_JSON).content("""
