@@ -1,0 +1,97 @@
+# Tests every push. What reaches main and passes also goes to the test server, once that server exists: set the
+# repository variable TEST_SERVER_READY to true (Settings > Secrets and variables > Actions > Variables).
+name: Test
+
+on:
+  push:
+  pull_request:
+    # Branches in this repository are already tested when they are pushed.
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  # A newer push replaces the run on a branch. On main every version is finished.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  IMAGES: ghcr.io/im92/elan-app
+  PACK: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TEST_SERVER_READY == 'true' }}
+
+jobs:
+  backend:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: ./mvnw -B -ntp verify
+        working-directory: backend
+      - name: Pack and store the backend
+        if: env.PACK == 'true'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -t "$IMAGES/app:$GITHUB_SHA" backend
+          docker push -q "$IMAGES/app:$GITHUB_SHA"
+
+  frontend:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - name: Pack and store the frontend
+        if: env.PACK == 'true'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -t "$IMAGES/web:$GITHUB_SHA" frontend
+          docker push -q "$IMAGES/web:$GITHUB_SHA"
+
+  scripts:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: shellcheck deploy/*.sh
+
+  deploy-test:
+    needs: [backend, frontend, scripts]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TEST_SERVER_READY == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ github.sha }}
+      server: test
+    secrets:
+      SSH_HOST: ${{ secrets.TEST_SSH_HOST }}
+      SSH_KEY: ${{ secrets.TEST_SSH_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.TEST_SSH_KNOWN_HOSTS }}

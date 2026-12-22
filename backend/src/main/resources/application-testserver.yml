@@ -1,0 +1,12 @@
+# Added to the dev profile on the test server, which is on the internet, unlike a developer's computer.
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

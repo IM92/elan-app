@@ -32,6 +32,17 @@ server:
         same-site: lax
         secure: true
 
+# Only whether the app and its database work, for the server and the uptime monitor. No details.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: false
+
 elan:
   hold-expiry-interval: 30s
   # How long before the start clients can still book or move by themselves. The reception can always book.
