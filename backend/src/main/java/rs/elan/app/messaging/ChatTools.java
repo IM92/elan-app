@@ -101,8 +101,8 @@ class ChatTools {
         });
     }
 
-    /** {@code callReception} is run when the assistant asks for a person. */
-    ChatAssistant.Tools forConversation(long conversationId, Runnable callReception) {
+    /** {@code callReception} is run when the assistant asks for a person, {@code booked} after each confirmed appointment. */
+    ChatAssistant.Tools forConversation(long conversationId, Runnable callReception, Runnable booked) {
         return new ChatAssistant.Tools() {
 
             @Override
@@ -132,7 +132,11 @@ class ChatTools {
 
             @Override
             public String confirmAppointment(long appointmentId) {
-                return attempt(() -> "Booked: " + describe(booking.confirm(clientId(), appointmentId)));
+                return attempt(() -> {
+                    OwnAppointment appointment = booking.confirm(clientId(), appointmentId);
+                    booked.run();
+                    return "Booked: " + describe(appointment);
+                });
             }
 
             @Override

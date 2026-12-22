@@ -49,7 +49,7 @@ class SummaryService {
                 .map(room -> new RoomUse(room.getId(), room.getName(), used.getOrDefault(room.getId(), 0L)))
                 .toList();
         return new AppointmentSummary(booked.size(), withStatus(all, COMPLETED).size(),
-                withStatus(all, NO_SHOW).size(), (int) unclosed,
+                appointments.countCancelled(range.start(), range.end()), withStatus(all, NO_SHOW).size(), (int) unclosed,
                 minutesCovered(availability.workingTimes(range).values().stream().flatMap(Collection::stream)
                         .toList()), roomUse);
     }

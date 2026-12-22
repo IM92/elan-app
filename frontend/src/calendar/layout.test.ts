@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { AppointmentResponse } from '../api/schema'
-import { blocksOf, hoursFor, workingSpans } from './layout'
+import { blocksOf, hoursFor, listOf, workingSpans } from './layout'
 
 const visit = {
   id: 1,
@@ -28,6 +28,16 @@ test('working time is read on the clinic clock', () => {
   const times = [{ staffId: 7, staffName: 'Test', periods: [{ startsAt: '2027-01-04T08:30:00Z', endsAt: '2027-01-04T16:00:00Z' }] }]
   expect(workingSpans(times, '2027-01-04', 7)).toEqual([{ start: 570, end: 1020 }])
   expect(workingSpans(times, '2027-01-05', 7)).toEqual([])
+})
+
+test('a day lists everybody together, the earliest first and without cancelled visits', () => {
+  const times = [{ staffId: 8, staffName: 'Test', periods: [{ startsAt: '2027-01-04T08:00:00Z', endsAt: '2027-01-04T16:00:00Z' }] }]
+  const earlier = { ...visit, id: 2, staffId: 8, startsAt: '2027-01-04T08:00:00Z' }
+  const cancelled = { ...visit, id: 3, status: 'CANCELLED' as const }
+  const list = listOf([visit, cancelled, earlier], times, '2027-01-04')
+  expect(list.appointments.map((each) => each.id)).toEqual([2, 1])
+  expect(list.open).toBe(true)
+  expect(listOf([visit], times, '2027-01-05')).toEqual({ day: '2027-01-05', appointments: [], open: false })
 })
 
 test('visible hours cover everything in whole hours', () => {

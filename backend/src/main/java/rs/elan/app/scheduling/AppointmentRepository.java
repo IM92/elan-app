@@ -50,6 +50,14 @@ interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     @EntityGraph(attributePaths = {"client", "treatment", "staff", "room", "device"})
     List<Appointment> findAllByStatusAndStartsAtAfterOrderByStartsAt(AppointmentStatus status, Instant after);
 
+    /** Only the audit log knows whether an appointment was confirmed before it was cancelled. */
+    @NativeQuery("""
+            SELECT count(*) FROM appointment a
+            WHERE a.status = 'CANCELLED' AND a.starts_at >= :from AND a.starts_at < :to
+              AND EXISTS (SELECT 1 FROM audit_log l WHERE l.entity_type = 'APPOINTMENT' AND l.entity_id = a.id
+                  AND l.changes -> 'status' ->> 'to' = 'CONFIRMED')""")
+    int countCancelled(Instant from, Instant to);
+
     /** What clients booked, moved or cancelled. A booking that the clinic has cancelled since needs no look. */
     @EntityGraph(attributePaths = {"client", "treatment", "staff", "room", "device"})
     @Query("""

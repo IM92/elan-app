@@ -27,6 +27,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import rs.elan.app.clients.Language;
@@ -100,6 +101,20 @@ class ChatTest extends SchedulingTest {
 
     private List<String> unseen() {
         return JsonPath.read(body(get("/api/appointments/unseen", reception)), "$[*].clientAction");
+    }
+
+    @Test
+    void theHomePageLearnsWhichMessageBookedSomething() {
+        String chat = start();
+        replies(tools -> hold(tools, "0605550211", "10:00"));
+        assertThat(say(chat, "Može u 10")).bodyJson().isEqualTo("{\"booked\": false}", JsonCompareMode.STRICT);
+        long id = jdbc.sql("SELECT id FROM appointment").query(Long.class).single();
+        replies(tools -> {
+            tools.confirmAppointment(id);
+            throw new IllegalStateException("The answer is lost, but not the appointment");
+        });
+        assertThat(say(chat, "Da")).bodyJson().isEqualTo("{\"booked\": true}", JsonCompareMode.STRICT);
+        assertThat(statusOf(id)).isEqualTo("CONFIRMED");
     }
 
     @Test
@@ -193,7 +208,7 @@ class ChatTest extends SchedulingTest {
             "У меня отек после процедуры, ru, врач"})
     void medicalWordsGoToTheDoctorWithoutTheAi(String text, String language, String answer) {
         String chat = start();
-        assertThat(say(chat, text)).hasStatus(204);
+        assertThat(say(chat, text)).hasStatusOk();
 
         verify(assistant, never()).assess(any());
         verify(assistant, never()).reply(any(), any(), any());
@@ -313,10 +328,10 @@ class ChatTest extends SchedulingTest {
         assertThat(say(chat, " ")).hasStatus(400);
         RequestPostProcessor sameAddress = from("10.9.9.9");
         for (int i = 0; i < 20; i++) {
-            assertThat(say(chat, "Dobar dan", sameAddress)).hasStatus(204);
+            assertThat(say(chat, "Dobar dan", sameAddress)).hasStatusOk();
         }
         assertThat(say(chat, "Dobar dan", sameAddress)).hasStatus(429);
-        assertThat(say(chat, "Dobar dan")).hasStatus(204);
+        assertThat(say(chat, "Dobar dan")).hasStatusOk();
     }
 
     private long confirmedInChat(String chat, String phone, String time) {
@@ -346,7 +361,7 @@ class ChatTest extends SchedulingTest {
     /** Lets the assistant do something and returns what it learned, which it passes on as its reply. */
     private String asks(String chat, Function<Tools, String> script) {
         replies(script);
-        assertThat(say(chat, "Poruka")).hasStatus(204);
+        assertThat(say(chat, "Poruka")).hasStatusOk();
         return lastText(chat);
     }
 
