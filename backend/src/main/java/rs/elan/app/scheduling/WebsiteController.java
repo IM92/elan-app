@@ -27,12 +27,13 @@ import rs.elan.app.integrations.CaptchaVerifier;
 import rs.elan.app.scheduling.ClientBooking.FreeSlot;
 import rs.elan.app.scheduling.ClientBooking.TreatmentInfo;
 
-/** The clinic's home page. Open to anyone on the internet; booking only once the clinic is open. */
+/** The clinic's home page. Open to anyone on the internet; booking only once the clinic is open, or in a preview. */
 @RestController
 @RequestMapping("/api/public/website")
 class WebsiteController {
 
-    record WebsiteInfo(boolean bookingOpen, List<TreatmentInfo> treatments) {
+    /** {@code bookingPreview} is true where the calendar can be tried out before the clinic opens. */
+    record WebsiteInfo(boolean bookingOpen, boolean bookingPreview, List<TreatmentInfo> treatments) {
     }
 
     record WebsiteBookingRequest(
@@ -55,21 +56,24 @@ class WebsiteController {
     private final ClientBooking booking;
     private final CaptchaVerifier captcha;
     private final boolean bookingOpen;
+    private final boolean bookingPreview;
     private final RateLimiter searches;
     private final RateLimiter bookings;
 
     WebsiteController(ClientBooking booking, CaptchaVerifier captcha,
-            @Value("${elan.booking-open}") boolean bookingOpen, Clock clock) {
+            @Value("${elan.booking-open}") boolean bookingOpen,
+            @Value("${elan.booking-preview}") boolean bookingPreview, Clock clock) {
         this.booking = booking;
         this.captcha = captcha;
         this.bookingOpen = bookingOpen;
+        this.bookingPreview = bookingPreview && !bookingOpen;
         this.searches = new RateLimiter(60, Duration.ofMinutes(1), clock);
         this.bookings = new RateLimiter(10, Duration.ofHours(1), clock);
     }
 
     @GetMapping
     WebsiteInfo info() {
-        return new WebsiteInfo(bookingOpen, booking.treatments());
+        return new WebsiteInfo(bookingOpen, bookingPreview, booking.treatments());
     }
 
     @GetMapping("/slots")
@@ -96,7 +100,7 @@ class WebsiteController {
     }
 
     private void requireOpen() {
-        if (!bookingOpen) {
+        if (!bookingOpen && !bookingPreview) {
             throw ApiException.notFound();
         }
     }

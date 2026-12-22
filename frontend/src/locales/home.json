@@ -1,5 +1,10 @@
 {
   "trial": "Probna verzija. Koristite izmišljena imena i brojeve telefona.",
+  "preview": {
+    "label": "Prikaz strane",
+    "waitlist": "Lista čekanja",
+    "calendar": "Kalendar (demo)"
+  },
   "loading": "Učitavanje…",
   "retry": "Pokušaj ponovo",
   "nav": {
