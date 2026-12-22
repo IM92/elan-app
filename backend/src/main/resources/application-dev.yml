@@ -2,6 +2,9 @@ elan:
   booking-preview: true
   channels:
     simulated: true
+  reminders:
+    enabled: true
+    interval: 15s
   drafts:
     enabled: true
   chatbot:

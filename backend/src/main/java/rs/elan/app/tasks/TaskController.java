@@ -55,7 +55,8 @@ class TaskController {
             @Schema(types = {"string", "null"}) String assignedToName,
             @Schema(types = {"string", "null"}) Role assignedRole,
             @Schema(types = {"string", "null"}, format = "date") LocalDate dueOn,
-            long createdBy, String createdByName,
+            @Schema(types = {"integer", "null"}, description = "Null when the app itself asked") Long createdBy,
+            @Schema(types = {"string", "null"}) String createdByName,
             @Schema(types = {"string", "null"}) String doneByName,
             @Schema(types = {"string", "null"}) Instant doneAt,
             long version) {
@@ -63,7 +64,8 @@ class TaskController {
         static TaskResponse of(Task task) {
             return new TaskResponse(task.getId(), task.getTitle(), task.getNote(),
                     task.getAssignedTo() == null ? null : task.getAssignedTo().getId(), name(task.getAssignedTo()),
-                    task.getAssignedRole(), task.getDueOn(), task.getCreatedBy().getId(), name(task.getCreatedBy()),
+                    task.getAssignedRole(), task.getDueOn(),
+                    task.getCreatedBy() == null ? null : task.getCreatedBy().getId(), name(task.getCreatedBy()),
                     name(task.getDoneBy()), task.getDoneAt(), task.getVersion());
         }
 

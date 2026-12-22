@@ -23,7 +23,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 // Holds are expired by the tests themselves, not by a job running at some random moment.
 @TestPropertySource(properties = {"springdoc.api-docs.enabled=true", "elan.hold-expiry-interval=1d",
         "elan.channels.simulated=true", "elan.chatbot.enabled=true", "elan.drafts.enabled=true",
-        "elan.ai.api-key="})
+        "elan.ai.api-key=",
+        "elan.reminders.enabled=true", "elan.reminders.interval=1d"})
 public abstract class IntegrationTest {
 
     protected static final String PASSWORD = "ispravna-lozinka";
@@ -52,7 +53,7 @@ public abstract class IntegrationTest {
         jdbc.sql("""
                 TRUNCATE staff, staff_role, audit_log, client, treatment, treatment_role, room, device,
                     working_hours, absence, closure, same_day_approval, appointment, conversation, message,
-                    waitlist_entry, task, stock_item, stock_batch
+                    waitlist_entry, task, stock_item, stock_batch, reminder
                 RESTART IDENTITY""").update();
     }
 

@@ -9,8 +9,8 @@ import { LoadError, Loading } from './components/ui'
 import { HomePage } from './home/HomePage'
 import { InboxPage } from './inbox/InboxPage'
 import { sectionsFor, type Section } from './nav'
+import { OverviewPage } from './overview/OverviewPage'
 import { AuditPage } from './pages/AuditPage'
-import { ComingSoonPage } from './pages/ComingSoonPage'
 import { LoginPage } from './pages/LoginPage'
 import { PasswordPage } from './pages/PasswordPage'
 import { EditStaffPage, NewStaffPage } from './pages/StaffFormPage'
@@ -60,6 +60,8 @@ function StaffApp() {
 
 function routesOf(section: Section, me: StaffResponse) {
   switch (section) {
+    case 'overview':
+      return <Route index element={<OverviewPage me={me} />} />
     case 'calendar':
       return <Route index element={<CalendarPage me={me} />} />
     case 'clients':
@@ -103,7 +105,5 @@ function routesOf(section: Section, me: StaffResponse) {
       )
     case 'audit':
       return <Route index element={<AuditPage />} />
-    default:
-      return <Route index element={<ComingSoonPage section={section} />} />
   }
 }

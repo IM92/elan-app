@@ -36,6 +36,10 @@ elan:
   channels:
     # True only for tests: messages from Instagram, WhatsApp and SMS are then typed in by staff and answers go nowhere.
     simulated: false
+  reminders:
+    # Off until WhatsApp, SMS or email is connected and the clinic has approved the texts in client-texts.
+    enabled: false
+    interval: 1m
   # The home page: false shows the waitlist until the clinic opens, true shows the booking calendar.
   booking-open: ${ELAN_BOOKING_OPEN:false}
   ai:

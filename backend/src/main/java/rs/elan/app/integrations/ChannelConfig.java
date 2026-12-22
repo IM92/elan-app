@@ -32,6 +32,11 @@ class ChannelConfig {
         return (phone, text) -> pretendToSend();
     }
 
+    @Bean
+    EmailClient emailClient() {
+        return (address, subject, text) -> pretendToSend();
+    }
+
     private void pretendToSend() {
         if (!simulated) {
             throw new NotDeliveredException("This channel is not connected");
