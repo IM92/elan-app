@@ -7,6 +7,7 @@ import t from '../locales/home.json'
 import { addDays, dayOf, formatLongDay, formatShortDay, formatTime, today } from '../time'
 import { linkButton, outlineButton, pickButton, Problem, TextInput, TreatmentSelect, wineButton } from './parts'
 import { firstVisitFor, slotsByDay } from './slots'
+import { countStep } from './visits'
 
 const DAYS_AHEAD = 14
 const DAYS_AT_FIRST = 4
@@ -158,7 +159,10 @@ function Details(props: {
   const [reminder, setReminder] = useState(false)
   const book = useMutation({
     mutationFn: (body: WebsiteBookingRequest) => publicApi.post<WebsiteBooked>('/api/public/website/bookings', body),
-    onSuccess: props.onBooked,
+    onSuccess: (booked) => {
+      countStep('BOOKING')
+      props.onBooked(booked)
+    },
     // Taken or booked, the slot is no longer free.
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['website', 'slots'] }),
   })

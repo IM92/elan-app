@@ -9,6 +9,7 @@
   --color-muted: #6a4347;
   /* Errors. Reserved with an icon for urgent items too, and never burgundy. */
   --color-danger: #c01c1c;
+  --color-chart: #8f2f47;
   /* The home page for visitors. */
   --color-wine: #5a0016;
   --color-wine-dark: #520013;

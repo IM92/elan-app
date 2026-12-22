@@ -53,7 +53,7 @@ public abstract class IntegrationTest {
         jdbc.sql("""
                 TRUNCATE staff, staff_role, audit_log, client, treatment, treatment_role, room, device,
                     working_hours, absence, closure, same_day_approval, appointment, conversation, message,
-                    waitlist_entry, task, stock_item, stock_batch, reminder
+                    waitlist_entry, task, stock_item, stock_batch, reminder, website_visit_count
                 RESTART IDENTITY""").update();
     }
 
