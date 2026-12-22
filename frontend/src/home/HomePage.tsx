@@ -1,16 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, type LinkProps } from 'react-router'
-import { publicApi } from '../api/client'
 import type { WebsiteInfo } from '../api/schema'
-import t from '../locales/home.json'
 import deviceTreatment from './images/device-treatment.jpg'
 import doctor from './images/doctor.jpg'
 import entrance from './images/entrance.jpg'
 import skinAnalysis from './images/skin-analysis.jpg'
 import treatmentCloseup from './images/treatment-closeup.jpg'
+import { treatmentName, useHome } from './language'
 import { container, ghostButton, gutter, linkButton, onDark, outlineButton, Problem, SectionTitle, whiteButton, wineButton } from './parts'
-import { bookingLink, NavLinks, SiteFrame, useSiteChat } from './SiteFrame'
+import { NavLinks, SiteFrame, useSiteChat } from './SiteFrame'
 import { useVisit } from './visits'
 import { WaitlistForm } from './WaitlistForm'
 
@@ -30,11 +29,12 @@ const section = `scroll-mt-20 pb-[clamp(56px,8vw,104px)] ${gutter}`
  * the booking page (after it).
  */
 export function HomePage() {
+  const { language, t, api, bookingLink } = useHome()
   const chat = useSiteChat()
   const [chosenId, setChosenId] = useState<number>()
   const site = useQuery({
     queryKey: ['website', 'info'],
-    queryFn: () => publicApi.get<WebsiteInfo>('/api/public/website'),
+    queryFn: () => api.get<WebsiteInfo>('/api/public/website'),
   })
 
   useVisit()
@@ -61,7 +61,7 @@ export function HomePage() {
       }
     >
       <section aria-label={t.intro.label} className={`bg-wine text-white ${gutter} ${onDark}`}>
-        <nav aria-label={t.nav.main} className="flex flex-wrap justify-center gap-x-3.5 md:hidden">
+        <nav aria-label={t.nav.main} className="flex flex-wrap justify-center gap-x-3.5 lg:hidden">
           <NavLinks />
         </nav>
         <div className={`${container} grid items-center gap-x-18 gap-y-12 pt-6 pb-12 md:grid-cols-[1.35fr_1fr] md:pt-10 md:pb-16`}>
@@ -189,18 +189,18 @@ export function HomePage() {
             <SectionTitle>{t.prices.title}</SectionTitle>
             <p>{t.prices.intro}</p>
           </div>
-          <ul className="grid gap-3.5 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
             {treatments.map((treatment) => (
-              <li key={treatment.id} className="flex min-h-18 items-center justify-between gap-4 rounded-[36px] bg-white px-7 py-2 text-black">
+              <li key={treatment.id} className="flex min-h-18 items-center justify-between gap-3 rounded-[36px] bg-white px-5 md:gap-4 md:px-7 py-2 text-black">
                 <div className="min-w-0">
-                  <p className="leading-snug font-semibold">{treatment.name}</p>
+                  <p className="leading-snug font-semibold">{treatmentName(treatment, language)}</p>
                   <p className="text-[15px]">
                     {treatment.durationMin} {t.prices.line}
                   </p>
                 </div>
                 <Link
                   {...start(treatment.id)}
-                  aria-label={`${phase.ctaTreatment}: ${treatment.name}`}
+                  aria-label={`${phase.ctaTreatment}: ${treatmentName(treatment, language)}`}
                   className="inline-flex min-h-11 items-center font-semibold whitespace-nowrap text-wine underline underline-offset-4 hover:text-black focus-visible:outline-wine!"
                 >
                   {phase.ctaTreatment}

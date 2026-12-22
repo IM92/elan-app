@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { addMonths, calendarDays, firstVisitFor, lastDayOf, slotsByDay } from './slots'
 
+const untranslated = { nameEn: null, nameRu: null, nameUk: null }
 const slot = (staffId: number, startsAt: string) => ({ staffId, staffName: `Osoba ${staffId}`, startsAt })
 
 test('groups by clinic day and offers each time once', () => {
@@ -16,9 +17,9 @@ test('groups by clinic day and offers each time once', () => {
 })
 
 test('a new client starts with the consultation where it is required', () => {
-  const consultation = { id: 1, name: 'Konsultacija', durationMin: 30, consultation: true, requiresPriorConsultation: false }
-  const filler = { id: 2, name: 'Fileri', durationMin: 45, consultation: false, requiresPriorConsultation: true }
-  const peel = { id: 3, name: 'Piling', durationMin: 45, consultation: false, requiresPriorConsultation: false }
+  const consultation = { id: 1, name: 'Konsultacija', ...untranslated, durationMin: 30, consultation: true, requiresPriorConsultation: false }
+  const filler = { id: 2, name: 'Fileri', ...untranslated, durationMin: 45, consultation: false, requiresPriorConsultation: true }
+  const peel = { id: 3, name: 'Piling', ...untranslated, durationMin: 45, consultation: false, requiresPriorConsultation: false }
   const all = [filler, consultation, peel]
   expect(firstVisitFor(filler, all)).toBe(consultation)
   expect(firstVisitFor(peel, all)).toBe(peel)
