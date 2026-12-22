@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { publicApi } from '../api/client'
-import type { FreeSlot, TreatmentInfo, WebsiteBooked, WebsiteBookingRequest } from '../api/schema'
+import type { FreeSlot, TreatmentInfo, WebsiteBooked, WebsiteBookingRequest, WebsiteCodeRequest, WebsiteCodeSent } from '../api/schema'
 import { fieldError } from '../components/ui'
 import t from '../locales/home.json'
 import { addDays, dayOf, formatLongDay, formatShortDay, formatTime, today } from '../time'
@@ -19,11 +19,25 @@ interface Props {
   onChat: () => void
 }
 
+/** Kept while the visitor changes the slot, so that nobody types it twice or needs a second code. */
+interface Contact {
+  firstName: string
+  lastName: string
+  phone: string
+  reminder: boolean
+  code: string
+  /** Set once a code has been sent to the phone above. */
+  sent?: WebsiteCodeSent
+}
+
+const NOBODY: Contact = { firstName: '', lastName: '', phone: '', reminder: false, code: '' }
+
 /** Shown once the clinic is open: free slots from the clinic's calendar, confirmed at once. */
 export function BookingForm({ treatments, chosen, onChoose, onChat }: Props) {
   const [returning, setReturning] = useState(false)
   const [picked, setPicked] = useState<{ treatment: TreatmentInfo; slot: FreeSlot }>()
   const [booked, setBooked] = useState<WebsiteBooked>()
+  const [contact, setContact] = useState(NOBODY)
   const visit = firstVisitFor(chosen, treatments)
 
   function backToSlots() {
@@ -45,7 +59,20 @@ export function BookingForm({ treatments, chosen, onChoose, onChat }: Props) {
   }
   // Choosing another treatment further down the page leaves the details form.
   if (picked && picked.treatment.id === visit?.id) {
-    return <Details treatment={picked.treatment} slot={picked.slot} onBack={backToSlots} onBooked={setBooked} />
+    return (
+      <Details
+        treatment={picked.treatment}
+        slot={picked.slot}
+        contact={contact}
+        onContact={setContact}
+        onBack={backToSlots}
+        onBooked={(done) => {
+          setBooked(done)
+          // The code is used up.
+          setContact({ ...contact, code: '', sent: undefined })
+        }}
+      />
+    )
   }
   return (
     <div className="space-y-4">
@@ -147,62 +174,125 @@ function SlotChoice({ treatment, onPick }: { treatment: TreatmentInfo; onPick: (
   )
 }
 
+/** Name and phone first, then the code sent to that phone. */
 function Details(props: {
   treatment: TreatmentInfo
   slot: FreeSlot
+  contact: Contact
+  onContact: (contact: Contact) => void
   onBack: () => void
   onBooked: (booked: WebsiteBooked) => void
 }) {
-  const { treatment, slot } = props
+  const { treatment, slot, contact, onContact } = props
   const queryClient = useQueryClient()
-  const [person, setPerson] = useState({ firstName: '', lastName: '', phone: '' })
-  const [reminder, setReminder] = useState(false)
+  const choice = { treatmentId: treatment.id, staffId: slot.staffId, startsAt: slot.startsAt, language: 'sr' as const }
+  // Taken or booked, the slot is no longer free.
+  const refreshSlots = () => queryClient.invalidateQueries({ queryKey: ['website', 'slots'] })
+  const send = useMutation({
+    mutationFn: (body: WebsiteCodeRequest) => publicApi.post<WebsiteCodeSent>('/api/public/website/codes', body),
+    onSuccess: (sent) => onContact({ ...contact, code: '', sent }),
+    onError: refreshSlots,
+  })
   const book = useMutation({
     mutationFn: (body: WebsiteBookingRequest) => publicApi.post<WebsiteBooked>('/api/public/website/bookings', body),
     onSuccess: (booked) => {
       countStep('BOOKING')
       props.onBooked(booked)
     },
-    // Taken or booked, the slot is no longer free.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['website', 'slots'] }),
+    onSettled: refreshSlots,
   })
-  const field = (name: keyof typeof person) => ({
+  const { sent } = contact
+  const field = (name: 'firstName' | 'lastName' | 'phone') => ({
     label: t.form[name],
-    value: person[name],
-    error: fieldError(book.error, name),
-    onChange: (event: { target: { value: string } }) => setPerson({ ...person, [name]: event.target.value }),
+    value: contact[name],
+    error: fieldError(send.error, name),
+    onChange: (event: { target: { value: string } }) => onContact({ ...contact, [name]: event.target.value }),
   })
+
+  function sendCode() {
+    book.reset()
+    send.mutate({ ...choice, phone: contact.phone })
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    book.mutate({ ...person, treatmentId: treatment.id, staffId: slot.staffId, startsAt: slot.startsAt, language: 'sr', reminderConsent: reminder })
+    if (!sent) return sendCode()
+    const { firstName, lastName, phone, reminder, code } = contact
+    book.mutate({
+      ...choice,
+      firstName,
+      lastName,
+      phone,
+      reminderConsent: reminder,
+      verificationId: sent.verificationId,
+      code,
+    })
   }
 
   return (
     <form onSubmit={submit} className="space-y-4">
       <h3 className="text-[22px] font-semibold">{t.booking.chosen}</h3>
       <Summary name={treatment.name} staffName={slot.staffName} startsAt={slot.startsAt} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextInput required maxLength={100} autoComplete="given-name" {...field('firstName')} />
-        <TextInput required maxLength={100} autoComplete="family-name" {...field('lastName')} />
-      </div>
-      <TextInput required type="tel" autoComplete="tel" {...field('phone')} />
-      <fieldset>
-        <legend className="mb-1.5 font-semibold">{t.booking.reminderTitle}</legend>
-        <label className="flex min-h-11 cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-6 shrink-0 accent-wine"
-            checked={reminder}
-            onChange={(event) => setReminder(event.target.checked)}
+      {sent ? (
+        <>
+          <p role="status">
+            {t.booking.codeSent} <strong>{contact.phone}</strong>. {t.booking.codeValid}
+          </p>
+          {sent.trialCode && (
+            <p className="bg-[#fbf1e2] px-3.5 py-3 text-base">
+              {t.booking.codeTrial} <strong>{sent.trialCode}</strong>
+            </p>
+          )}
+          <TextInput
+            key={sent.verificationId}
+            required
+            autoFocus
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            label={t.booking.code}
+            value={contact.code}
+            error={fieldError(book.error, 'code')}
+            onChange={(event) => onContact({ ...contact, code: event.target.value })}
           />
-          {t.booking.reminder}
-        </label>
-      </fieldset>
-      <Problem error={book.error} fields={['firstName', 'lastName', 'phone'].map((name) => fieldError(book.error, name))} />
-      <button type="submit" className={`${wineButton} w-full`} disabled={book.isPending}>
-        {t.booking.confirm}
-      </button>
+          <Problem error={book.error ?? send.error} fields={[fieldError(book.error, 'code')]} />
+          <button type="submit" className={`${wineButton} w-full`} disabled={book.isPending || send.isPending}>
+            {t.booking.confirm}
+          </button>
+          <div className="flex flex-wrap justify-center gap-x-4">
+            <button type="button" className={linkButton} disabled={send.isPending} onClick={sendCode}>
+              {t.booking.codeAgain}
+            </button>
+            <button type="button" className={linkButton} onClick={() => onContact({ ...contact, code: '', sent: undefined })}>
+              {t.booking.changePhone}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextInput required maxLength={100} autoComplete="given-name" {...field('firstName')} />
+            <TextInput required maxLength={100} autoComplete="family-name" {...field('lastName')} />
+          </div>
+          <TextInput required type="tel" autoComplete="tel" {...field('phone')} />
+          <fieldset>
+            <legend className="mb-1.5 font-semibold">{t.booking.reminderTitle}</legend>
+            <label className="flex min-h-11 cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-6 shrink-0 accent-wine"
+                checked={contact.reminder}
+                onChange={(event) => onContact({ ...contact, reminder: event.target.checked })}
+              />
+              {t.booking.reminder}
+            </label>
+          </fieldset>
+          <Problem error={send.error} fields={[fieldError(send.error, 'phone')]} />
+          <button type="submit" className={`${wineButton} w-full`} disabled={send.isPending}>
+            {t.booking.sendCode}
+          </button>
+        </>
+      )}
       <button type="button" className={`${linkButton} w-full`} onClick={props.onBack}>
         {t.booking.otherTime}
       </button>

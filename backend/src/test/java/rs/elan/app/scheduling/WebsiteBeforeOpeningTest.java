@@ -16,8 +16,11 @@ class WebsiteBeforeOpeningTest extends SchedulingTest {
                 .formatted(consultation, MONDAY, MONDAY))).hasStatus(404);
         assertThat(mvc.post().uri("/api/public/website/bookings").contentType(MediaType.APPLICATION_JSON).content("""
                 {"treatmentId": %d, "staffId": %d, "startsAt": "%s", "firstName": "Vera", "lastName": "Test",
-                 "phone": "060 555 0406", "language": "sr"}""".formatted(consultation, doctor, at("10:00"))))
-                .hasStatus(404);
+                 "phone": "060 555 0406", "language": "sr", "verificationId": "x", "code": "000000"}"""
+                .formatted(consultation, doctor, at("10:00")))).hasStatus(404);
+        assertThat(mvc.post().uri("/api/public/website/codes").contentType(MediaType.APPLICATION_JSON).content("""
+                {"treatmentId": %d, "staffId": %d, "startsAt": "%s", "phone": "060 555 0406", "language": "sr"}"""
+                .formatted(consultation, doctor, at("10:00")))).hasStatus(404);
         assertThat(jdbc.sql("SELECT count(*) FROM appointment").query(Long.class).single()).isZero();
     }
 }

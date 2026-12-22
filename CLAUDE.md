@@ -126,8 +126,7 @@ Backend packages are by feature, not by layer:
   marked MEDICAL beyond the preview, DOCTOR does.
 - Wrong passwords block the address they come from for 15 minutes, never the account: otherwise anybody could keep
   staff out. All limits per address need `ELAN_FORWARD_HEADERS=native` when the app runs behind a proxy.
-- For a new client the slot is checked before the phone number, so that a number cannot be looked up without booking.
-  Whether a number is known still shows in the answer until it is confirmed with an SMS code.
+- Only whoever has the phone learns from the website whether its number is known: the answer comes after the SMS code.
 - Never log message bodies, phone numbers or names. Log ids. Never put them in a URL either.
 - Secrets only from environment variables, never in code or `application.yml`.
 - Times stored as `timestamptz` in UTC, shown in Europe/Belgrade.
@@ -170,6 +169,10 @@ implementation for dev and tests. Never call real external APIs from tests.
   through the same service as the reception; a known phone number is sent to the reception. The setting does not
   change what the chatbot can book. Texts in square brackets (prices, address, hours) wait for the clinic,
   and so does its approval of the pictures and the doctor's biography.
+- **Phone verification** (`PhoneVerification`): the booking calendar sends a code by SMS and books only with it. A code is
+  valid for 10 minutes and 5 wrong guesses; at most 3 per number and hour and 100 a day in all, because each one
+  costs money. With `elan.channels.simulated` no SMS is sent and the page shows the code itself. Until an
+  SMS service is connected nobody else can book on the website, so connect one before setting `ELAN_BOOKING_OPEN`.
 - **Analytics** (`/analytics` in the frontend, ADMIN only): website visits, visitors on the site now, bookings per
   channel and use of the AI. The home page reports visits in the background without cookies or browser storage and
   sends only the source and the step, never an address or an id that is stored; keep it that way. Instagram visits are
