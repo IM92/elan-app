@@ -40,6 +40,10 @@ interface AppointmentRepository extends JpaRepository<Appointment, Long> {
             WHERE a.client.id = :clientId AND a.status = COMPLETED AND a.treatment.consultation""")
     boolean hadConsultation(long clientId);
 
+    @EntityGraph(attributePaths = {"client", "treatment", "staff", "room", "device"})
+    List<Appointment> findAllByClientIdAndStatusInAndStartsAtAfterOrderByStartsAt(long clientId,
+            Collection<AppointmentStatus> statuses, Instant after);
+
     List<Appointment> findAllByStatusAndExpiresAtLessThanEqual(AppointmentStatus status, Instant now);
 
     @Query("""

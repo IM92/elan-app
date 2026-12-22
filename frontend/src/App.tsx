@@ -2,9 +2,11 @@ import { Navigate, Route, Routes } from 'react-router'
 import type { StaffResponse } from './api/schema'
 import { useMe } from './auth'
 import { CalendarPage } from './calendar/CalendarPage'
+import { ChatPage } from './chat/ChatPage'
 import { ClientsPage, EditClientPage, NewClientPage } from './clients/ClientsPage'
 import { Shell } from './components/Shell'
 import { LoadError, Loading } from './components/ui'
+import { InboxPage } from './inbox/InboxPage'
 import { sectionsFor, type Section } from './nav'
 import { AuditPage } from './pages/AuditPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
@@ -17,7 +19,17 @@ import { Devices, Rooms } from './settings/RoomsAndDevices'
 import { SettingsPage } from './settings/SettingsPage'
 import { Treatments } from './settings/Treatments'
 
+/** The chat is for visitors and must open without signing in. */
 export function App() {
+  return (
+    <Routes>
+      <Route path="chat" element={<ChatPage />} />
+      <Route path="*" element={<StaffApp />} />
+    </Routes>
+  )
+}
+
+function StaffApp() {
   const me = useMe()
 
   if (me.isPending) return <Loading />
@@ -51,6 +63,13 @@ function routesOf(section: Section, me: StaffResponse) {
           <Route index element={<ClientsPage />} />
           <Route path="new" element={<NewClientPage />} />
           <Route path=":id" element={<EditClientPage />} />
+        </>
+      )
+    case 'inbox':
+      return (
+        <>
+          <Route index element={<InboxPage me={me} />} />
+          <Route path=":id" element={<InboxPage me={me} />} />
         </>
       )
     case 'settings':

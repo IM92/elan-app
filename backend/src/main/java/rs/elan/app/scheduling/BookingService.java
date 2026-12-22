@@ -65,9 +65,12 @@ class BookingService {
                 .stream().map(AppointmentResponse::of).toList();
     }
 
-    /** Keeps the slot for 10 minutes. Room and device are chosen here. */
+    /**
+     * Keeps the slot for 10 minutes. Room and device are chosen here. {@code createdById} is null when
+     * the client books in the website chat.
+     */
     AppointmentResponse hold(long clientId, long treatmentId, long staffId, Instant startsAt, AppointmentSource source,
-            long createdById) {
+            Long createdById) {
         startChange();
         Client client = clients.get(clientId);
         Treatment treatment = treatments.findById(treatmentId).orElseThrow(ApiException::notFound);
@@ -78,7 +81,7 @@ class BookingService {
             throw ApiException.conflict("error.consultation-required");
         }
         Slot slot = findSlot(client, treatment, staffId, startsAt, null);
-        Staff createdBy = staff.get(createdById);
+        Staff createdBy = createdById == null ? null : staff.get(createdById);
         Appointment appointment = appointments.saveAndFlush(Appointment.held(client, treatment, slot, source,
                 createdBy, clock.instant().plus(HOLD_DURATION)));
         audit.record(Action.CREATED, EntityType.APPOINTMENT, appointment.getId(),

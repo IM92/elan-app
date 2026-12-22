@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,33 @@ public class ClientService {
         Client client = repository.save(new Client(details, clock.instant()));
         audit.record(Action.CREATED, EntityType.CLIENT, client.getId(), Change.between(Map.of(), client.snapshot()));
         return client;
+    }
+
+    /**
+     * For someone who writes to us without being known. Empty when the phone number already belongs to a
+     * client: anybody can type a number, so only staff may connect it with an existing person.
+     */
+    @Transactional
+    public Optional<Client> register(String firstName, String lastName, String phone, Language language) {
+        String normalized = normalizePhone(phone);
+        if (normalized == null) {
+            throw ApiException.invalidField("phone", "validation.phone");
+        }
+        if (repository.existsByPhone(normalized)) {
+            return Optional.empty();
+        }
+        return Optional.of(create(new Client.Details(requireName("firstName", firstName),
+                requireName("lastName", lastName), normalized, null, null, language, false, false)));
+    }
+
+    private static String requireName(String field, String name) {
+        if (name == null || name.isBlank()) {
+            throw ApiException.invalidField(field, "validation.required");
+        }
+        if (name.strip().length() > 100) {
+            throw ApiException.invalidField(field, "validation.too-long");
+        }
+        return name.strip();
     }
 
     @Transactional

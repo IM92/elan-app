@@ -1,3 +1,7 @@
+elan:
+  chatbot:
+    enabled: true
+
 server:
   servlet:
     session:

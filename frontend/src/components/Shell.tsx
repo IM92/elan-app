@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router'
 import { api } from '../api/client'
 import type { StaffResponse } from '../api/schema'
+import { useConversations, waitingFor } from '../inbox/data'
 import { sectionsFor } from '../nav'
 import { FormError } from './ui'
 
@@ -13,6 +14,7 @@ export function Shell({ me }: { me: StaffResponse }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [menuOpen, setMenuOpen] = useState(false)
+  const waiting = waitingFor(me, useConversations(me).data ?? []).length
   const closeMenu = () => setMenuOpen(false)
 
   const logout = useMutation({
@@ -37,6 +39,7 @@ export function Shell({ me }: { me: StaffResponse }) {
           onClick={() => setMenuOpen(!menuOpen)}
         >
           {menuOpen ? t('app.closeMenu') : t('app.menu')}
+          {!menuOpen && waiting > 0 && <WaitingCount count={waiting} />}
         </button>
       </header>
 
@@ -56,6 +59,7 @@ export function Shell({ me }: { me: StaffResponse }) {
               className={({ isActive }) => `${itemClass} ${isActive ? 'bg-white/15 font-semibold' : ''}`}
             >
               {t(`nav.${section}`)}
+              {section === 'inbox' && waiting > 0 && <WaitingCount count={waiting} />}
             </NavLink>
           ))}
         </nav>
@@ -80,6 +84,16 @@ export function Shell({ me }: { me: StaffResponse }) {
         <Outlet />
       </main>
     </div>
+  )
+}
+
+function WaitingCount({ count }: { count: number }) {
+  const { t } = useTranslation()
+  return (
+    <span className="ml-2 inline-flex min-w-6 justify-center rounded-full bg-amber-100 px-2 text-sm font-semibold text-amber-950">
+      <span aria-hidden>{count}</span>
+      <span className="sr-only">{t('inbox.waitingCount', { count })}</span>
+    </span>
   )
 }
 

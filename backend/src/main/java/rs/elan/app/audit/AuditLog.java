@@ -16,7 +16,7 @@ public class AuditLog {
 
     public enum Action { CREATED, UPDATED, PASSWORD_CHANGED }
 
-    public enum EntityType { STAFF, CLIENT, APPOINTMENT, SAME_DAY_APPROVAL }
+    public enum EntityType { STAFF, CLIENT, APPOINTMENT, SAME_DAY_APPROVAL, MESSAGE }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

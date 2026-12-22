@@ -120,7 +120,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     private ProblemDetail problem(HttpStatusCode status, String messageKey) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, text(messageKey));
         // Lets the frontend react to one particular problem without comparing message texts.
-        problem.setProperty("code", messageKey.substring(messageKey.indexOf('.') + 1));
+        problem.setProperty("code", ApiException.codeOf(messageKey));
         return problem;
     }
 

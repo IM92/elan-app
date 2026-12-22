@@ -91,7 +91,8 @@
       "STAFF": "osoblje",
       "CLIENT": "klijent",
       "APPOINTMENT": "termin",
-      "SAME_DAY_APPROVAL": "odobrenje za isti dan"
+      "SAME_DAY_APPROVAL": "odobrenje za isti dan",
+      "MESSAGE": "odgovor klijentu"
     },
     "fields": {
       "username": "Korisničko ime",
@@ -113,7 +114,9 @@
       "startsAt": "Početak",
       "endsAt": "Kraj",
       "status": "Status",
-      "day": "Dan"
+      "day": "Dan",
+      "conversationId": "Razgovor br.",
+      "approvedBy": "Poslao"
     },
     "newer": "Novije",
     "older": "Starije",
@@ -280,5 +283,36 @@
       "SATURDAY": "Subota",
       "SUNDAY": "Nedelja"
     }
+  },
+  "inbox": {
+    "empty": "Još nema razgovora.",
+    "pick": "Izaberite razgovor.",
+    "visitor": "Posetilac",
+    "bot": "Chatbot",
+    "you": "Klinika",
+    "waiting": "Čeka odgovor",
+    "urgent": "Hitno za lekara",
+    "handlers": {
+      "BOT": "Odgovara chatbot",
+      "RECEPTION": "Kod recepcije",
+      "DOCTOR": "Kod lekara"
+    },
+    "channels": {
+      "WEB": "Sajt"
+    },
+    "categories": {
+      "GENERAL": "Opšte",
+      "BOOKING": "Zakazivanje",
+      "MEDICAL": "Medicinsko",
+      "COMPLAINT": "Žalba",
+      "SPAM": "Neželjeno"
+    },
+    "shortened": "Celu poruku vidi samo lekar.",
+    "reply": "Odgovor",
+    "send": "Pošalji",
+    "returnToBot": "Vrati chatbotu",
+    "takeOver": "Kada odgovorite, preuzimate razgovor od chatbota.",
+    "doctorOnly": "Na ovaj razgovor odgovara lekar.",
+    "waitingCount": "{{count}} čeka odgovor"
   }
 }
