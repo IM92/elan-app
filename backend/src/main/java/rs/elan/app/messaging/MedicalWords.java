@@ -26,14 +26,29 @@ final class MedicalWords {
             Language.ru, words("""
                     болит|болят|болело|больно|отёк\\p{L}*|отек\\p{L}*|опух\\p{L}*|аллерги\\p{L}*|беремен\\p{L}*
                     |кормлю|лекарств\\p{L}*|антибиотик\\p{L}*|инфекци\\p{L}*|воспал\\p{L}*|кровоточ\\p{L}*
-                    |синяк\\p{L}*|сыпь|зуд|симптом\\p{L}*"""));
+                    |синяк\\p{L}*|сыпь|зуд|симптом\\p{L}*"""),
+            Language.uk, words("""
+                    біль|болю|болі|болем|болить|болять|болів|боліл\\p{L}*|боляче|набряк\\p{L}*|опух\\p{L}*|алергі\\p{L}*
+                    |вагітн\\p{L}*|годую|ліки|ліків|ліками|медикамент\\p{L}*|антибіотик\\p{L}*|інфекці\\p{L}*|запален\\p{L}*
+                    |запалив\\p{L}*|гній|гно[їю]\\p{L}*|кров(оточ|отеч)\\p{L}*|синяк\\p{L}*|син(ець|ц)\\p{L}*|висип\\p{L}*
+                    |сверб\\p{L}*|симптом\\p{L}*|температур\\p{L}*"""));
 
     private MedicalWords() {
     }
 
-    /** The language of the medical word found, if there is one. */
-    static Optional<Language> languageOf(String text) {
+    static boolean in(String text) {
+        return languageOf(text, Language.sr).isPresent();
+    }
+
+    /**
+     * The language of the medical word found, if there is one. Some words are the same in two languages; then it is
+     * the one spoken so far.
+     */
+    static Optional<Language> languageOf(String text, Language spoken) {
         String lower = text.toLowerCase(Locale.ROOT);
+        if (WORDS.get(spoken).matcher(lower).find()) {
+            return Optional.of(spoken);
+        }
         return WORDS.entrySet().stream().filter(entry -> entry.getValue().matcher(lower).find())
                 .map(Map.Entry::getKey).sorted().findFirst();
     }

@@ -42,6 +42,13 @@ class CatalogTest extends IntegrationTest {
     }
 
     @Test
+    void namesInOtherLanguagesAreOptional() {
+        assertThat(post("/api/treatments", TREATMENT.formatted(", \"nameEn\": \" Care \", \"nameRu\": \" \"")))
+                .hasStatus(201).bodyJson().isLenientlyEqualTo("""
+                        {"name": "Nega", "nameEn": "Care", "nameRu": null, "nameUk": null}""");
+    }
+
+    @Test
     void consultationCannotRequireAConsultation() {
         assertThat(post("/api/treatments",
                 TREATMENT.formatted("").replace("false", "true"))).hasStatus(400)

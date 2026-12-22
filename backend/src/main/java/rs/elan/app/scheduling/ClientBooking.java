@@ -3,6 +3,7 @@ package rs.elan.app.scheduling;
 import static rs.elan.app.scheduling.AppointmentStatus.CONFIRMED;
 import static rs.elan.app.scheduling.AppointmentStatus.HELD;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -28,7 +29,10 @@ public class ClientBooking {
     private static final int MAX_UPCOMING = 3;
     private static final Set<AppointmentStatus> OPEN = Set.of(HELD, CONFIRMED);
 
-    public record TreatmentInfo(long id, String name, int durationMin, boolean consultation,
+    /** {@code name} is Serbian; the others are null until the clinic adds them. */
+    public record TreatmentInfo(long id, String name, @Schema(types = {"string", "null"}) String nameEn,
+            @Schema(types = {"string", "null"}) String nameRu, @Schema(types = {"string", "null"}) String nameUk,
+            int durationMin, boolean consultation,
             boolean requiresPriorConsultation) {
     }
 
@@ -63,7 +67,8 @@ public class ClientBooking {
     @Transactional(readOnly = true)
     public List<TreatmentInfo> treatments() {
         return catalog.treatments().stream().filter(Treatment::isActive)
-                .map(t -> new TreatmentInfo(t.getId(), t.getName(), (int) t.duration().toMinutes(),
+                .map(t -> new TreatmentInfo(t.getId(), t.getName(), t.getTranslations().nameEn(),
+                        t.getTranslations().nameRu(), t.getTranslations().nameUk(), (int) t.duration().toMinutes(),
                         t.isConsultation(), t.isRequiresPriorConsultation()))
                 .toList();
     }

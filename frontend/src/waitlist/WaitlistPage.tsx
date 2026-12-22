@@ -30,7 +30,7 @@ import { useWaitlist, useWaitlistChange } from './data'
 import { WaitlistBooking } from './WaitlistBooking'
 
 const STATUSES: WaitlistEntryResponse['status'][] = ['NEW', 'CONTACTED', 'BOOKED', 'CLOSED']
-const LANGUAGES: WaitlistEntryResponse['preferredLanguage'][] = ['sr', 'en', 'ru']
+const LANGUAGES: WaitlistEntryResponse['preferredLanguage'][] = ['sr', 'en', 'ru', 'uk']
 
 type Open = { kind: 'new' } | { kind: 'edit' | 'book'; entry: WaitlistEntryResponse }
 

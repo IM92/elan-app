@@ -61,7 +61,8 @@
   "languages": {
     "sr": "srpski",
     "en": "engleski",
-    "ru": "ruski"
+    "ru": "ruski",
+    "uk": "ukrajinski"
   },
   "appointmentStatus": {
     "HELD": "Čeka potvrdu",
@@ -297,6 +298,11 @@
     "devices": "Aparati",
     "closures": "Neradni dani",
     "name": "Naziv",
+    "translations": "Nazivi za sajt",
+    "translationsHint": "Vide ih posetioci na drugim jezicima. Bez prevoda vide srpski naziv.",
+    "nameEn": "Engleski",
+    "nameRu": "Ruski",
+    "nameUk": "Ukrajinski",
     "status": "Status",
     "addTreatment": "Dodaj tretman",
     "addRoom": "Dodaj sobu",

@@ -66,3 +66,16 @@ export const formatTime = (instant: string) => timeFormat.format(new Date(instan
 export const formatDateTime = (instant: string) => dateTimeFormat.format(new Date(instant))
 export const formatLongDay = (day: string) => longDayFormat.format(new Date(`${day}T00:00:00Z`))
 export const formatShortDay = (day: string) => shortDayFormat.format(new Date(`${day}T00:00:00Z`))
+
+/** Days as visitors read them, in one of the languages of the website. Each takes a day; a month, any day of it. */
+export function dayFormats(locale: string) {
+  const format = (options: Intl.DateTimeFormatOptions) => {
+    const formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
+    return (day: string) => formatter.format(new Date(`${day}T00:00:00Z`))
+  }
+  return {
+    longDay: format({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    month: format({ month: 'long', year: 'numeric' }),
+    weekday: format({ weekday: 'short' }),
+  }
+}

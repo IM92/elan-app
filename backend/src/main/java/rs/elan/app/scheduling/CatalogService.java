@@ -1,6 +1,7 @@
 package rs.elan.app.scheduling;
 
 import java.util.List;
+import java.util.Map;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +43,15 @@ public class CatalogService {
         checkVersion(treatment.getVersion(), version, Treatment.class, id);
         treatment.update(details, active);
         return treatments.saveAndFlush(treatment);
+    }
+
+    /** Leaves treatments alone that already have a translation. */
+    void addMissingTranslations(Map<String, Treatment.Translations> byName) {
+        for (Treatment treatment : treatments.findAll()) {
+            if (treatment.getTranslations().equals(Treatment.Translations.NONE) && byName.containsKey(treatment.getName())) {
+                treatment.setTranslations(byName.get(treatment.getName()));
+            }
+        }
     }
 
     @Transactional(readOnly = true)

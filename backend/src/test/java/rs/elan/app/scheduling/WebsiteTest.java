@@ -11,6 +11,8 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -37,6 +39,36 @@ class WebsiteTest extends SchedulingTest {
         assertThat(visit("")).hasStatusOk().bodyJson().isLenientlyEqualTo("""
                 {"bookingOpen": true, "treatments": [{"name": "Konsultacija", "durationMin": 30}]}""");
         assertThat(visit("")).bodyJson().extractingPath("$.treatments.length()").isEqualTo(1);
+    }
+
+    @Test
+    void treatmentsHaveNamesInOtherLanguages() {
+        jdbc.sql("UPDATE treatment SET name_uk = 'Консультація' WHERE id = ?").param(consultation).update();
+
+        assertThat(visit("")).bodyJson().extractingPath("$.treatments[?(@.name == 'Konsultacija')].nameUk").asArray()
+                .containsExactly("Консультація");
+        assertThat(visit("")).bodyJson().extractingPath("$.treatments[?(@.name == 'Konsultacija')].nameEn").asArray()
+                .containsExactly((Object) null);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"sr, Unesite ispravan broj telefona", "en-GB, Enter a valid phone number", "ru, Введите правильный номер",
+            "uk, Введіть правильний номер", "de, Unesite ispravan broj telefona"})
+    void visitorsReadProblemsInTheirLanguage(String language, String expected) {
+        assertThat(mvc.post().uri("/api/public/website/codes").contentType(MediaType.APPLICATION_JSON)
+                .header("Accept-Language", language).content("""
+                        {"treatmentId": %d, "staffId": %d, "startsAt": "%s", "phone": "nemam", "language": "sr"}"""
+                        .formatted(consultation, doctor, at("10:00")))).hasStatus(400).bodyJson()
+                .extractingPath("errors[0].message").asString().startsWith(expected);
+    }
+
+    @Test
+    void validationIsTranslatedForVisitorsButNotForStaff() {
+        assertThat(mvc.post().uri("/api/public/website/codes").contentType(MediaType.APPLICATION_JSON)
+                .header("Accept-Language", "uk").content("{}")).hasStatus(400).bodyJson()
+                .extractingPath("errors[0].message").isEqualTo("Обов’язкове поле.");
+        assertThat(mvc.get().uri("/api/clients/999999").session(reception).header("Accept-Language", "en"))
+                .hasStatus(404).bodyJson().extractingPath("detail").isEqualTo("Traženi podatak ne postoji.");
     }
 
     @Test
