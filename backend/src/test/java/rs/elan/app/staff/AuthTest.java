@@ -54,14 +54,22 @@ class AuthTest extends IntegrationTest {
     }
 
     @Test
-    void fiveFailuresLockTheAccountForFifteenMinutes() {
+    void fiveFailuresBlockOnlyTheAddressTheyCameFrom() {
         for (int i = 0; i < 5; i++) {
-            login("ana", "pogresna-lozinka", new MockHttpSession());
+            login("ana", "pogresna-lozinka", new MockHttpSession(), "10.8.0.1");
         }
-        assertThat(login("ana", PASSWORD, new MockHttpSession())).hasStatus(401);
+        assertThat(login("ana", PASSWORD, new MockHttpSession(), "10.8.0.1")).hasStatus(401);
 
-        jdbc.sql("UPDATE staff SET locked_until = locked_until - interval '15 minutes'").update();
-        assertThat(login("ana", PASSWORD, new MockHttpSession())).hasStatusOk();
+        assertThat(login("ana", PASSWORD, new MockHttpSession(), "10.8.0.2")).hasStatusOk();
+    }
+
+    @Test
+    void oneAddressCannotTryManyAccounts() {
+        for (int i = 0; i < 30; i++) {
+            login("nepoznata" + i, "pogresna-lozinka", new MockHttpSession(), "10.8.0.3");
+        }
+
+        assertThat(login("ana", PASSWORD, new MockHttpSession(), "10.8.0.3")).hasStatus(401);
     }
 
     @Test

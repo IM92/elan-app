@@ -21,6 +21,9 @@ spring:
     fallback-to-system-locale: false
 
 server:
+  # Behind a proxy every visitor seems to come from the proxy, so the limits per address would count them all as one.
+  # "native" then uses the address the proxy reports. Leave "none" when visitors reach the app directly.
+  forward-headers-strategy: ${ELAN_FORWARD_HEADERS:none}
   servlet:
     session:
       timeout: 8h
@@ -31,6 +34,8 @@ server:
 
 elan:
   hold-expiry-interval: 30s
+  # How long before the start clients can still book or move by themselves. The reception can always book.
+  booking-minimum-notice: 2h
   # Addresses of the clinic website, separated by commas, whose waitlist form may post to this app.
   website-origins: ${ELAN_WEBSITE_ORIGINS:}
   channels:

@@ -2,11 +2,19 @@ package rs.elan.app.scheduling;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.jayway.jsonpath.JsonPath;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import rs.elan.app.common.ClinicTime;
 
 /** The home page after the opening. */
 @TestPropertySource(properties = "elan.booking-open=true")
@@ -72,6 +80,63 @@ class WebsiteTest extends SchedulingTest {
     }
 
     @Test
+    void aTakenSlotDoesNotRevealWhoIsAClient() {
+        book(consultation, "10:00", "060 555 0410");
+
+        assertThat(code(book(consultation, "10:00", "060 555 0410"))).isEqualTo("slot-taken");
+        assertThat(code(book(consultation, "10:00", "060 555 0411"))).isEqualTo("slot-taken");
+    }
+
+    @Test
+    void theSameNumberSentSeveralTimesAtOnceBooksOnce() throws Exception {
+        List<Callable<MvcTestResult>> attempts = List.of("09:00", "10:00", "11:00").stream()
+                .map(time -> (Callable<MvcTestResult>) () -> book(consultation, time, "060 555 0412")).toList();
+        try (var executor = Executors.newFixedThreadPool(attempts.size())) {
+            executor.invokeAll(attempts);
+        }
+
+        assertThat(jdbc.sql("SELECT count(*) FROM client WHERE phone = '+381605550412'").query(Long.class).single())
+                .isEqualTo(1);
+        assertThat(jdbc.sql("SELECT count(*) FROM appointment").query(Long.class).single()).isEqualTo(1);
+    }
+
+    @Test
+    void nothingIsOfferedOrBookedLessThanTwoHoursAhead() {
+        jdbc.sql("DELETE FROM working_hours").update();
+        jdbc.sql("""
+                INSERT INTO working_hours (staff_id, day_of_week, starts_at, ends_at)
+                SELECT ?, day, '00:00', '23:45' FROM unnest(ARRAY['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY',
+                    'FRIDAY', 'SATURDAY', 'SUNDAY']) AS day""").param(doctor).update();
+        LocalDate today = LocalDate.now(ClinicTime.ZONE);
+        Instant earliest = Instant.now().plus(Duration.ofHours(2));
+
+        List<String> offered = JsonPath.read(body(visit("/slots?treatmentId=%d&from=%s&to=%s"
+                .formatted(consultation, today, today.plusDays(1)))), "$[*].startsAt");
+
+        assertThat(offered).isNotEmpty().allSatisfy(start -> assertThat(Instant.parse(start)).isAfter(earliest));
+        assertThat(code(book(consultation, Instant.now().plus(Duration.ofHours(1)), "060 555 0413", "")))
+                .isEqualTo("short-notice");
+    }
+
+    @Test
+    void theReceptionSeesWhatIsNewUntilSomebodyNoticesIt() {
+        book(consultation, "10:00", "060 555 0414");
+        confirmed(ana, consultation, doctor, "11:00");
+
+        MvcTestResult unseen = get("/api/appointments/unseen", reception);
+        assertThat(unseen).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                [{"clientName": "Vera Test", "unseen": true}]""");
+        long id = ((Number) JsonPath.read(body(unseen), "$[0].id")).longValue();
+
+        assertThat(action(id, "seen")).hasStatusOk().bodyJson().extractingPath("unseen").isEqualTo(false);
+
+        assertThat(get("/api/appointments/unseen", reception)).bodyJson().isStrictlyEqualTo("[]");
+        assertThat(jdbc.sql("SELECT count(*) FROM audit_log WHERE entity_type = 'APPOINTMENT' AND actor_id IS NOT NULL"
+                + " AND entity_id = ?").param(id).query(Long.class).single()).isEqualTo(1);
+        assertThat(get("/api/appointments/unseen", loggedIn("doktor"))).hasStatus(403);
+    }
+
+    @Test
     void remindersNeedTheVisitorsOwnYes() {
         book(consultation, "10:00", "060 555 0406");
         assertThat(clientsWithReminders()).isZero();
@@ -110,9 +175,13 @@ class WebsiteTest extends SchedulingTest {
     }
 
     private MvcTestResult book(long treatment, String time, String phone, String more) {
+        return book(treatment, at(time), phone, more);
+    }
+
+    private MvcTestResult book(long treatment, Instant startsAt, String phone, String more) {
         return mvc.post().uri("/api/public/website/bookings").contentType(MediaType.APPLICATION_JSON).content("""
                         {"treatmentId": %d, "staffId": %d, "startsAt": "%s", "firstName": "Vera", "lastName": "Test",
-                         "phone": "%s", "language": "sr"%s}""".formatted(treatment, doctor, at(time), phone, more))
+                         "phone": "%s", "language": "sr"%s}""".formatted(treatment, doctor, startsAt, phone, more))
                 .with(request -> {
                     request.setRemoteAddr(address);
                     return request;

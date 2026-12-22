@@ -55,7 +55,8 @@ Backend packages are by feature, not by layer:
   blocked_until (= ends_at + buffer_min, for room and device), staff_blocked_until
   (= ends_at + staff_buffer_min), both set on create/update, status, source
   (WEB, INSTAGRAM, WHATSAPP, SMS, PHONE, RECEPTION; VIBER only on old rows), created_by (null = booked by the
-  client on the website, in the chat or the calendar),
+  client on the website, in the chat or the calendar), unseen (booked by the client and not yet noticed by the
+  reception, which marks it as seen in the calendar),
   version (optimistic lock)
 - **Appointment status**: HELD (temporary hold, has expires_at) → CONFIRMED → CHECKED_IN →
   COMPLETED; or CANCELLED, NO_SHOW, EXPIRED
@@ -93,6 +94,7 @@ Backend packages are by feature, not by layer:
 2. **Holds.** Offering a slot creates a HELD appointment for 10 minutes. A scheduled job
    marks expired holds EXPIRED. Whoever confirms first gets the slot.
    Every booking also releases lapsed holds first, so they never block a slot until the job runs.
+   Clients can book or move by themselves only until 2 hours before (`elan.booking-minimum-notice`).
 3. **Availability** = staff working hours minus appointments, for a staff member with the
    right role, a free room of the right type and a free device of the right type, at the
    same time, including the buffers (buffer_min for room and device, staff_buffer_min for staff).
@@ -122,6 +124,10 @@ Backend packages are by feature, not by layer:
 
 - Health-related data: least privilege by role; RECEPTION does not see message content
   marked MEDICAL beyond the preview, DOCTOR does.
+- Wrong passwords block the address they come from for 15 minutes, never the account: otherwise anybody could keep
+  staff out. All limits per address need `ELAN_FORWARD_HEADERS=native` when the app runs behind a proxy.
+- For a new client the slot is checked before the phone number, so that a number cannot be looked up without booking.
+  Whether a number is known still shows in the answer until it is confirmed with an SMS code.
 - Never log message bodies, phone numbers or names. Log ids. Never put them in a URL either.
 - Secrets only from environment variables, never in code or `application.yml`.
 - Times stored as `timestamptz` in UTC, shown in Europe/Belgrade.

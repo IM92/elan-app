@@ -100,6 +100,25 @@ class AppointmentController {
         return bookings.list(new DateRange(from, to));
     }
 
+    /** For somebody who calls and asks when their appointment is. */
+    @GetMapping("/clients/{clientId}/appointments")
+    @PreAuthorize(CAN_BOOK)
+    List<AppointmentResponse> ofClient(@PathVariable long clientId) {
+        return bookings.ofClient(clientId);
+    }
+
+    @GetMapping("/appointments/unseen")
+    @PreAuthorize(CAN_BOOK)
+    List<AppointmentResponse> unseen() {
+        return bookings.unseen();
+    }
+
+    @PostMapping("/appointments/{id}/seen")
+    @PreAuthorize(CAN_BOOK)
+    AppointmentResponse seen(@PathVariable long id) {
+        return bookings.markSeen(id);
+    }
+
     @GetMapping("/appointments/summary")
     @PreAuthorize("hasRole('ADMIN')")
     AppointmentSummary summary(@RequestParam LocalDate from, @RequestParam LocalDate to) {

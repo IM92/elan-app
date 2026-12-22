@@ -12,7 +12,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Version;
-import java.time.Instant;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -37,10 +36,6 @@ public class Staff {
     private int credentialsVersion;
 
     private boolean active = true;
-
-    /** Written only by the login queries in StaffRepository. */
-    @Column(insertable = false, updatable = false)
-    private Instant lockedUntil;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "staff_role", joinColumns = @JoinColumn(name = "staff_id"))
@@ -73,10 +68,6 @@ public class Staff {
     void changePassword(String passwordHash) {
         this.passwordHash = passwordHash;
         this.credentialsVersion++;
-    }
-
-    boolean isLockedAt(Instant now) {
-        return lockedUntil != null && lockedUntil.isAfter(now);
     }
 
     boolean isActiveAdmin() {
