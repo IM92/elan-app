@@ -22,7 +22,14 @@ public class RateLimiter {
         this.clock = clock;
     }
 
-    public synchronized void check(String key) {
+    public void check(String key) {
+        if (!tryAcquire(key)) {
+            throw ApiException.tooManyRequests();
+        }
+    }
+
+    /** Counts a call, or returns false and counts nothing when the limit is reached. */
+    public synchronized boolean tryAcquire(String key) {
         Instant now = clock.instant();
         Instant start = now.minus(period);
         calls.values().removeIf(times -> {
@@ -33,8 +40,22 @@ public class RateLimiter {
         });
         Deque<Instant> times = calls.computeIfAbsent(key, k -> new ArrayDeque<>());
         if (times.size() >= limit) {
-            throw ApiException.tooManyRequests();
+            return false;
         }
         times.addLast(now);
+        return true;
+    }
+
+    /** Takes the latest counted call back. */
+    public synchronized void release(String key) {
+        Deque<Instant> times = calls.get(key);
+        if (times != null) {
+            times.pollLast();
+        }
+    }
+
+    /** Forgets all calls of this key. */
+    public synchronized void reset(String key) {
+        calls.remove(key);
     }
 }

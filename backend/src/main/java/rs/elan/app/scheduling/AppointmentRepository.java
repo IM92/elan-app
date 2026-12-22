@@ -44,6 +44,13 @@ interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     List<Appointment> findAllByClientIdAndStatusInAndStartsAtAfterOrderByStartsAt(long clientId,
             Collection<AppointmentStatus> statuses, Instant after);
 
+    @EntityGraph(attributePaths = {"client", "treatment", "staff", "room", "device"})
+    List<Appointment> findAllByClientIdAndStatusNotOrderByStartsAtDesc(long clientId, AppointmentStatus status);
+
+    @EntityGraph(attributePaths = {"client", "treatment", "staff", "room", "device"})
+    List<Appointment> findAllByUnseenTrueAndStatusAndEndsAtAfterOrderByStartsAt(AppointmentStatus status,
+            Instant after);
+
     List<Appointment> findAllByStatusAndExpiresAtLessThanEqual(AppointmentStatus status, Instant now);
 
     @Query("""

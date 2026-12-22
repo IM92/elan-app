@@ -111,6 +111,20 @@ class BookingTest extends SchedulingTest {
     }
 
     @Test
+    void theReceptionFindsOnlyThisClientsAppointmentsLatestFirst() {
+        long early = confirmed(ana, consultation, doctor, "09:00");
+        confirmed(mila, consultation, doctor, "10:00");
+        action(early, "cancel");
+        long late = confirmed(ana, consultation, doctor, "11:00");
+        String path = "/api/clients/" + ana + "/appointments";
+
+        assertThat(get(path, reception)).hasStatusOk().bodyJson().extractingPath("$[*].id")
+                .isEqualTo(List.of((int) late, (int) early));
+        assertThat(get(path, loggedIn("doktor"))).hasStatus(403);
+        assertThat(get("/api/clients/9999/appointments", reception)).hasStatus(404);
+    }
+
+    @Test
     void confirmedHoldStaysAndLapsedHoldIsRefusedAndMarkedExpired() {
         long confirmed = confirmed(ana, consultation, doctor, "09:00");
         long lapsed = ((Number) JsonPath.read(body(hold(mila, consultation, doctor, "10:00")), "$.id")).longValue();

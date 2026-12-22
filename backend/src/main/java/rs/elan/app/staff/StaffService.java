@@ -68,7 +68,6 @@ class StaffService {
     @Transactional
     void resetPassword(long id, String password) {
         changePassword(find(id), "password", password);
-        repository.clearFailedLogins(id);
     }
 
     /** Returns the updated record, so that the caller can keep the current session signed in. */

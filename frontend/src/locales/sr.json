@@ -130,7 +130,8 @@
       "quantity": "Količina",
       "expiresOn": "Rok trajanja",
       "category": "Vrsta",
-      "aiDraft": "AI predlog"
+      "aiDraft": "AI predlog",
+      "unseen": "Novo sa sajta"
     },
     "newer": "Novije",
     "older": "Starije",
@@ -173,6 +174,7 @@
     "newAppointment": "Novi termin",
     "nobody": "Još nema osoblja koje izvodi tretmane. Dodajte tretmane u Podešavanjima.",
     "noRooms": "Još nema soba. Dodajte ih u Podešavanjima.",
+    "unseen": "Novo sa sajta: {{count}}",
     "ended": "Otkazani, propušteni i istekli termini"
   },
   "booking": {
@@ -217,6 +219,9 @@
     "cancelQuestion": "Da li sigurno otkazujete ovaj termin?",
     "cancelYes": "Da, otkaži",
     "cancelNo": "Ne",
+    "new": "Novo sa sajta",
+    "newHint": "Klijent je sam zakazao ovaj termin.",
+    "seen": "Primljeno",
     "moveTitle": "Pomeranje termina",
     "approvalTitle": "Drugi tretman istog dana",
     "approvalHint": "Odobrenje važi za ovog klijenta, izabrani tretman i ovaj dan.",
@@ -244,7 +249,11 @@
     "language": "Jezik",
     "consents": "Saglasnosti",
     "reminderConsent": "Sme da dobija podsetnike za termine",
-    "marketingConsent": "Sme da dobija ponude i novosti"
+    "marketingConsent": "Sme da dobija ponude i novosti",
+    "appointments": "Termini klijenta",
+    "upcoming": "Budući termini",
+    "noUpcoming": "Nema budućih termina.",
+    "earlier": "Raniji i otkazani termini"
   },
   "settings": {
     "treatments": "Tretmani",
@@ -367,6 +376,7 @@
     "pickCategory": "Izaberite vrstu"
   },
   "attention": {
+    "calendar": "novih termina sa sajta: {{count}}",
     "inbox": "{{count}} čeka odgovor",
     "waitlist": "novih prijava: {{count}}",
     "tasks": "zadataka kojima je stigao rok: {{count}}",

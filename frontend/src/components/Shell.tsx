@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router'
 import { api } from '../api/client'
 import type { StaffResponse } from '../api/schema'
+import { useUnseenAppointments } from '../calendar/data'
 import { useConversations, waitingFor } from '../inbox/data'
 import { sectionsFor, type Section } from '../nav'
 import { alertsOf, useStock } from '../stock/data'
@@ -19,6 +20,7 @@ export function Shell({ me }: { me: StaffResponse }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const waiting = waitingFor(me, useConversations(me).data ?? []).length
   const counts: Partial<Record<Section, number>> = {
+    calendar: useUnseenAppointments(me).data?.length,
     inbox: waiting,
     waitlist: useWaitlist(me).data?.filter((entry) => entry.status === 'NEW').length,
     tasks: useOpenTasks().data?.filter(isDue).length,

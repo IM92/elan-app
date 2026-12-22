@@ -8,7 +8,7 @@ import { Choice, LoadError, Loading, PageTitle, primaryButton, secondaryButton }
 import { addDays, dayOf, formatLongDay, formatShortDay, formatTime, mondayOf, today } from '../time'
 import { AppointmentDialog } from './AppointmentDialog'
 import { BookingDialog } from './BookingDialog'
-import { useAppointments, useWorkingTimes } from './data'
+import { useAppointments, useUnseenAppointments, useWorkingTimes } from './data'
 import { Grid, type Column } from './Grid'
 import { blocksOf, isInCalendar, workingSpans, type Grouping } from './layout'
 import { StatusLabel } from './StatusLabel'
@@ -31,6 +31,7 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
   const appointments = useAppointments(from, to)
   const workingTimes = useWorkingTimes(from, to)
   const rooms = useRooms()
+  const unseen = useUnseenAppointments(me).data ?? []
 
   const change = (changed: Record<string, string>) =>
     setParams({ ...Object.fromEntries(params), ...changed }, { replace: true })
@@ -191,6 +192,33 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
           ]}
         />
       </div>
+      {unseen.length > 0 && (
+        <details className="rounded-xl border border-amber-600 bg-amber-100 text-amber-950">
+          <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
+            {t('calendar.unseen', { count: unseen.length })}
+          </summary>
+          <ul className="divide-y divide-amber-600/40 border-t border-amber-600/40">
+            {unseen.map((appointment) => (
+              <li key={appointment.id}>
+                <button
+                  type="button"
+                  className="flex min-h-11 w-full flex-wrap items-center gap-x-4 px-4 py-2 text-left hover:bg-amber-200/60"
+                  onClick={() => {
+                    change({ day: dayOf(appointment.startsAt) })
+                    setOpenId(appointment.id)
+                  }}
+                >
+                  <span>
+                    {formatShortDay(dayOf(appointment.startsAt))} {formatTime(appointment.startsAt)}
+                  </span>
+                  <span className="font-semibold">{appointment.clientName}</span>
+                  <span>{appointment.treatmentName}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {content()}
       {booking && <BookingDialog {...booking} onClose={() => setBooking(undefined)} />}
       {open && <AppointmentDialog key={open.id} appointment={open} me={me} onClose={() => setOpenId(undefined)} />}
