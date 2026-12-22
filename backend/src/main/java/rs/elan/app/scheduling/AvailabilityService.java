@@ -4,12 +4,18 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.elan.app.common.ApiException;
 import rs.elan.app.common.ClinicTime;
+import rs.elan.app.staff.Role;
+import rs.elan.app.staff.Staff;
 import rs.elan.app.staff.StaffDirectory;
 
 @Service
@@ -38,12 +44,26 @@ class AvailabilityService {
         this.clock = clock;
     }
 
-    List<Slot> freeSlots(long treatmentId, DateRange range) {
+    /** Everyone who can perform some treatment, with their working time: the people the calendar shows. */
+    Map<Staff, List<Interval>> workingTimes(DateRange range) {
+        Set<Role> roles = treatments.findAll().stream().filter(Treatment::isActive)
+                .flatMap(treatment -> treatment.getPerformedBy().stream()).collect(Collectors.toSet());
+        Map<Long, List<Interval>> shifts = workingTime.shifts(range);
+        List<Absence> absences = workingTime.absences(range);
+        Map<Staff, List<Interval>> result = new LinkedHashMap<>();
+        for (Staff person : staff.activeWithAnyRole(roles)) {
+            result.put(person, WorkingTimeService.workingTime(person.getId(), shifts, absences));
+        }
+        return result;
+    }
+
+    /** When moving an appointment, its own current slot counts as free. */
+    List<Slot> freeSlots(long treatmentId, DateRange range, Long movingAppointmentId) {
         Treatment treatment = treatments.findById(treatmentId).orElseThrow(ApiException::notFound);
         if (!treatment.isActive()) {
             return List.of();
         }
-        return finder(treatment, range, null).all(clock.instant());
+        return finder(treatment, range, movingAppointmentId).all(clock.instant());
     }
 
     /** The slot at exactly this time, or empty when anything about it is taken. */

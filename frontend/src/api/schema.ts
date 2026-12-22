@@ -404,6 +404,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/working-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workingTimes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/availability": {
         parameters: {
             query?: never;
@@ -775,6 +791,18 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
         };
+        Period: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        WorkingTimeResponse: {
+            /** Format: int64 */
+            staffId: number;
+            staffName: string;
+            periods: components["schemas"]["Period"][];
+        };
         SlotResponse: {
             /** Format: date-time */
             startsAt: string;
@@ -850,6 +878,8 @@ export type LoginRequest = components['schemas']['LoginRequest'];
 export type HoldRequest = components['schemas']['HoldRequest'];
 export type CreateAbsenceRequest = components['schemas']['CreateAbsenceRequest'];
 export type AbsenceResponse = components['schemas']['AbsenceResponse'];
+export type Period = components['schemas']['Period'];
+export type WorkingTimeResponse = components['schemas']['WorkingTimeResponse'];
 export type SlotResponse = components['schemas']['SlotResponse'];
 export type AuditEntry = components['schemas']['AuditEntry'];
 export type AuditPage = components['schemas']['AuditPage'];
@@ -1648,12 +1678,37 @@ export interface operations {
             };
         };
     };
+    workingTimes: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WorkingTimeResponse"][];
+                };
+            };
+        };
+    };
     availability: {
         parameters: {
             query: {
                 treatmentId: number;
                 from: string;
                 to: string;
+                /** @description The appointment being moved; its own slot counts as free */
+                movingAppointmentId?: number;
             };
             header?: never;
             path?: never;

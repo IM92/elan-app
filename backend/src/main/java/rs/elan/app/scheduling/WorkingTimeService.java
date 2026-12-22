@@ -2,9 +2,11 @@ package rs.elan.app.scheduling;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.elan.app.common.ApiException;
@@ -63,6 +65,17 @@ class WorkingTimeService {
                 Collectors.flatMapping(shift -> openDays.stream()
                         .filter(day -> day.getDayOfWeek() == shift.getDayOfWeek())
                         .map(shift::on), Collectors.toList())));
+    }
+
+    /** The time in which a person really works: shifts without closed days and absences, in order. */
+    static List<Interval> workingTime(long staffId, Map<Long, List<Interval>> shifts, List<Absence> absent) {
+        Stream<Interval> time = shifts.getOrDefault(staffId, List.of()).stream();
+        for (Absence absence : absent) {
+            if (absence.getStaffId() == staffId) {
+                time = time.flatMap(interval -> interval.without(absence.interval()).stream());
+            }
+        }
+        return time.sorted(Comparator.comparing(Interval::start)).toList();
     }
 
     @Transactional(readOnly = true)

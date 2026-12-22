@@ -5,12 +5,8 @@ import { api } from '../api/client'
 import type { AuditPage as AuditPageData } from '../api/schema'
 import { LoadError, Loading, PageTitle, secondaryButton } from '../components/ui'
 import { useStaff } from '../staff'
+import { formatDateTime } from '../time'
 
-const dateTime = new Intl.DateTimeFormat('sr-Latn-RS', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Europe/Belgrade',
-})
 
 export function AuditPage() {
   const { t } = useTranslation()
@@ -48,7 +44,7 @@ export function AuditPage() {
       case 'endsAt':
       case 'reminderConsentAt':
       case 'marketingConsentAt':
-        return dateTime.format(new Date(value))
+        return formatDateTime(value)
       default:
         return value
     }
@@ -73,7 +69,7 @@ export function AuditPage() {
             <tbody>
               {audit.data.entries.map((entry) => (
                 <tr key={entry.id} className="border-b border-blush align-top last:border-0">
-                  <td className="px-4 py-3 whitespace-nowrap">{dateTime.format(new Date(entry.occurredAt))}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">{formatDateTime(entry.occurredAt)}</td>
                   <td className="px-4 py-3">
                     {entry.actorId === null ? t('audit.system') : names.get(entry.actorId)}
                   </td>

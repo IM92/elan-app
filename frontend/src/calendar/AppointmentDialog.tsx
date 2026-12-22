@@ -1,0 +1,153 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { api } from '../api/client'
+import type { AppointmentResponse, MoveRequest, StaffResponse } from '../api/schema'
+import { canBook } from '../auth'
+import { dangerButton, Dialog, FormError, primaryButton, secondaryButton } from '../components/ui'
+import { dayOf, formatLongDay, formatTime, today } from '../time'
+import { useAppointmentChange } from './data'
+import { BookingError, SameDayApprovalForm } from './SameDayApproval'
+import { SlotPicker } from './SlotPicker'
+import { StatusLabel } from './StatusLabel'
+
+type Action = 'confirm' | 'check-in' | 'complete' | 'no-show' | 'cancel'
+
+export function AppointmentDialog(props: { appointment: AppointmentResponse; me: StaffResponse; onClose: () => void }) {
+  const { appointment, me, onClose } = props
+  const { t } = useTranslation()
+  const [step, setStep] = useState<'details' | 'move' | 'cancel'>('details')
+  const change = useAppointmentChange((action: Action) =>
+    api.post<AppointmentResponse>(`/api/appointments/${appointment.id}/${action}`),
+  )
+  const run = (action: Action) => change.mutate(action, { onSuccess: onClose })
+
+  if (step === 'move') {
+    return (
+      <Dialog title={t('appointment.moveTitle')} onClose={onClose}>
+        <Move appointment={appointment} onBack={() => setStep('details')} onMoved={onClose} />
+      </Dialog>
+    )
+  }
+
+  const { status } = appointment
+  const booker = canBook(me)
+  // The day of the visit has come: only now can the client arrive or fail to.
+  const dayHasCome = dayOf(appointment.startsAt) <= today()
+  const day = dayOf(appointment.startsAt)
+  const facts = [
+    [t('appointment.when'), `${formatLongDay(day)}, ${formatTime(appointment.startsAt)}–${formatTime(appointment.endsAt)}`],
+    [t('booking.treatment'), appointment.treatmentName],
+    [t('appointment.staff'), appointment.staffName],
+    [t('appointment.room'), appointment.roomName],
+    ...(appointment.deviceName ? [[t('appointment.device'), appointment.deviceName]] : []),
+    [t('appointment.source'), t(`sources.${appointment.source}`)],
+  ]
+  const button = (action: Action, label: string, style: string) => (
+    <button type="button" className={style} disabled={change.isPending} onClick={() => run(action)}>
+      {t(label)}
+    </button>
+  )
+
+  return (
+    <Dialog title={appointment.clientName} onClose={onClose}>
+      <div className="space-y-5">
+        <StatusLabel status={status} />
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+          {facts.map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="text-muted">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {booker && (
+          <Link
+            to={`/clients/${appointment.clientId}`}
+            className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            {t('appointment.openClient')}
+          </Link>
+        )}
+        <FormError error={change.error} />
+        {step === 'cancel' ? (
+          <div className="space-y-3">
+            <p className="font-medium">{t('appointment.cancelQuestion')}</p>
+            <div className="flex flex-wrap gap-3">
+              {button('cancel', 'appointment.cancelYes', dangerButton)}
+              <button type="button" className={secondaryButton} onClick={() => setStep('details')}>
+                {t('appointment.cancelNo')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            {booker && status === 'HELD' && button('confirm', 'appointment.confirm', primaryButton)}
+            {booker && status === 'CONFIRMED' && dayHasCome && button('check-in', 'appointment.checkIn', primaryButton)}
+            {status === 'CHECKED_IN' && button('complete', 'appointment.complete', primaryButton)}
+            {booker && (status === 'HELD' || status === 'CONFIRMED') && (
+              <button type="button" className={secondaryButton} onClick={() => setStep('move')}>
+                {t('appointment.move')}
+              </button>
+            )}
+            {booker && status === 'CONFIRMED' && dayHasCome && button('no-show', 'appointment.noShow', secondaryButton)}
+            {booker && ['HELD', 'CONFIRMED', 'CHECKED_IN'].includes(status) && (
+              <button type="button" className={dangerButton} onClick={() => setStep('cancel')}>
+                {t('appointment.cancel')}
+              </button>
+            )}
+          </div>
+        )}
+        {me.roles.includes('DOCTOR') && day >= today() && (
+          <SameDayApprovalForm clientId={appointment.clientId} day={day} />
+        )}
+      </div>
+    </Dialog>
+  )
+}
+
+function Move(props: { appointment: AppointmentResponse; onBack: () => void; onMoved: () => void }) {
+  const { appointment } = props
+  const { t } = useTranslation()
+  // Taken once, when the form opens: a background refresh must not hide that someone else changed it meanwhile.
+  const [version] = useState(appointment.version)
+  const [day, setDay] = useState(() => {
+    const current = dayOf(appointment.startsAt)
+    return current < today() ? today() : current
+  })
+  const move = useAppointmentChange((body: MoveRequest) =>
+    api.put<AppointmentResponse>(`/api/appointments/${appointment.id}/slot`, body),
+  )
+
+  return (
+    <div className="space-y-5">
+      <p>
+        <span className="font-semibold">{appointment.clientName}</span>, {appointment.treatmentName}
+      </p>
+      <BookingError
+        key={move.submittedAt}
+        error={move.error}
+        clientId={appointment.clientId}
+        treatmentId={appointment.treatmentId}
+        day={day}
+      />
+      <SlotPicker
+        treatmentId={appointment.treatmentId}
+        movingAppointmentId={appointment.id}
+        day={day}
+        onDay={(changed) => {
+          move.reset()
+          setDay(changed)
+        }}
+        staffId={appointment.staffId}
+        disabled={move.isPending}
+        onPick={(slot) =>
+          move.mutate({ staffId: slot.staffId, startsAt: slot.startsAt, version }, { onSuccess: props.onMoved })
+        }
+      />
+      <button type="button" className={secondaryButton} onClick={props.onBack}>
+        {t('common.back')}
+      </button>
+    </div>
+  )
+}

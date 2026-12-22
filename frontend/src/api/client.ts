@@ -10,6 +10,8 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly fields: FieldProblem[] = [],
+    /** Names the problem, for example "slot-taken". */
+    readonly code?: string,
   ) {
     super(message)
   }
@@ -30,6 +32,7 @@ export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T = void>(path: string, body?: unknown) => write<T>('POST', path, body),
   put: <T>(path: string, body: unknown) => write<T>('PUT', path, body),
+  delete: (path: string) => write<void>('DELETE', path),
 }
 
 async function write<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -50,8 +53,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     onSignedOut()
   }
   if (response.headers.get('Content-Type')?.includes('application/problem+json')) {
-    const problem = JSON.parse(text) as { detail: string; errors?: FieldProblem[] }
-    throw new ApiError(response.status, problem.detail, problem.errors)
+    const problem = JSON.parse(text) as { detail: string; errors?: FieldProblem[]; code?: string }
+    throw new ApiError(response.status, problem.detail, problem.errors, problem.code)
   }
   throw new ApiError(response.status, i18n.t('errors.network'))
 }
