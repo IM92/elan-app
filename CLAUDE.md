@@ -1,0 +1,134 @@
+# ÉLAN Institute – clinic operations app
+
+Internal app for an aesthetic medicine clinic (Belgrade Waterfront, Serbia):
+one inbox for Instagram / Viber / web messages, appointment scheduling with
+rooms and devices, waitlist, staff tasks, stock alerts and an owner overview.
+This is NOT a medical record system: no diagnoses, no clinical notes, no
+treatment photos. The clinic keeps those in its certified medical software.
+
+## Stack
+
+- Backend: Java 21, Spring Boot 4.2, Spring Web, Spring Data JPA, Spring Security,
+  Bean Validation, Flyway, PostgreSQL 16
+- Tests: JUnit 5, AssertJ, Testcontainers (real PostgreSQL, never H2)
+- Frontend: React 19, TypeScript, Vite, Tailwind, TanStack Query, React Router
+- API docs: springdoc-openapi; the frontend's API types are generated from it
+- Local dev: docker compose (postgres) + `./mvnw spring-boot:run` + `npm run dev`
+
+## Repository layout
+
+```
+backend/    Spring Boot app (package rs.elan.app)
+frontend/   React app
+docker-compose.yml
+CLAUDE.md
+```
+
+Backend packages are by feature, not by layer:
+`scheduling`, `clients`, `messaging`, `waitlist`, `tasks`, `stock`, `staff`,
+`audit`, `integrations`, `common`. Inside a feature: `*Controller`,
+`*Service`, `*Repository`, entities, and DTOs as Java records.
+
+## Commands
+
+- `cp .env.example .env` – once, then fill in the passwords
+- `docker compose up -d` – start PostgreSQL
+- `cd backend && ./mvnw verify` – build and run all tests (must pass before you finish a task)
+- `cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` – run with demo seed data
+- `cd frontend && npm run dev` / `npm run build` / `npm run lint` / `npm test`
+- `cd frontend && npm run generate:api` – regenerate `src/api/schema.ts` after an API change (run `./mvnw verify` first)
+
+## Domain model
+
+- **Staff**: name, roles (a set: ADMIN, RECEPTION, DOCTOR, NURSE; one person can hold several), active
+- **Client**: first/last name, phone, instagram handle, email, preferred_language (sr, en, ru; default sr), contact consent + timestamp
+- **Treatment**: name, duration_min, buffer_min (cleaning/sterilisation after; blocks room and device),
+  staff_buffer_min (default 5; blocks the staff member), performed_by role,
+  required room type, required device type (nullable), requires_prior_consultation
+- **Room**: name, room type
+- **Device**: name, device type, home room (nullable)
+- **Appointment**: client, treatment, staff, room, device (nullable), starts_at, ends_at,
+  blocked_until (= ends_at + buffer_min, for room and device), staff_blocked_until
+  (= ends_at + staff_buffer_min), both set on create/update, status, source
+  (WEB, INSTAGRAM, VIBER, PHONE, RECEPTION), created_by, version (optimistic lock)
+- **Appointment status**: HELD (temporary hold, has expires_at) → CONFIRMED → CHECKED_IN →
+  COMPLETED; or CANCELLED, NO_SHOW, EXPIRED
+- **WaitlistEntry**: name, contact, interest, consent, status (NEW, CONTACTED, BOOKED, CLOSED), note
+- **Conversation / Message**: channel, direction, body, category (GENERAL, BOOKING, MEDICAL,
+  COMPLAINT, SPAM), ai_draft, approved_by, sent_at
+- **Task**, **StockItem** (quantity, minimum, expiry date), **AuditLog**
+
+## Business rules (do not weaken these)
+
+1. **No overlaps, enforced in the database.** PostgreSQL EXCLUDE constraints (btree_gist)
+   on `tstzrange(starts_at, blocked_until)` per room and per device, and on
+   `tstzrange(starts_at, staff_blocked_until)` per staff member,
+   for statuses HELD, CONFIRMED, CHECKED_IN. The cleaning buffer never blocks the staff member.
+   Java checks first for a friendly message, but the constraint is the source of truth.
+   Map the constraint violation to HTTP 409 with a clear Serbian message.
+2. **Holds.** Offering a slot creates a HELD appointment for 10 minutes. A scheduled job
+   marks expired holds EXPIRED. Whoever confirms first gets the slot.
+3. **Availability** = staff working hours minus appointments, for a staff member with the
+   right role, a free room of the right type and a free device of the right type, at the
+   same time, including the buffers (buffer_min for room and device, staff_buffer_min for staff).
+4. **New clients start with a consultation** when the treatment requires it.
+5. **Two treatments on the same day for one client** need doctor approval.
+6. **AI never sends anything by itself.** It writes `ai_draft`; a staff member approves
+   and sends. Approval is stored (who, when).
+7. **Medical messages go to a doctor.** Anything about symptoms, reactions, pain,
+   swelling, pregnancy, allergies, medication or suitability is category MEDICAL: no AI
+   draft, the doctor and reception are notified immediately. When unsure, classify as MEDICAL.
+8. **Reminders**: 24 h before every appointment, plus 2 h before a client's first visit.
+   Only to clients with a channel and consent, in the client's preferred_language.
+9. **Every change to an appointment, message approval or client record writes an
+   AuditLog row** (who, what, when, old → new).
+
+## Security and privacy
+
+- Health-related data: least privilege by role; RECEPTION does not see message content
+  marked MEDICAL beyond the preview, DOCTOR does.
+- Never log message bodies, phone numbers or names. Log ids.
+- Secrets only from environment variables, never in code or `application.yml`.
+- Times stored as `timestamptz` in UTC, shown in Europe/Belgrade.
+- Hosting must be in the EU.
+
+## Integrations
+
+Instagram, Viber, SMS and the AI model each sit behind an interface in `integrations`
+(`InstagramClient`, `ViberClient`, `SmsClient`, `ReplyDraftService`) with a fake
+implementation for dev and tests. Never call real external APIs from tests.
+
+- **Reminders** go through a `ReminderChannel` interface: Viber is the main channel, SMS the fallback.
+- **Photos** clients send are never stored. The inbox shows "Fotografija primljena" with a link
+  to the original app.
+- **Website waitlist form**: the clinic website posts to one public endpoint of our API. It is
+  rate-limited, strictly validated and ready for a CAPTCHA token.
+
+## Conventions
+
+- Code, identifiers, commits and API in English. Staff UI text in Serbian
+  (Latin script) only for now, in translation files.
+- Client-facing texts (reminders, confirmations, waitlist replies) live in per-language templates
+  (sr, en, ru), chosen by the client's preferred_language. Russian is pending confirmation from the
+  clinic, but is designed for from the start.
+- Flyway: never edit a migration that has been applied; add a new one.
+- DTOs are records; never expose JPA entities from controllers.
+- Errors as RFC 7807 problem details.
+- Each new endpoint gets an integration test with Testcontainers.
+- Demo seed data (dev profile only) is clearly fictional: invented names, phone numbers
+  starting with +381 60 555.
+
+## Frontend look
+
+Matches the ÉLAN brand, kept calm for all-day use:
+- Burgundy #4A0E18 (sidebar), #6B1322 (primary buttons, links), blush #F2DFDC,
+  background #FBF8F8, text #2A1417, muted #6A4347
+- Cormorant Garamond only for the logo and screen titles; Figtree for everything else
+- Status colours differ in colour AND label: confirmed (neutral), waiting (amber),
+  urgent for doctor (red with icon) – urgent is never burgundy
+- Touch targets ≥ 44 px (reception uses a tablet), WCAG AA contrast
+
+## Definition of done
+
+`./mvnw verify` and `npm run build` pass, new behaviour has tests, migrations are
+added (not edited), and no business rule above is weakened.

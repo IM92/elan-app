@@ -1,0 +1,91 @@
+package rs.elan.app;
+
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+/** The whole app against a real PostgreSQL. Each test starts with an empty database. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@TestPropertySource(properties = "springdoc.api-docs.enabled=true")
+public abstract class IntegrationTest {
+
+    protected static final String PASSWORD = "ispravna-lozinka";
+
+    /** One container for all test classes; it stops when the test run ends. */
+    @ServiceConnection
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
+
+    static {
+        POSTGRES.start();
+    }
+
+    @Autowired
+    protected MockMvcTester mvc;
+
+    @Autowired
+    protected JdbcClient jdbc;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    private String passwordHash;
+
+    @BeforeEach
+    void emptyDatabase() {
+        jdbc.sql("TRUNCATE staff, staff_role, audit_log RESTART IDENTITY").update();
+    }
+
+    protected long insertStaff(String username, String... roles) {
+        if (passwordHash == null) {
+            passwordHash = passwordEncoder.encode(PASSWORD);
+        }
+        long id = jdbc.sql("""
+                        INSERT INTO staff (username, first_name, last_name, password_hash)
+                        VALUES (?, 'Test', ?, ?) RETURNING id""")
+                .params(username, username, passwordHash)
+                .query(Long.class).single();
+        for (String role : Set.of(roles)) {
+            jdbc.sql("INSERT INTO staff_role VALUES (?, ?)").params(id, role).update();
+        }
+        return id;
+    }
+
+    protected MvcTestResult login(String username, String password, MockHttpSession session) {
+        return send(HttpMethod.POST, "/api/auth/login",
+                "{\"username\": \"%s\", \"password\": \"%s\"}".formatted(username, password), session);
+    }
+
+    protected MockHttpSession loggedIn(String username) {
+        MockHttpSession session = new MockHttpSession();
+        if (login(username, PASSWORD, session).getResponse().getStatus() != 200) {
+            throw new AssertionError("Login failed for " + username);
+        }
+        return session;
+    }
+
+    protected MvcTestResult get(String path, MockHttpSession session) {
+        return mvc.get().uri(path).session(session).exchange();
+    }
+
+    /** Sends JSON with a valid CSRF token. */
+    protected MvcTestResult send(HttpMethod method, String path, String json, MockHttpSession session) {
+        return mvc.method(method).uri(path).session(session)
+                .with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(json)
+                .exchange();
+    }
+}

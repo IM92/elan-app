@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-burgundy: #4a0e18;
+  --color-primary: #6b1322;
+  --color-blush: #f2dfdc;
+  --color-background: #fbf8f8;
+  --color-text: #2a1417;
+  --color-muted: #6a4347;
+  /* Errors. Reserved with an icon for urgent items too, and never burgundy. */
+  --color-danger: #c01c1c;
+
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-text;
+  }
+
+  button {
+    @apply cursor-pointer disabled:cursor-default;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}

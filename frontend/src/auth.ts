@@ -1,0 +1,22 @@
+import { useQuery } from '@tanstack/react-query'
+import { api, ApiError } from './api/client'
+import type { StaffResponse } from './api/schema'
+
+export type Role = StaffResponse['roles'][number]
+
+export const ROLES: Role[] = ['ADMIN', 'RECEPTION', 'DOCTOR', 'NURSE']
+
+/** The signed-in person, or null when nobody is signed in. */
+export function useMe() {
+  return useQuery({
+    queryKey: ['me'],
+    queryFn: async () => {
+      try {
+        return await api.get<StaffResponse>('/api/auth/me')
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) return null
+        throw error
+      }
+    },
+  })
+}

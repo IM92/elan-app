@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: elan-app
+  config:
+    # Local .env in the repository root; real environment variables win.
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: ${ELAN_DB_URL:jdbc:postgresql://localhost:5432/elan}
+    username: ${ELAN_DB_USER:elan}
+    password: ${ELAN_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  messages:
+    fallback-to-system-locale: false
+
+server:
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    # Hibernate logs database errors with the offending values, which can be names or phone numbers.
+    org.hibernate.orm.jdbc.error: "OFF"
