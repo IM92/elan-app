@@ -5,7 +5,7 @@ import type { FreeSlot, TreatmentInfo, WebsiteBooked, WebsiteBookingRequest, Web
 import { fieldError } from '../components/ui'
 import t from '../locales/home.json'
 import { addDays, dayOf, formatLongDay, formatShortDay, formatTime, today } from '../time'
-import { linkButton, outlineButton, pickButton, Problem, TextInput, TreatmentSelect, wineButton } from './parts'
+import { linkButton, note, outlineButton, pickButton, Problem, TextInput, TreatmentSelect, wineButton } from './parts'
 import { firstVisitFor, slotsByDay } from './slots'
 import { countStep } from './visits'
 
@@ -60,7 +60,7 @@ export function BookingForm({ treatments, chosen, onChoose, onChat }: Props) {
   if (booked) {
     return (
       <div role="status" className="space-y-4">
-        <h3 className="text-[22px] font-semibold">{t.booking.doneTitle}</h3>
+        <h3 className="font-home text-[30px] leading-tight">{t.booking.doneTitle}</h3>
         <Summary name={booked.treatmentName} staffName={booked.staffName} startsAt={booked.startsAt} />
         <p>{t.booking.done}</p>
         <button type="button" className={`${outlineButton} w-full`} onClick={backToSlots}>
@@ -88,7 +88,7 @@ export function BookingForm({ treatments, chosen, onChoose, onChat }: Props) {
   }
   return (
     <div className="space-y-4">
-      <h3 className="text-[22px] font-semibold">{t.booking.title}</h3>
+      <h3 className="font-home text-[30px] leading-tight">{t.booking.title}</h3>
       <TreatmentSelect label={t.booking.treatment} treatments={treatments} value={chosen.id} onChange={onChoose} />
       <div role="group" aria-label={t.booking.visited}>
         <p className="mb-1.5 font-semibold">{t.booking.visited}</p>
@@ -103,14 +103,14 @@ export function BookingForm({ treatments, chosen, onChoose, onChat }: Props) {
       </div>
       {returning || !visit ? (
         <>
-          <p className="bg-sand p-3.5">{t.booking.returningNote}</p>
+          <p className={note}>{t.booking.returningNote}</p>
           <button type="button" className={`${wineButton} w-full`} onClick={onChat}>
             {t.intro.question}
           </button>
         </>
       ) : (
         <>
-          {visit !== chosen && <p className="bg-[#fbf1e2] px-3.5 py-3 text-base">{t.booking.consultFirst}</p>}
+          {visit !== chosen && <p className={`${note} text-base`}>{t.booking.consultFirst}</p>}
           <SlotChoice key={visit.id} treatment={visit} onPick={(slot) => setPicked({ treatment: visit, slot })} />
         </>
       )}
@@ -143,7 +143,7 @@ function SlotChoice({ treatment, onPick }: { treatment: TreatmentInfo; onPick: (
   }
   const days = slotsByDay(slots.data)
   const shown = days.find((each) => each.day === day) ?? days[0]
-  if (!shown) return <p className="bg-sand p-3.5">{t.booking.none}</p>
+  if (!shown) return <p className={note}>{t.booking.none}</p>
   return (
     <>
       <div role="group" aria-label={t.booking.day}>
@@ -174,7 +174,7 @@ function SlotChoice({ treatment, onPick }: { treatment: TreatmentInfo; onPick: (
             <button
               key={slot.startsAt}
               type="button"
-              className="min-h-12 border border-wine bg-white font-semibold text-wine hover:bg-sand"
+              className="min-h-12 rounded-full border-[1.5px] border-wine bg-white font-semibold text-wine hover:bg-wine hover:text-white"
               onClick={() => onPick(slot)}
             >
               {formatTime(slot.startsAt)}
@@ -243,7 +243,7 @@ function Details(props: {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <h3 className="text-[22px] font-semibold">{t.booking.chosen}</h3>
+      <h3 className="font-home text-[30px] leading-tight">{t.booking.chosen}</h3>
       <Summary name={treatment.name} staffName={slot.staffName} startsAt={slot.startsAt} />
       {sent ? (
         <>
@@ -251,7 +251,7 @@ function Details(props: {
             {t.booking.codeSent} <strong>{contact.phone}</strong>. {t.booking.codeValid}
           </p>
           {sent.trialCode && (
-            <p className="bg-[#fbf1e2] px-3.5 py-3 text-base">
+            <p className={`${note} text-base`}>
               {t.booking.codeTrial} <strong>{sent.trialCode}</strong>
             </p>
           )}
@@ -314,7 +314,7 @@ function Details(props: {
 
 function Summary({ name, staffName, startsAt }: { name: string; staffName: string; startsAt: string }) {
   return (
-    <p className="bg-sand p-3.5">
+    <p className={note}>
       <strong>{name}</strong>
       <br />
       {formatLongDay(dayOf(startsAt))} {t.booking.at} {formatTime(startsAt)}
