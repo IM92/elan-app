@@ -128,7 +128,8 @@ class ClientNoticeTest extends SchedulingTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"sr, Novo vreme: ponedeljak", "en, The new time: Monday", "ru, Новое время: понедельник"})
+    @CsvSource({"sr, Novo vreme: ponedeljak", "en, The new time: Monday", "ru, Новое время: понедельник",
+            "uk, Новий час: понеділок"})
     void aMovedAppointmentIsAnnouncedInTheClientsLanguage(String language, String expected) {
         long id = confirmed(ana, consultation, doctor, "10:00");
         jdbc.sql("UPDATE client SET preferred_language = ? WHERE id = ?").params(language, ana).update();

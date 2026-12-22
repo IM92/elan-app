@@ -3,6 +3,7 @@ package rs.elan.app.scheduling;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.springframework.boot.ApplicationArguments;
@@ -10,6 +11,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import rs.elan.app.scheduling.Treatment.Translations;
 import rs.elan.app.staff.Role;
 import rs.elan.app.staff.Staff;
 import rs.elan.app.staff.StaffDirectory;
@@ -19,6 +21,21 @@ import rs.elan.app.staff.StaffDirectory;
 @Profile("dev")
 @Order(2)
 class DemoCatalog implements ApplicationRunner {
+
+    private static final Map<String, Translations> TRANSLATIONS = Map.of(
+            "Konsultacija", new Translations("Consultation", "Консультация", "Консультація"),
+            "Hijaluronski fileri", new Translations("Hyaluronic acid fillers", "Филлеры с гиалуроновой кислотой",
+                    "Філери з гіалуроновою кислотою"),
+            "Botoks", new Translations("Botox", "Ботокс", "Ботокс"),
+            "Mezoterapija lica", new Translations("Facial mesotherapy", "Мезотерапия лица", "Мезотерапія обличчя"),
+            "Biorevitalizacija", new Translations("Biorevitalisation", "Биоревитализация", "Біоревіталізація"),
+            "PRP lica", new Translations("Facial PRP", "PRP-терапия лица", "PRP-терапія обличчя"),
+            "Hemijski piling", new Translations("Chemical peel", "Химический пилинг", "Хімічний пілінг"),
+            "Medicinsko čišćenje lica", new Translations("Medical facial cleansing", "Медицинская чистка лица",
+                    "Медична чистка обличчя"),
+            "Laserska epilacija", new Translations("Laser hair removal", "Лазерная эпиляция", "Лазерна епіляція"),
+            "Laser za fleke i kapilare", new Translations("Laser for dark spots and capillaries",
+                    "Лазер от пигментных пятен и капилляров", "Лазер проти пігментних плям і капілярів"));
 
     private final CatalogService catalog;
     private final WorkingTimeService workingTime;
@@ -32,9 +49,14 @@ class DemoCatalog implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!catalog.treatments().isEmpty()) {
-            return;
+        if (catalog.treatments().isEmpty()) {
+            create();
         }
+        // Separately, so that trial databases from before the translations get them too.
+        catalog.addMissingTranslations(TRANSLATIONS);
+    }
+
+    private void create() {
         catalog.createRoom("Ordinacija 1", "Ordinacija");
         catalog.createRoom("Ordinacija 2", "Ordinacija");
         Room laserRoom = catalog.createRoom("Laser soba", "Laser");
@@ -44,7 +66,7 @@ class DemoCatalog implements ApplicationRunner {
         // Durations, roles and prior consultations are suggestions a doctor still has to confirm.
         Set<Role> doctor = Set.of(Role.DOCTOR);
         Set<Role> doctorOrNurse = Set.of(Role.DOCTOR, Role.NURSE);
-        catalog.createTreatment(new Treatment.Details("Konsultacija", 30, 5, 5, doctor, "Ordinacija", null, true,
+        catalog.createTreatment(new Treatment.Details("Konsultacija", Translations.NONE, 30, 5, 5, doctor, "Ordinacija", null, true,
                 false));
         inTreatmentRoom("Hijaluronski fileri", 45, 15, doctor, true);
         inTreatmentRoom("Botoks", 30, 10, doctor, true);
@@ -53,9 +75,9 @@ class DemoCatalog implements ApplicationRunner {
         inTreatmentRoom("PRP lica", 60, 15, doctor, true);
         inTreatmentRoom("Hemijski piling", 45, 10, doctorOrNurse, false);
         inTreatmentRoom("Medicinsko čišćenje lica", 60, 10, doctorOrNurse, false);
-        catalog.createTreatment(new Treatment.Details("Laserska epilacija", 60, 10, 5, doctorOrNurse, "Laser",
+        catalog.createTreatment(new Treatment.Details("Laserska epilacija", Translations.NONE, 60, 10, 5, doctorOrNurse, "Laser",
                 "Laser za epilaciju", false, false));
-        catalog.createTreatment(new Treatment.Details("Laser za fleke i kapilare", 45, 15, 5, doctor, "Laser",
+        catalog.createTreatment(new Treatment.Details("Laser za fleke i kapilare", Translations.NONE, 45, 15, 5, doctor, "Laser",
                 "Laser za kožu", false, true));
 
         for (Staff person : staff.activeWithAnyRole(Set.of(Role.DOCTOR, Role.NURSE))) {
@@ -69,7 +91,7 @@ class DemoCatalog implements ApplicationRunner {
 
     private void inTreatmentRoom(String name, int durationMin, int bufferMin, Set<Role> performedBy,
             boolean requiresPriorConsultation) {
-        catalog.createTreatment(new Treatment.Details(name, durationMin, bufferMin, 5, performedBy, "Ordinacija", null,
+        catalog.createTreatment(new Treatment.Details(name, Translations.NONE, durationMin, bufferMin, 5, performedBy, "Ordinacija", null,
                 false, requiresPriorConsultation));
     }
 }

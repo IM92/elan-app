@@ -13,9 +13,9 @@
   /* The home page for visitors uses only this burgundy, white and black. */
   --color-wine: #5a0016;
 
-  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-sans: 'Figtree', 'Onest', system-ui, sans-serif;
   --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-home: 'Gloock', Georgia, serif;
+  --font-home: 'Gloock', 'Playfair Display', Georgia, serif;
 }
 
 @layer base {
