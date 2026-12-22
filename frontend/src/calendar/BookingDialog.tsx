@@ -20,12 +20,26 @@ interface Choice {
 }
 
 /** Client, then treatment and slot, then ten minutes to confirm. */
-export function BookingDialog(props: { day: string; staffId?: number; onClose: () => void }) {
+export function BookingDialog(props: {
+  day: string
+  staffId?: number
+  /** What is already known, for example about somebody from the waitlist. */
+  client?: ClientResponse
+  treatmentId?: number
+  source?: HoldRequest['source']
+  /** Called instead of `onClose` once the appointment is confirmed. */
+  onBooked?: () => void
+  onClose: () => void
+}) {
   const { t } = useTranslation()
-  const [client, setClient] = useState<ClientResponse>()
+  const [client, setClient] = useState(props.client)
   const [held, setHeld] = useState<AppointmentResponse>()
   // Kept here, so that after letting a slot go the next one is a single tap away.
-  const [choice, setChoice] = useState<Choice>({ source: 'PHONE', day: props.day })
+  const [choice, setChoice] = useState<Choice>({
+    treatmentId: props.treatmentId,
+    source: props.source ?? 'PHONE',
+    day: props.day,
+  })
 
   return (
     <Dialog title={held ? t('booking.held') : t('booking.title')} onClose={props.onClose}>
@@ -37,11 +51,15 @@ export function BookingDialog(props: { day: string; staffId?: number; onClose: (
           choice={choice}
           onChoice={setChoice}
           staffId={props.staffId}
-          onChangeClient={() => setClient(undefined)}
+          onChangeClient={props.client ? undefined : () => setClient(undefined)}
           onHeld={setHeld}
         />
       ) : (
-        <ConfirmHold appointment={held} onAgain={() => setHeld(undefined)} onClose={props.onClose} />
+        <ConfirmHold
+          appointment={held}
+          onAgain={() => setHeld(undefined)}
+          onConfirmed={props.onBooked ?? props.onClose}
+        />
       )}
     </Dialog>
   )
@@ -84,7 +102,7 @@ function PickSlot(props: {
   choice: Choice
   onChoice: (choice: Choice) => void
   staffId?: number
-  onChangeClient: () => void
+  onChangeClient?: () => void
   onHeld: (appointment: AppointmentResponse) => void
 }) {
   const { client, choice, onChoice } = props
@@ -102,9 +120,11 @@ function PickSlot(props: {
             {client.firstName} {client.lastName}
           </span>
         </p>
-        <button type="button" className={secondaryButton} onClick={props.onChangeClient}>
-          {t('booking.changeClient')}
-        </button>
+        {props.onChangeClient && (
+          <button type="button" className={secondaryButton} onClick={props.onChangeClient}>
+            {t('booking.changeClient')}
+          </button>
+        )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Select
@@ -169,7 +189,7 @@ function PickSlot(props: {
   )
 }
 
-function ConfirmHold(props: { appointment: AppointmentResponse; onAgain: () => void; onClose: () => void }) {
+function ConfirmHold(props: { appointment: AppointmentResponse; onAgain: () => void; onConfirmed: () => void }) {
   const { appointment } = props
   const { t } = useTranslation()
   const secondsLeft = useSecondsUntil(appointment.expiresAt)
@@ -210,7 +230,7 @@ function ConfirmHold(props: { appointment: AppointmentResponse; onAgain: () => v
               type="button"
               className={primaryButton}
               disabled={confirm.isPending || release.isPending}
-              onClick={() => confirm.mutate(undefined, { onSuccess: props.onClose })}
+              onClick={() => confirm.mutate(undefined, { onSuccess: props.onConfirmed })}
             >
               {t('booking.confirm')}
             </button>

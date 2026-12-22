@@ -5,7 +5,10 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { api } from '../api/client'
 import type { StaffResponse } from '../api/schema'
 import { useConversations, waitingFor } from '../inbox/data'
-import { sectionsFor } from '../nav'
+import { sectionsFor, type Section } from '../nav'
+import { alertsOf, useStock } from '../stock/data'
+import { isDue, useOpenTasks } from '../tasks/data'
+import { useWaitlist } from '../waitlist/data'
 import { FormError } from './ui'
 
 const itemClass = 'flex min-h-11 w-full items-center rounded-lg px-4 text-left text-white hover:bg-white/10'
@@ -15,6 +18,12 @@ export function Shell({ me }: { me: StaffResponse }) {
   const queryClient = useQueryClient()
   const [menuOpen, setMenuOpen] = useState(false)
   const waiting = waitingFor(me, useConversations(me).data ?? []).length
+  const counts: Partial<Record<Section, number>> = {
+    inbox: waiting,
+    waitlist: useWaitlist(me).data?.filter((entry) => entry.status === 'NEW').length,
+    tasks: useOpenTasks().data?.filter(isDue).length,
+    stock: useStock(me).data?.filter((item) => item.active && alertsOf(item).length > 0).length,
+  }
   const closeMenu = () => setMenuOpen(false)
 
   const logout = useMutation({
@@ -39,7 +48,7 @@ export function Shell({ me }: { me: StaffResponse }) {
           onClick={() => setMenuOpen(!menuOpen)}
         >
           {menuOpen ? t('app.closeMenu') : t('app.menu')}
-          {!menuOpen && waiting > 0 && <WaitingCount count={waiting} />}
+          {!menuOpen && <Count section="inbox" count={waiting} />}
         </button>
       </header>
 
@@ -59,7 +68,7 @@ export function Shell({ me }: { me: StaffResponse }) {
               className={({ isActive }) => `${itemClass} ${isActive ? 'bg-white/15 font-semibold' : ''}`}
             >
               {t(`nav.${section}`)}
-              {section === 'inbox' && waiting > 0 && <WaitingCount count={waiting} />}
+              <Count section={section} count={counts[section] ?? 0} />
             </NavLink>
           ))}
         </nav>
@@ -87,12 +96,14 @@ export function Shell({ me }: { me: StaffResponse }) {
   )
 }
 
-function WaitingCount({ count }: { count: number }) {
+/** How many things in a section need somebody. */
+function Count({ section, count }: { section: Section; count: number }) {
   const { t } = useTranslation()
+  if (count === 0) return null
   return (
     <span className="ml-2 inline-flex min-w-6 justify-center rounded-full bg-amber-100 px-2 text-sm font-semibold text-amber-950">
       <span aria-hidden>{count}</span>
-      <span className="sr-only">{t('inbox.waitingCount', { count })}</span>
+      <span className="sr-only">{t(`attention.${section}`, { count })}</span>
     </span>
   )
 }

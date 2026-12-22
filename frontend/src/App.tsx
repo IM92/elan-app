@@ -18,6 +18,9 @@ import { Closures } from './settings/Closures'
 import { Devices, Rooms } from './settings/RoomsAndDevices'
 import { SettingsPage } from './settings/SettingsPage'
 import { Treatments } from './settings/Treatments'
+import { StockPage } from './stock/StockPage'
+import { TasksPage } from './tasks/TasksPage'
+import { WaitlistPage } from './waitlist/WaitlistPage'
 
 /** The chat is for visitors and must open without signing in. */
 export function App() {
@@ -72,6 +75,12 @@ function routesOf(section: Section, me: StaffResponse) {
           <Route path=":id" element={<InboxPage me={me} />} />
         </>
       )
+    case 'waitlist':
+      return <Route index element={<WaitlistPage me={me} />} />
+    case 'tasks':
+      return <Route index element={<TasksPage me={me} />} />
+    case 'stock':
+      return <Route index element={<StockPage me={me} />} />
     case 'settings':
       return (
         <Route element={<SettingsPage />}>

@@ -75,6 +75,41 @@ export function LoadError({ error, retry }: { error: Error; retry: () => void })
 
 export const dangerButton = `${BUTTON} border border-danger/50 bg-white text-danger hover:bg-danger/5`
 
+interface TextAreaProps extends ComponentProps<'textarea'> {
+  label: string
+  hint?: string
+  error?: string
+}
+
+export function TextArea({ label, hint, error, ...textarea }: TextAreaProps) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block font-medium">
+        {label}
+      </label>
+      <textarea
+        id={id}
+        rows={3}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || hint ? `${id}-note` : undefined}
+        className="w-full rounded-lg border border-muted/60 bg-white px-3 py-2 aria-invalid:border-danger"
+        {...textarea}
+      />
+      <Note id={`${id}-note`} hint={hint} error={error} />
+    </div>
+  )
+}
+
+/** Something that needs attention but is not urgent. The text says what, so colour is never the only sign. */
+export function AttentionLabel({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-block rounded-md border border-amber-600 bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-950">
+      {children}
+    </span>
+  )
+}
+
 interface SelectProps extends ComponentProps<'select'> {
   label: string
   hint?: string

@@ -1,11 +1,14 @@
 package rs.elan.app.staff;
 
+import java.util.List;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
@@ -18,6 +21,9 @@ import org.springframework.security.web.authentication.logout.HttpStatusReturnin
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.NullSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 @Configuration
@@ -35,6 +41,7 @@ class SecurityConfig {
                 .securityMatcher("/api/public/**")
                 // Nothing here relies on cookies, so there is nothing for a forged request to abuse.
                 .csrf(CsrfConfigurer::disable)
+                .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .securityContext(context -> context.securityContextRepository(new NullSecurityContextRepository()))
                 .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
@@ -63,6 +70,18 @@ class SecurityConfig {
                         .accessDeniedHandler((request, response, e) ->
                                 exceptionResolver.resolveException(request, response, null, e)))
                 .build();
+    }
+
+    /** The waitlist form is on the clinic's website, which is another origin than this app. */
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(@Value("${elan.website-origins}") List<String> websiteOrigins) {
+        CorsConfiguration form = new CorsConfiguration();
+        form.setAllowedOrigins(websiteOrigins);
+        form.setAllowedMethods(List.of("POST"));
+        form.setAllowedHeaders(List.of("Content-Type"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/public/waitlist", form);
+        return source;
     }
 
     @Bean

@@ -34,6 +34,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             "treatment_name_key", "error.name-taken",
             "room_name_key", "error.name-taken",
             "device_name_key", "error.name-taken",
+            "stock_item_name_key", "error.name-taken",
             "appointment_room_excl", "error.slot-taken",
             "appointment_device_excl", "error.slot-taken",
             "appointment_staff_excl", "error.slot-taken");

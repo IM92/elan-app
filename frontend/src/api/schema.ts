@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/waitlist/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/treatments/{id}": {
         parameters: {
             query?: never;
@@ -13,6 +29,54 @@ export interface paths {
         };
         get?: never;
         put: operations["updateTreatment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateTask"];
+        post?: never;
+        delete: operations["deleteTask"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateStockItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/deliveries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["correct"];
         post?: never;
         delete?: never;
         options?: never;
@@ -44,7 +108,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update"];
+        put: operations["update_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -92,7 +156,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["get"];
-        put: operations["update_1"];
+        put: operations["update_2"];
         post?: never;
         delete?: never;
         options?: never;
@@ -116,6 +180,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["waitlist"];
+        put?: never;
+        post: operations["add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/waitlist/{id}/client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["connectClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/waitlist/{id}/booked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markBooked"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/treatments": {
         parameters: {
             query?: never;
@@ -126,6 +238,102 @@ export interface paths {
         get: operations["treatments"];
         put?: never;
         post: operations["createTreatment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tasks"];
+        put?: never;
+        post: operations["createTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reopenTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks/{id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finishTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stock"];
+        put?: never;
+        post: operations["createStockItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/{id}/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["use"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/{id}/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["receive"];
         delete?: never;
         options?: never;
         head?: never;
@@ -190,6 +398,22 @@ export interface paths {
         get: operations["rooms"];
         put?: never;
         post: operations["createRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -484,6 +708,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tasks/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["assignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/conversations": {
         parameters: {
             query?: never;
@@ -584,6 +824,40 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        UpdateWaitlistEntryRequest: {
+            /** @enum {string} */
+            status: "NEW" | "CONTACTED" | "BOOKED" | "CLOSED";
+            /** Format: int64 */
+            treatmentId?: number;
+            note?: string;
+            /** Format: int64 */
+            version: number;
+        };
+        WaitlistEntryResponse: {
+            /** Format: int64 */
+            id: number;
+            firstName: string;
+            lastName: string;
+            phone: string;
+            email: string | null;
+            /** @enum {string} */
+            preferredLanguage: "sr" | "en" | "ru";
+            interest: string;
+            /** Format: int64 */
+            treatmentId: number | null;
+            treatmentName: string | null;
+            /** @enum {string} */
+            source: "WEB" | "RECEPTION";
+            /** @enum {string} */
+            status: "NEW" | "CONTACTED" | "BOOKED" | "CLOSED";
+            note: string | null;
+            /** Format: int64 */
+            clientId: number | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            version: number;
+        };
         TreatmentDetailsRequest: {
             name: string;
             /** Format: int32 */
@@ -624,6 +898,96 @@ export interface components {
             consultation: boolean;
             requiresPriorConsultation: boolean;
             active: boolean;
+            /** Format: int64 */
+            version: number;
+        };
+        TaskRequest: {
+            title: string;
+            note?: string;
+            /**
+             * Format: int64
+             * @description One person; with neither this nor a role, the task is for everyone
+             */
+            assignedTo?: number;
+            /** @enum {string} */
+            assignedRole?: "ADMIN" | "RECEPTION" | "DOCTOR" | "NURSE";
+            /** Format: date */
+            dueOn?: string;
+        };
+        UpdateTaskRequest: {
+            task: components["schemas"]["TaskRequest"];
+            /** Format: int64 */
+            version: number;
+        };
+        TaskResponse: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            note: string | null;
+            /** Format: int64 */
+            assignedTo: number | null;
+            assignedToName: string | null;
+            /** @enum {string|null} */
+            assignedRole: "ADMIN" | "RECEPTION" | "DOCTOR" | "NURSE" | null;
+            /** Format: date */
+            dueOn: string | null;
+            /** Format: int64 */
+            createdBy: number;
+            createdByName: string;
+            doneByName: string | null;
+            /** Format: date-time */
+            doneAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        StockItemRequest: {
+            name: string;
+            unit: string;
+            /** Format: int32 */
+            minimum: number;
+        };
+        UpdateStockItemRequest: {
+            item: components["schemas"]["StockItemRequest"];
+            active: boolean;
+            /** Format: int64 */
+            version: number;
+        };
+        StockBatchResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: date */
+            expiresOn: string | null;
+            /** @enum {string} */
+            expiry: "FINE" | "SOON" | "EXPIRED";
+            /** Format: int64 */
+            version: number;
+        };
+        StockItemResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            unit: string;
+            /** Format: int32 */
+            minimum: number;
+            active: boolean;
+            /**
+             * Format: int32
+             * @description Without expired deliveries
+             */
+            usable: number;
+            /** @description True once the usable quantity has fallen to the minimum */
+            low: boolean;
+            batches: components["schemas"]["StockBatchResponse"][];
+            /** Format: int64 */
+            version: number;
+        };
+        CorrectBatchRequest: {
+            /** Format: int32 */
+            quantity: number;
+            /** Format: date */
+            expiresOn?: string;
             /** Format: int64 */
             version: number;
         };
@@ -782,6 +1146,40 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        NewWaitlistEntryRequest: {
+            firstName: string;
+            lastName: string;
+            phone: string;
+            /** Format: email */
+            email?: string;
+            /** @enum {string} */
+            preferredLanguage: "sr" | "en" | "ru";
+            interest: string;
+            /** Format: int64 */
+            treatmentId?: number;
+            note?: string;
+            contactConsent?: boolean;
+        };
+        ConnectClientRequest: {
+            /**
+             * Format: int64
+             * @description An existing client; left out to add a new one
+             */
+            clientId?: number;
+        };
+        UseStockRequest: {
+            /** Format: int32 */
+            quantity: number;
+        };
+        DeliveryRequest: {
+            /** Format: int32 */
+            quantity: number;
+            /**
+             * Format: date
+             * @description The last day of use; left out when it does not expire
+             */
+            expiresOn?: string;
+        };
         CreateStaffRequest: {
             username: string;
             firstName: string;
@@ -813,6 +1211,21 @@ export interface components {
             approvedBy: number;
             /** Format: date-time */
             approvedAt: string;
+        };
+        WaitlistFormRequest: {
+            firstName: string;
+            lastName: string;
+            phone: string;
+            /** Format: email */
+            email?: string;
+            /** @enum {string} */
+            language: "sr" | "en" | "ru";
+            interest: string;
+            contactConsent?: boolean;
+            captchaToken?: string;
+        };
+        WaitlistFormReceived: {
+            message: string;
         };
         ChatMessageRequest: {
             text: string;
@@ -896,6 +1309,11 @@ export interface components {
             staffName: string;
             periods: components["schemas"]["Period"][];
         };
+        AssigneeResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
         ChatMessage: {
             /** Format: int64 */
             id: number;
@@ -959,7 +1377,7 @@ export interface components {
             /** @enum {string} */
             action: "CREATED" | "UPDATED" | "PASSWORD_CHANGED";
             /** @enum {string} */
-            entityType: "STAFF" | "CLIENT" | "APPOINTMENT" | "SAME_DAY_APPROVAL" | "MESSAGE";
+            entityType: "STAFF" | "CLIENT" | "APPOINTMENT" | "SAME_DAY_APPROVAL" | "MESSAGE" | "WAITLIST_ENTRY" | "STOCK_ITEM" | "STOCK_BATCH";
             /** Format: int64 */
             entityId: number;
             changes: {
@@ -984,9 +1402,19 @@ export interface components {
     headers: never;
     pathItems: never;
 }
+export type UpdateWaitlistEntryRequest = components['schemas']['UpdateWaitlistEntryRequest'];
+export type WaitlistEntryResponse = components['schemas']['WaitlistEntryResponse'];
 export type TreatmentDetailsRequest = components['schemas']['TreatmentDetailsRequest'];
 export type UpdateTreatmentRequest = components['schemas']['UpdateTreatmentRequest'];
 export type TreatmentResponse = components['schemas']['TreatmentResponse'];
+export type TaskRequest = components['schemas']['TaskRequest'];
+export type UpdateTaskRequest = components['schemas']['UpdateTaskRequest'];
+export type TaskResponse = components['schemas']['TaskResponse'];
+export type StockItemRequest = components['schemas']['StockItemRequest'];
+export type UpdateStockItemRequest = components['schemas']['UpdateStockItemRequest'];
+export type StockBatchResponse = components['schemas']['StockBatchResponse'];
+export type StockItemResponse = components['schemas']['StockItemResponse'];
+export type CorrectBatchRequest = components['schemas']['CorrectBatchRequest'];
 export type Shift = components['schemas']['Shift'];
 export type WorkingWeek = components['schemas']['WorkingWeek'];
 export type UpdateStaffRequest = components['schemas']['UpdateStaffRequest'];
@@ -1002,10 +1430,16 @@ export type UpdateClientRequest = components['schemas']['UpdateClientRequest'];
 export type ClientResponse = components['schemas']['ClientResponse'];
 export type MoveRequest = components['schemas']['MoveRequest'];
 export type AppointmentResponse = components['schemas']['AppointmentResponse'];
+export type NewWaitlistEntryRequest = components['schemas']['NewWaitlistEntryRequest'];
+export type ConnectClientRequest = components['schemas']['ConnectClientRequest'];
+export type UseStockRequest = components['schemas']['UseStockRequest'];
+export type DeliveryRequest = components['schemas']['DeliveryRequest'];
 export type CreateStaffRequest = components['schemas']['CreateStaffRequest'];
 export type ResetPasswordRequest = components['schemas']['ResetPasswordRequest'];
 export type SameDayApprovalRequest = components['schemas']['SameDayApprovalRequest'];
 export type SameDayApprovalResponse = components['schemas']['SameDayApprovalResponse'];
+export type WaitlistFormRequest = components['schemas']['WaitlistFormRequest'];
+export type WaitlistFormReceived = components['schemas']['WaitlistFormReceived'];
 export type ChatMessageRequest = components['schemas']['ChatMessageRequest'];
 export type StartChatRequest = components['schemas']['StartChatRequest'];
 export type ChatStarted = components['schemas']['ChatStarted'];
@@ -1020,6 +1454,7 @@ export type CreateAbsenceRequest = components['schemas']['CreateAbsenceRequest']
 export type AbsenceResponse = components['schemas']['AbsenceResponse'];
 export type Period = components['schemas']['Period'];
 export type WorkingTimeResponse = components['schemas']['WorkingTimeResponse'];
+export type AssigneeResponse = components['schemas']['AssigneeResponse'];
 export type ChatMessage = components['schemas']['ChatMessage'];
 export type ConversationResponse = components['schemas']['ConversationResponse'];
 export type MessageResponse = components['schemas']['MessageResponse'];
@@ -1029,6 +1464,32 @@ export type AuditPage = components['schemas']['AuditPage'];
 export type Change = components['schemas']['Change'];
 export type $defs = Record<string, never>;
 export interface operations {
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWaitlistEntryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WaitlistEntryResponse"];
+                };
+            };
+        };
+    };
     updateTreatment: {
         parameters: {
             query?: never;
@@ -1051,6 +1512,104 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TreatmentResponse"];
+                };
+            };
+        };
+    };
+    updateTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
+                };
+            };
+        };
+    };
+    deleteTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateStockItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStockItemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockItemResponse"];
+                };
+            };
+        };
+    };
+    correct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockItemResponse"];
                 };
             };
         };
@@ -1103,7 +1662,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1203,7 +1762,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -1255,6 +1814,100 @@ export interface operations {
             };
         };
     };
+    waitlist: {
+        parameters: {
+            query?: {
+                finished?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WaitlistEntryResponse"][];
+                };
+            };
+        };
+    };
+    add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewWaitlistEntryRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WaitlistEntryResponse"];
+                };
+            };
+        };
+    };
+    connectClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectClientRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WaitlistEntryResponse"];
+                };
+            };
+        };
+    };
+    markBooked: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WaitlistEntryResponse"];
+                };
+            };
+        };
+    };
     treatments: {
         parameters: {
             query?: never;
@@ -1295,6 +1948,192 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TreatmentResponse"];
+                };
+            };
+        };
+    };
+    tasks: {
+        parameters: {
+            query?: {
+                done?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"][];
+                };
+            };
+        };
+    };
+    createTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
+                };
+            };
+        };
+    };
+    reopenTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
+                };
+            };
+        };
+    };
+    finishTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskResponse"];
+                };
+            };
+        };
+    };
+    stock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockItemResponse"][];
+                };
+            };
+        };
+    };
+    createStockItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockItemResponse"];
+                };
+            };
+        };
+    };
+    use: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UseStockRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockItemResponse"];
+                };
+            };
+        };
+    };
+    receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockItemResponse"];
                 };
             };
         };
@@ -1431,6 +2270,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RoomResponse"];
+                };
+            };
+        };
+    };
+    submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaitlistFormRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WaitlistFormReceived"];
                 };
             };
         };
@@ -1978,6 +2841,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WorkingTimeResponse"][];
+                };
+            };
+        };
+    };
+    assignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AssigneeResponse"][];
                 };
             };
         };

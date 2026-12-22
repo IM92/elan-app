@@ -60,8 +60,14 @@ public class ClientService {
         if (repository.existsByPhone(normalized)) {
             return Optional.empty();
         }
-        return Optional.of(create(new Client.Details(requireName("firstName", firstName),
-                requireName("lastName", lastName), normalized, null, null, language, false, false)));
+        return Optional.of(add(firstName, lastName, normalized, null, language));
+    }
+
+    /** Without any consent: agreeing to one thing elsewhere does not cover reminders or marketing. */
+    @Transactional
+    public Client add(String firstName, String lastName, String phone, String email, Language language) {
+        return create(new Client.Details(requireName("firstName", firstName), requireName("lastName", lastName),
+                normalizePhone(phone), null, email, language, false, false));
     }
 
     private static String requireName(String field, String name) {
@@ -91,7 +97,7 @@ public class ClientService {
     }
 
     /** Stores numbers in one form, so that they can be searched and dialled. Null when blank. */
-    static String normalizePhone(String phone) {
+    public static String normalizePhone(String phone) {
         String compact = phone == null ? "" : phone.replaceAll("[\\s()/.-]", "");
         if (compact.isEmpty()) {
             return null;

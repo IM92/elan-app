@@ -9,7 +9,7 @@ import rs.elan.app.common.ApiException;
 /** Treatments, rooms and devices. Nothing is deleted, because past appointments refer to them. */
 @Service
 @Transactional
-class CatalogService {
+public class CatalogService {
 
     private final TreatmentRepository treatments;
     private final RoomRepository rooms;
@@ -22,6 +22,10 @@ class CatalogService {
     }
 
     @Transactional(readOnly = true)
+    public Treatment treatment(long id) {
+        return treatments.findById(id).orElseThrow(ApiException::notFound);
+    }
+
     List<Treatment> treatments() {
         return treatments.findAllByOrderByName();
     }
