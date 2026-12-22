@@ -8,4 +8,6 @@ interface AbsenceRepository extends JpaRepository<Absence, Long> {
 
     /** Everything that overlaps the period. */
     List<Absence> findAllByEndsAtAfterAndStartsAtBeforeOrderByStartsAt(Instant from, Instant to);
+
+    List<Absence> findAllByEndsAtAfter(Instant after);
 }

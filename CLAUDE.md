@@ -55,8 +55,9 @@ Backend packages are by feature, not by layer:
   blocked_until (= ends_at + buffer_min, for room and device), staff_blocked_until
   (= ends_at + staff_buffer_min), both set on create/update, status, source
   (WEB, INSTAGRAM, WHATSAPP, SMS, PHONE, RECEPTION; VIBER only on old rows), created_by (null = booked by the
-  client on the website, in the chat or the calendar), unseen (booked by the client and not yet noticed by the
-  reception, which marks it as seen in the calendar),
+  client on the website, in the chat or the calendar), unseen (booked, moved or cancelled by the client and not yet
+  noticed by the reception, which marks it as seen in the calendar) with client_action (which of the three),
+  inform_client (moved or cancelled by the clinic, and nobody has told the client yet),
   version (optimistic lock)
 - **Appointment status**: HELD (temporary hold, has expires_at) → CONFIRMED → CHECKED_IN →
   COMPLETED; or CANCELLED, NO_SHOW, EXPIRED
@@ -117,6 +118,10 @@ Backend packages are by feature, not by layer:
    Only to clients with a channel and consent, in the client's preferred_language.
    The website form and the chat ask "Želite li podsetnik?"; only the client's own clear yes counts as consent.
    Whoever books later than 24 h ahead is reminded at once, but not in the last 3 h.
+   A confirmed appointment that cannot take place (absence, closure, changed hours, person no longer active) stays
+   booked and is listed for the reception, worked out live and not stored. For it and for what the clinic cancels
+   or moves, `ClientNoticeService` prepares a text with up to three free slots (`notice.*` in client-texts, never
+   naming the treatment); staff call or send it themselves.
 9. **Every change to an appointment, message approval or client record writes an
    AuditLog row** (who, what, when, old → new).
 

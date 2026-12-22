@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
-import type { StaffResponse } from '../api/schema'
+import type { AppointmentResponse, StaffResponse } from '../api/schema'
 import { canBook } from '../auth'
 import { useRooms } from '../catalog'
 import { Choice, LoadError, Loading, PageTitle, primaryButton, secondaryButton } from '../components/ui'
 import { addDays, dayOf, formatLongDay, formatShortDay, formatTime, mondayOf, today } from '../time'
 import { AppointmentDialog } from './AppointmentDialog'
+import { Attention } from './Attention'
 import { BookingDialog } from './BookingDialog'
-import { useAppointments, useUnseenAppointments, useWorkingTimes } from './data'
+import { useAppointments, useWorkingTimes } from './data'
 import { Grid, type Column } from './Grid'
 import { blocksOf, isInCalendar, workingSpans, type Grouping } from './layout'
 import { StatusLabel } from './StatusLabel'
@@ -20,7 +21,7 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
   // Kept in the address, so that a reload or "back" returns to the same place. It holds no personal data.
   const [params, setParams] = useSearchParams()
   const [booking, setBooking] = useState<{ day: string; staffId?: number }>()
-  const [openId, setOpenId] = useState<number>()
+  const [opened, setOpened] = useState<AppointmentResponse>()
 
   const view: View = params.get('view') === 'week' ? 'week' : 'day'
   const grouping: Grouping = params.get('by') === 'room' ? 'room' : 'staff'
@@ -31,7 +32,6 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
   const appointments = useAppointments(from, to)
   const workingTimes = useWorkingTimes(from, to)
   const rooms = useRooms()
-  const unseen = useUnseenAppointments(me).data ?? []
 
   const change = (changed: Record<string, string>) =>
     setParams({ ...Object.fromEntries(params), ...changed }, { replace: true })
@@ -94,7 +94,7 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
           columns={columns}
           openingTimes={columns.flatMap(({ day }) => times.flatMap((time) => workingSpans(times, day, time.staffId)))}
           grouping={grouping}
-          onOpen={(appointment) => setOpenId(appointment.id)}
+          onOpen={setOpened}
           onFree={
             canBook(me)
               ? (free) =>
@@ -129,7 +129,8 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
     )
   }
 
-  const open = appointments.data?.find((appointment) => appointment.id === openId)
+  // It stays open after a move to a day that is not shown.
+  const open = opened && (appointments.data?.find((appointment) => appointment.id === opened.id) ?? opened)
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -192,36 +193,16 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
           ]}
         />
       </div>
-      {unseen.length > 0 && (
-        <details className="rounded-xl border border-amber-600 bg-amber-100 text-amber-950">
-          <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
-            {t('calendar.unseen', { count: unseen.length })}
-          </summary>
-          <ul className="divide-y divide-amber-600/40 border-t border-amber-600/40">
-            {unseen.map((appointment) => (
-              <li key={appointment.id}>
-                <button
-                  type="button"
-                  className="flex min-h-11 w-full flex-wrap items-center gap-x-4 px-4 py-2 text-left hover:bg-amber-200/60"
-                  onClick={() => {
-                    change({ day: dayOf(appointment.startsAt) })
-                    setOpenId(appointment.id)
-                  }}
-                >
-                  <span>
-                    {formatShortDay(dayOf(appointment.startsAt))} {formatTime(appointment.startsAt)}
-                  </span>
-                  <span className="font-semibold">{appointment.clientName}</span>
-                  <span>{appointment.treatmentName}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <Attention
+        me={me}
+        onOpen={(appointment) => {
+          change({ day: dayOf(appointment.startsAt) })
+          setOpened(appointment)
+        }}
+      />
       {content()}
       {booking && <BookingDialog {...booking} onClose={() => setBooking(undefined)} />}
-      {open && <AppointmentDialog key={open.id} appointment={open} me={me} onClose={() => setOpenId(undefined)} />}
+      {open && <AppointmentDialog key={open.id} appointment={open} me={me} onClose={() => setOpened(undefined)} />}
     </div>
   )
 }

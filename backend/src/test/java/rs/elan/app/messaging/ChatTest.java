@@ -76,6 +76,32 @@ class ChatTest extends SchedulingTest {
                 .query(Long.class).single()).isEqualTo(4);
     }
 
+    /** The reception hears about it even when it has already noticed the booking itself. */
+    @Test
+    void whatTheVisitorMovesOrCancelsIsNewForTheReceptionAgain() {
+        String chat = start();
+        asks(chat, tools -> hold(tools, "0605550210", "10:00"));
+        long id = jdbc.sql("SELECT id FROM appointment").query(Long.class).single();
+        asks(chat, tools -> tools.confirmAppointment(id));
+        assertThat(unseen()).containsExactly("BOOKED");
+        action(id, "seen");
+        assertThat(unseen()).isEmpty();
+
+        asks(chat, tools -> tools.moveAppointment(id, doctor, monday("11:00")));
+        assertThat(unseen()).containsExactly("MOVED");
+        action(id, "seen");
+
+        asks(chat, tools -> tools.cancelAppointment(id));
+        assertThat(unseen()).containsExactly("CANCELLED");
+        action(id, "seen");
+        assertThat(unseen()).isEmpty();
+        assertThat(body(get("/api/appointments/to-inform", reception))).isEqualTo("[]");
+    }
+
+    private List<String> unseen() {
+        return JsonPath.read(body(get("/api/appointments/unseen", reception)), "$[*].clientAction");
+    }
+
     @Test
     void remindersFollowTheVisitorsOwnAnswer() {
         String chat = start();

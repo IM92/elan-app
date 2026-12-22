@@ -3,8 +3,6 @@ package rs.elan.app.reminders;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -14,6 +12,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 import rs.elan.app.clients.Client;
+import rs.elan.app.clients.ClientTexts;
 import rs.elan.app.clients.Language;
 import rs.elan.app.common.ApiException;
 import rs.elan.app.common.ClinicTime;
@@ -43,15 +42,17 @@ class ReminderService {
     private final List<ReminderChannel> channels;
     private final AutomaticTasks tasks;
     private final MessageSource texts;
+    private final ClientTexts clientTexts;
     private final TransactionOperations transactions;
     private final Clock clock;
 
     ReminderService(ReminderRepository repository, List<ReminderChannel> channels, AutomaticTasks tasks,
-            MessageSource texts, TransactionOperations transactions, Clock clock) {
+            MessageSource texts, ClientTexts clientTexts, TransactionOperations transactions, Clock clock) {
         this.repository = repository;
         this.channels = channels.stream().sorted(Comparator.comparing(ReminderChannel::type)).toList();
         this.tasks = tasks;
         this.texts = texts;
+        this.clientTexts = clientTexts;
         this.transactions = transactions;
         this.clock = clock;
     }
@@ -106,7 +107,7 @@ class ReminderService {
     private ReminderChannel.Type send(Appointment appointment, Kind kind) {
         Client client = appointment.getClient();
         Language language = client.getPreferredLanguage();
-        String subject = text("reminder.subject", language);
+        String subject = clientTexts.text("reminder.subject", language);
         String text = textOf(appointment, kind, language);
         for (ReminderChannel channel : channels) {
             String address = channel.type() == ReminderChannel.Type.EMAIL ? client.getEmail() : client.getPhone();
@@ -142,32 +143,17 @@ class ReminderService {
     private void askReceptionToCall(long appointmentId) {
         Appointment appointment = repository.findAppointment(appointmentId).orElseThrow();
         String note = texts.getMessage("task.reminder-failed.note", new Object[] {
-                appointment.getClient().getFullName(), day(appointment, Language.sr), time(appointment)}, Locale.ROOT);
+                appointment.getClient().getFullName(), clientTexts.day(appointment.getStartsAt(), Language.sr),
+                clientTexts.time(appointment.getStartsAt())}, Locale.ROOT);
         tasks.add(Role.RECEPTION, texts.getMessage("task.reminder-failed.title", null, Locale.ROOT), note,
                 ClinicTime.dayOf(clock.instant()));
     }
 
     /** Says nothing about the treatment: others may see the client's phone. */
     private String textOf(Appointment appointment, Kind kind, Language language) {
-        return text(kind == Kind.DAY_BEFORE ? "reminder.day-before" : "reminder.first-visit", language,
-                day(appointment, language), time(appointment));
-    }
-
-    private String day(Appointment appointment, Language language) {
-        Locale locale = language == Language.sr ? Locale.forLanguageTag("sr-Latn") : Locale.of(language.name());
-        return local(appointment).format(DateTimeFormatter.ofPattern(text("reminder.day-format", language), locale));
-    }
-
-    private static String time(Appointment appointment) {
-        return local(appointment).format(DateTimeFormatter.ofPattern("HH:mm"));
-    }
-
-    private static ZonedDateTime local(Appointment appointment) {
-        return appointment.getStartsAt().atZone(ClinicTime.ZONE);
-    }
-
-    private String text(String key, Language language, Object... values) {
-        return texts.getMessage(key, values, Locale.of(language.name()));
+        return clientTexts.text(kind == Kind.DAY_BEFORE ? "reminder.day-before" : "reminder.first-visit", language,
+                clientTexts.day(appointment.getStartsAt(), language),
+                clientTexts.time(appointment.getStartsAt()));
     }
 
     record Overview(Client client, List<Reminder> reminders) {
