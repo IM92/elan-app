@@ -10,7 +10,7 @@ import rs.elan.app.common.ClinicTime;
 
 /** Invented visits for local development: the four weeks before today. */
 @Component
-@Profile("dev")
+@Profile("demo")
 class DemoVisits implements ApplicationRunner {
 
     private static final int DAYS = 28;

@@ -35,7 +35,8 @@ Backend packages are by feature, not by layer:
 - `cp .env.example .env` – once, then fill in the passwords
 - `docker compose up -d` – start PostgreSQL
 - `cd backend && ./mvnw verify` – build and run all tests (must pass before you finish a task)
-- `cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` – run with demo seed data
+- `cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` – run; the database starts empty, with one
+  administrator from `ELAN_FIRST_ADMIN_USERNAME` and `ELAN_FIRST_ADMIN_PASSWORD`. Profiles `dev,demo` also add demo data
 - `cd frontend && npm run dev` / `npm run build` / `npm run lint` / `npm test`
 - `cd frontend && npm run generate:api` – regenerate `src/api/schema.ts` after an API change (run `./mvnw verify` first)
 
@@ -222,7 +223,7 @@ implementation for dev and tests. Never call real external APIs from tests.
 - DTOs are records; never expose JPA entities from controllers.
 - Errors as RFC 7807 problem details.
 - Each new endpoint gets an integration test with Testcontainers.
-- Demo seed data (dev profile only) is clearly fictional: invented names, phone numbers
+- Starting the app never adds data, except with the profile `demo`, which is off by default. Demo data is clearly fictional: invented names, phone numbers
   starting with +381 60 555.
 
 ## Frontend look

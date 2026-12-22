@@ -8,7 +8,7 @@ import rs.elan.app.clients.Language;
 
 /** Invented people who wait for an appointment, for local development. */
 @Component
-@Profile("dev")
+@Profile("demo")
 class DemoWaitlist implements ApplicationRunner {
 
     private final WaitlistRepository repository;

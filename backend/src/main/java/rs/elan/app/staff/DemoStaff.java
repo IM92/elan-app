@@ -8,9 +8,9 @@ import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
-/** Invented people for local development. All share the password in ELAN_DEMO_PASSWORD. */
+/** Invented people, only with the demo profile. All share the password in ELAN_DEMO_PASSWORD. */
 @Component
-@Profile("dev")
+@Profile("demo")
 @Order(1)
 class DemoStaff implements ApplicationRunner {
 

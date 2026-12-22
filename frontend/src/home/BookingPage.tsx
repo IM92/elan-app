@@ -79,7 +79,7 @@ function Booking({ treatments, onChat }: { treatments: TreatmentInfo[]; onChat: 
     treatments.find((treatment) => treatment.id === chosenId) ??
     treatments.find((treatment) => treatment.consultation) ??
     treatments[0]
-  if (!chosen) return null
+  if (!chosen) return <p className={note}>{t.noTreatments}</p>
   const visit = firstVisitFor(chosen, treatments)
 
   return (

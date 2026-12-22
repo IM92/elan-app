@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 /** Invented clients for local development, one for each language. */
 @Component
-@Profile("dev")
+@Profile("demo")
 @Order(3)
 class DemoClients implements ApplicationRunner {
 

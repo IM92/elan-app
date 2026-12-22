@@ -9,7 +9,7 @@ import rs.elan.app.messaging.Conversation.Channel;
 
 /** Invented messages for local development. Comes after the clients, one of whom is writing. */
 @Component
-@Profile("dev")
+@Profile("demo")
 @Order(4)
 class DemoInbox implements ApplicationRunner {
 
