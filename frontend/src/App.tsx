@@ -72,7 +72,7 @@ function routesOf(section: Section, me: StaffResponse) {
         <>
           <Route index element={<ClientsPage />} />
           <Route path="new" element={<NewClientPage />} />
-          <Route path=":id" element={<EditClientPage />} />
+          <Route path=":id" element={<EditClientPage me={me} />} />
         </>
       )
     case 'inbox':

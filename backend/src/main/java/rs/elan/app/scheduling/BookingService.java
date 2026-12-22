@@ -65,6 +65,42 @@ class BookingService {
                 .stream().map(AppointmentResponse::of).toList();
     }
 
+    /** Everything the client has or had with us, the latest first. Slots that were only held do not count. */
+    @Transactional(readOnly = true)
+    List<AppointmentResponse> ofClient(long clientId) {
+        clients.get(clientId);
+        return appointments.findAllByClientIdAndStatusNotOrderByStartsAtDesc(clientId, EXPIRED).stream()
+                .map(AppointmentResponse::of).toList();
+    }
+
+    /** What clients booked themselves and nobody at the reception has noticed yet. */
+    @Transactional(readOnly = true)
+    List<AppointmentResponse> unseen() {
+        return appointments.findAllByUnseenTrueAndStatusAndEndsAtAfterOrderByStartsAt(CONFIRMED, clock.instant())
+                .stream().map(AppointmentResponse::of).toList();
+    }
+
+    AppointmentResponse markSeen(long id) {
+        startChange();
+        Appointment appointment = find(id);
+        Map<String, String> before = appointment.snapshot();
+        appointment.markSeen();
+        return save(appointment, before);
+    }
+
+    /**
+     * Refuses what somebody without any past visit could not book. Asked before looking at who it is, so that
+     * the answer says nothing about the person. Other bookings wait until the transaction ends.
+     */
+    void requireFreeForNewClient(long treatmentId, long staffId, Instant startsAt) {
+        startChange();
+        Treatment treatment = activeTreatment(treatmentId);
+        if (treatment.isRequiresPriorConsultation()) {
+            throw ApiException.conflict("error.consultation-required");
+        }
+        findFreeSlot(treatment, staffId, startsAt, null);
+    }
+
     /**
      * Keeps the slot for 10 minutes. Room and device are chosen here. {@code createdById} is null when
      * the client books in the website chat.
@@ -73,10 +109,7 @@ class BookingService {
             Long createdById) {
         startChange();
         Client client = clients.get(clientId);
-        Treatment treatment = treatments.findById(treatmentId).orElseThrow(ApiException::notFound);
-        if (!treatment.isActive()) {
-            throw ApiException.conflict("error.inactive");
-        }
+        Treatment treatment = activeTreatment(treatmentId);
         if (treatment.isRequiresPriorConsultation() && !appointments.hadConsultation(clientId)) {
             throw ApiException.conflict("error.consultation-required");
         }
@@ -189,12 +222,8 @@ class BookingService {
     }
 
     private Slot findSlot(Client client, Treatment treatment, long staffId, Instant startsAt, Long appointmentId) {
-        if (startsAt.isBefore(clock.instant())) {
-            throw ApiException.conflict("error.slot-in-past");
-        }
         // Checked first, so that nobody asks a doctor to approve a slot that is not free anyway.
-        Slot slot = availability.freeSlotAt(treatment, staffId, startsAt, appointmentId)
-                .orElseThrow(() -> ApiException.conflict("error.slot-taken"));
+        Slot slot = findFreeSlot(treatment, staffId, startsAt, appointmentId);
         LocalDate day = ClinicTime.dayOf(startsAt);
         boolean hasAnother = appointments.clientHasAnother(client.getId(), appointmentId == null ? 0 : appointmentId,
                 BLOCKING, ClinicTime.startOf(day), ClinicTime.startOf(day.plusDays(1)));
@@ -203,6 +232,22 @@ class BookingService {
             throw ApiException.conflict("error.same-day-approval-required");
         }
         return slot;
+    }
+
+    private Slot findFreeSlot(Treatment treatment, long staffId, Instant startsAt, Long appointmentId) {
+        if (startsAt.isBefore(clock.instant())) {
+            throw ApiException.conflict("error.slot-in-past");
+        }
+        return availability.freeSlotAt(treatment, staffId, startsAt, appointmentId)
+                .orElseThrow(() -> ApiException.conflict("error.slot-taken"));
+    }
+
+    private Treatment activeTreatment(long id) {
+        Treatment treatment = treatments.findById(id).orElseThrow(ApiException::notFound);
+        if (!treatment.isActive()) {
+            throw ApiException.conflict("error.inactive");
+        }
+        return treatment;
     }
 
     private AppointmentResponse changeStatus(Appointment appointment, AppointmentStatus to, AppointmentStatus... from) {

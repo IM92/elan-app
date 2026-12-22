@@ -116,6 +116,7 @@ class ChatTools {
                 return attempt(() -> transactions.execute(status -> {
                     Conversation conversation = conversations.lock(conversationId).orElseThrow();
                     if (conversation.getClient() == null) {
+                        booking.requireFreeForNewClient(treatmentId, staffId, instant(startsAt));
                         var client = clients.register(firstName, lastName, phone, conversation.getLanguage(),
                                 false);
                         if (client.isEmpty()) {
@@ -189,6 +190,8 @@ class ChatTools {
     private static String explain(String code) {
         return switch (code) {
             case "slot-taken", "slot-in-past" -> "this slot is not free. Look up free slots again.";
+            case "short-notice" -> "this slot starts too soon to be booked here. Offer a later one, or call the "
+                    + "reception.";
             case "hold-expired" -> "the 10 minutes are over. Look up free slots and hold one again.";
             case "consultation-required" -> "this treatment requires a completed consultation. Offer a consultation.";
             case "same-day-approval-required" -> "the visitor already has an appointment that day, and a second one "
