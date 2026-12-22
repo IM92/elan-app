@@ -10,11 +10,14 @@ import { AppointmentDialog } from './AppointmentDialog'
 import { Attention } from './Attention'
 import { BookingDialog } from './BookingDialog'
 import { useAppointments, useWorkingTimes } from './data'
+import { DayLists } from './DayLists'
 import { Grid, type Column } from './Grid'
-import { blocksOf, isInCalendar, workingSpans, type Grouping } from './layout'
+import { blocksOf, isInCalendar, listOf, workingSpans, type Grouping } from './layout'
 import { StatusLabel } from './StatusLabel'
 
 type View = 'day' | 'week'
+/** The signed-in person's own appointments, or everybody's by person or by room. */
+type Shown = 'mine' | Grouping
 
 export function CalendarPage({ me }: { me: StaffResponse }) {
   const { t } = useTranslation()
@@ -24,7 +27,9 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
   const [opened, setOpened] = useState<AppointmentResponse>()
 
   const view: View = params.get('view') === 'week' ? 'week' : 'day'
-  const grouping: Grouping = params.get('by') === 'room' ? 'room' : 'staff'
+  const treats = me.roles.includes('DOCTOR') || me.roles.includes('NURSE')
+  const shown = (['mine', 'staff', 'room'] as const).find((value) => value === params.get('by')) ?? (canBook(me) ? 'staff' : 'mine')
+  const grouping: Grouping = shown === 'room' ? 'room' : 'staff'
   const day = /^\d{4}-\d{2}-\d{2}$/.test(params.get('day') ?? '') ? params.get('day')! : today()
   const from = view === 'day' ? day : mondayOf(day)
   const to = view === 'day' ? day : addDays(from, 6)
@@ -42,11 +47,13 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
     for (const query of [appointments, workingTimes, rooms]) {
       if (query.isError) return <LoadError error={query.error} retry={() => void query.refetch()} />
     }
-    const booked = appointments.data ?? []
-    const times = workingTimes.data ?? []
+    const isShown = ({ staffId }: { staffId: number }) => shown !== 'mine' || staffId === me.id
+    const booked = (appointments.data ?? []).filter(isShown)
+    const times = (workingTimes.data ?? []).filter(isShown)
 
     // People and rooms that are no longer active still show while they have appointments.
     const lanes = new Map<number, string>()
+    if (shown === 'mine') lanes.set(me.id, `${me.firstName} ${me.lastName}`)
     if (grouping === 'staff') {
       times.forEach((time) => lanes.set(time.staffId, time.staffName))
       booked.filter(isInCalendar).forEach((a) => lanes.set(a.staffId, a.staffName))
@@ -67,22 +74,35 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
       blocks: blocksOf(booked, columnDay, grouping, id),
     })
     const wanted = Number(params.get('id'))
-    const chosen = lanes.has(wanted) ? wanted : [...lanes.keys()][0]!
+    // In a week everybody is shown together until one person or room is chosen.
+    const chosen = shown === 'mine' ? me.id : lanes.has(wanted) ? wanted : undefined
+    const days = Array.from({ length: view === 'day' ? 1 : 7 }, (_, index) => addDays(from, index))
     const columns =
       view === 'day'
         ? [...lanes].map(([id, name]) => column(id, day, name))
-        : Array.from({ length: 7 }, (_, index) => addDays(from, index)).map((d) => column(chosen, d, formatShortDay(d)))
+        : chosen === undefined
+          ? []
+          : days.map((d) => column(chosen, d, formatShortDay(d)))
+    const lists = (
+      <DayLists
+        days={days.map((d) => listOf(booked, times, d))}
+        own={shown === 'mine'}
+        onOpen={setOpened}
+        onDay={view === 'week' ? (d) => change({ view: 'day', day: d }) : undefined}
+      />
+    )
 
     const ended = booked.filter((appointment) => !isInCalendar(appointment))
     return (
       <div className="space-y-4">
-        {view === 'week' && (
+        {view === 'week' && shown !== 'mine' && (
           <select
             aria-label={t(grouping === 'staff' ? 'calendar.person' : 'calendar.room')}
             className="min-h-11 rounded-lg border border-muted/60 bg-white px-3"
-            value={chosen}
+            value={chosen ?? ''}
             onChange={(event) => change({ id: event.target.value })}
           >
+            <option value="">{t('calendar.everyone')}</option>
             {[...lanes].map(([id, name]) => (
               <option key={id} value={id}>
                 {name}
@@ -90,21 +110,29 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
             ))}
           </select>
         )}
-        <Grid
-          columns={columns}
-          openingTimes={columns.flatMap(({ day }) => times.flatMap((time) => workingSpans(times, day, time.staffId)))}
-          grouping={grouping}
-          onOpen={setOpened}
-          onFree={
-            canBook(me)
-              ? (free) =>
-                  setBooking({
-                    day: free.day < today() ? today() : free.day,
-                    staffId: grouping === 'staff' ? free.id : undefined,
-                  })
-              : undefined
-          }
-        />
+        {/* On a phone one's own appointments are a plain list, which needs no scrolling sideways. */}
+        {(shown === 'mine' || columns.length === 0) && (
+          <div className={columns.length > 0 ? 'md:hidden' : undefined}>{lists}</div>
+        )}
+        {columns.length > 0 && (
+          <div className={shown === 'mine' ? 'max-md:hidden' : undefined}>
+            <Grid
+              columns={columns}
+              openingTimes={columns.flatMap(({ day }) => times.flatMap((time) => workingSpans(times, day, time.staffId)))}
+              grouping={grouping}
+              onOpen={setOpened}
+              onFree={
+                canBook(me)
+                  ? (free) =>
+                      setBooking({
+                        day: free.day < today() ? today() : free.day,
+                        staffId: grouping === 'staff' ? free.id : undefined,
+                      })
+                  : undefined
+              }
+            />
+          </div>
+        )}
         {ended.length > 0 && (
           <details>
             <summary className="flex min-h-11 cursor-pointer items-center font-medium text-muted">
@@ -147,7 +175,7 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
           </button>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <button
           type="button"
           className={secondaryButton}
@@ -183,11 +211,12 @@ export function CalendarPage({ me }: { me: StaffResponse }) {
             { value: 'week', label: t('calendar.week') },
           ]}
         />
-        <Choice<Grouping>
+        <Choice<Shown>
           label={t('calendar.grouping')}
-          value={grouping}
+          value={shown}
           onChange={(value) => change({ by: value, id: '' })}
           options={[
+            ...(treats ? [{ value: 'mine' as const, label: t('calendar.mine') }] : []),
             { value: 'staff', label: t('calendar.byStaff') },
             { value: 'room', label: t('calendar.byRoom') },
           ]}
