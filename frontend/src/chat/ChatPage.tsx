@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { ChatAnswered, ChatMessage, ChatStarted } from '../api/schema'
-import { Choice, primaryButton, secondaryButton } from '../components/ui'
+import { primaryButton, secondaryButton } from '../components/ui'
+import { LANGUAGES, type Language } from '../languages'
 import texts from '../locales/chat.json'
-
-export type Language = keyof typeof texts
 
 /** Staff can answer at any time, so the page keeps looking for new messages. */
 const POLL_MS = 4000
@@ -88,17 +87,20 @@ function Start(props: { language: Language; onLanguage: (language: Language) => 
   return (
     <div className="space-y-6 p-5">
       <h2 className="font-display text-3xl font-semibold">{t.title}</h2>
-      <Choice<Language>
-        label="Jezik / Language / Язык / Мова"
-        value={props.language}
-        onChange={props.onLanguage}
-        options={[
-          { value: 'sr', label: 'Srpski' },
-          { value: 'en', label: 'English' },
-          { value: 'ru', label: 'Русский' },
-          { value: 'uk', label: 'Українська' },
-        ]}
-      />
+      <div role="group" aria-label="Jezik / Language / Язык / Мова" className="grid grid-cols-2 gap-2">
+        {LANGUAGES.map(({ language, name }) => (
+          <button
+            key={language}
+            type="button"
+            lang={language}
+            aria-pressed={language === props.language}
+            className="min-h-11 rounded-lg border border-muted/40 px-2 font-medium text-primary hover:bg-blush aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white"
+            onClick={() => props.onLanguage(language)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       <p className="text-muted">{t.assistant}</p>
       {problem && (
         <p role="alert" className="font-medium text-danger">

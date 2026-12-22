@@ -1,0 +1,168 @@
+{
+  "language": "Language",
+  "network": "There is no connection to the server. Please check your internet connection and try again.",
+  "trial": "Test version. Please use invented names and phone numbers.",
+  "preview": {
+    "label": "View of the page",
+    "waitlist": "Waiting list",
+    "calendar": "Calendar (demo)"
+  },
+  "loading": "Loading…",
+  "retry": "Try again",
+  "nav": {
+    "main": "Main menu",
+    "prices": "Treatments",
+    "doctors": "Doctors",
+    "clinic": "Clinic",
+    "questions": "Questions",
+    "contact": "Contact"
+  },
+  "before": {
+    "cta": "Join the list",
+    "ctaTreatment": "I’m interested",
+    "ctaDoctor": "Sign up for a consultation",
+    "headline": "Aesthetic medicine is coming to Belgrade Waterfront.",
+    "title": "Be among the first.",
+    "intro": "Leave your contact details and we will let you know as soon as appointments open for booking.",
+    "contactTitle": "Write to us",
+    "lead": "Be the first to know when appointments open, and start with a conversation with a doctor.",
+    "steps": [
+      ["Leave your contact details", "Join the list and tell us what you are interested in."],
+      ["Come to a consultation", "The doctor explains where to start and what result you can realistically expect."],
+      ["Choose an appointment", "You book the treatment when it suits you. The time, the room and the device are yours."]
+    ]
+  },
+  "after": {
+    "cta": "Book an appointment",
+    "ctaTreatment": "Book",
+    "ctaDoctor": "Book a consultation",
+    "headline": "Aesthetic medicine at Belgrade Waterfront.",
+    "title": "Choose an appointment. It is confirmed at once.",
+    "intro": "The appointment is yours as soon as you confirm it with the code from the SMS.",
+    "contactTitle": "Write to us or visit",
+    "lead": "See the free appointments and the price before you come, without waiting for a call.",
+    "steps": [
+      ["Choose an appointment", "You see the free times and confirm the one that suits you right away."],
+      ["Come to a consultation", "The doctor explains where to start and what result you can realistically expect."],
+      ["Come back for the treatment", "You book the treatment when it suits you. The time, the room and the device are yours."]
+    ]
+  },
+  "intro": {
+    "label": "Introduction",
+    "soon": "Opening soon",
+    "picture": "Drawing: a doctor performs a facial treatment on a client in a burgundy dress",
+    "entrance": "Drawing: a lady in front of the entrance with the burgundy ÉLAN Institute awning",
+    "seePrices": "See the treatments",
+    "question": "Any questions?",
+    "doctor": "Meet the doctor at a consultation"
+  },
+  "form": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "email": "Email (optional)",
+    "again": "New sign-up"
+  },
+  "waitlist": {
+    "title": "Join the waiting list",
+    "interest": "What are you interested in?",
+    "consent": "I agree that ÉLAN Institute may contact me when the clinic opens.",
+    "submit": "Sign me up",
+    "doneTitle": "You are on the list",
+    "done": "We will contact you before the opening."
+  },
+  "booking": {
+    "title": "Book an appointment",
+    "treatment": "Treatment",
+    "visited": "Have you been to us before?",
+    "first": "First time",
+    "returning": "I have been before",
+    "returningNote": "Write to us and the reception will book your appointment. This way nobody else can book in your name.",
+    "consultFirst": "Before this treatment you first come to a consultation. The times below are for the consultation.",
+    "day": "Day",
+    "moreDays": "Show more days",
+    "time": "Free times",
+    "none": "There are no free appointments in the next two weeks. Write to us.",
+    "chosen": "Your appointment",
+    "at": "at",
+    "reminderTitle": "Would you like a reminder?",
+    "reminder": "Yes, remind me of the appointment by WhatsApp or SMS. If you change your mind, just write to us.",
+    "sendCode": "Send me a code",
+    "codeSent": "We have sent an SMS with a code to",
+    "codeValid": "The code is valid for 10 minutes.",
+    "codeTrial": "Test mode: no SMS was sent. Your code is",
+    "code": "Code from the SMS",
+    "codeAgain": "Send a new code",
+    "changePhone": "Change my details",
+    "confirm": "Confirm the appointment",
+    "otherTime": "Choose another time",
+    "doneTitle": "Your appointment is confirmed",
+    "done": "If you want to move or cancel it, write to us.",
+    "another": "Back to the appointments"
+  },
+  "prices": {
+    "title": "Treatments and prices",
+    "intro": "The duration includes only the time you spend with us.",
+    "line": "min · [PRICE] RSD"
+  },
+  "doctors": {
+    "name": "Dr Julia Zelenskaya",
+    "speciality": "Dermatology and aesthetic medicine",
+    "bio": ["Specialist in dermatology and venereology with 12 years of experience. She worked in Ukraine and the Netherlands, and then as lead skin therapist at two clinics in Sydney.", "She trained in facial anatomy in Vienna and now teaches online courses for doctors on the use of botulinum toxin.", "At your first consultation she will explain where she would start, what result you can realistically expect and what she would leave just as it is."],
+    "others": "[OTHER TEAM MEMBERS, ONCE THE CLINIC INTRODUCES THEM]"
+  },
+  "clinic": {
+    "title": "About the clinic",
+    "picture": "Drawing: skin analysis at a consultation",
+    "about": "Élan is a French word for energy, style, elegance and confidence.",
+    "facts": [
+      ["Where we are:", "Belgrade Waterfront, [EXACT ADDRESS]"],
+      ["When we are open:", "[OPENING HOURS]"],
+      ["Languages:", "[TO BE CONFIRMED BY THE CLINIC]"]
+    ],
+    "opening": ["Opening:", "soon"]
+  },
+  "founder": {
+    "title": "Founder",
+    "photo": "[PHOTO OF THE FOUNDER]",
+    "name": "Nemanja Ivanišević",
+    "bio": "Also the founder of @premier_pharm and @aesthecast, and co-founder and creative director of @danahome."
+  },
+  "questions": {
+    "title": "Before your first visit",
+    "items": [
+      ["Do I need a consultation?", "For some treatments, yes. When you choose one of them, the website offers you a consultation right away."],
+      ["Can I have two treatments on the same day?", "Perhaps. A doctor decides, for you personally and for those treatments."]
+    ],
+    "cancel": ["How do I cancel or move an appointment?", "Write to us at least 24 hours before. [RULE TO BE CONFIRMED BY THE CLINIC]"]
+  },
+  "contact": {
+    "lines": ["Belgrade Waterfront, [EXACT ADDRESS]", "[OPENING HOURS]", "[PARKING AND ENTRANCE]"],
+    "missing": ["Viber [NUMBER]", "WhatsApp [NUMBER]", "Phone [NUMBER]"],
+    "where": "Where we are",
+    "staff": "Staff sign-in"
+  },
+  "reasons": {
+    "label": "Why ÉLAN",
+    "title": "The quiet confidence of feeling good in your own skin.",
+    "items": [
+      ["The doctor comes first", "Questions about medication, allergies or pregnancy go straight to a doctor."],
+      ["The price in advance", "You know the final price before the treatment starts."],
+      ["An appointment that holds", "The time is yours as soon as you confirm it."],
+      ["An honest conversation", "You also hear what is better left just as it is."]
+    ]
+  },
+  "start": {
+    "title": "Where would you like to start?",
+    "all": "All treatments and prices",
+    "more": "See the treatments",
+    "consultation": ["Consultation", "A conversation and a skin analysis. For some treatments this is the first step."],
+    "care": ["Skin care and renewal", "Cleansing, peels, mesotherapy, biorevitalisation and PRP."],
+    "laser": ["Laser and devices", "Removal of dark spots and capillaries, and laser hair removal."],
+    "carePicture": "Drawing: a doctor performs a facial treatment",
+    "laserPicture": "Drawing: a facial treatment with a device"
+  },
+  "visit": {
+    "title": "What the first visit is like"
+  }
+}
