@@ -39,6 +39,8 @@ export function AuditPage() {
         return names.get(Number(value)) ?? value
       case 'status':
         return t(entity === 'WAITLIST_ENTRY' ? `waitlist.statuses.${value}` : `appointmentStatus.${value}`)
+      case 'aiDraft':
+        return t(`audit.aiDraft.${value}`)
       case 'category':
         return t(`inbox.categories.${value}`)
       case 'preferredLanguage':

@@ -1,37 +1,22 @@
 package rs.elan.app.integrations;
 
-import com.anthropic.client.AnthropicClient;
-import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.errors.AnthropicException;
-import com.anthropic.models.beta.AnthropicBeta;
-import com.anthropic.models.beta.messages.BetaCacheControlEphemeral;
-import com.anthropic.models.beta.messages.BetaContentBlockParam;
-import com.anthropic.models.beta.messages.BetaMessage;
 import com.anthropic.models.beta.messages.BetaMessageParam;
 import com.anthropic.models.beta.messages.BetaOutputConfig;
 import com.anthropic.models.beta.messages.BetaStopReason;
-import com.anthropic.models.beta.messages.BetaTextBlockParam;
-import com.anthropic.models.beta.messages.BetaToolResultBlockParam;
 import com.anthropic.models.beta.messages.BetaToolUseBlock;
 import com.anthropic.models.beta.messages.MessageCreateParams;
 import com.fasterxml.jackson.annotation.JsonClassDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import java.time.DateTimeException;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import rs.elan.app.clients.Language;
 
-/** Claude through the Messages API. Nothing from a conversation is ever logged here. */
+/** The website chatbot, played by Claude. */
 class ClaudeChatAssistant implements ChatAssistant {
-
-    private static final long MAX_TOKENS = 8000;
-    /** More rounds than any sensible booking needs; stops a conversation that goes in circles. */
-    private static final int MAX_ROUNDS = 8;
 
     private static final String ASSESS_PROMPT = """
             You sort messages that visitors write in the website chat of an aesthetic medicine clinic.
@@ -146,27 +131,24 @@ class ClaudeChatAssistant implements ChatAssistant {
         public String reason;
     }
 
-    private final AnthropicClient client;
-    private final String model;
+    private final ClaudeClient claude;
 
-    ClaudeChatAssistant(String apiKey, String baseUrl, String model) {
-        this.client = AnthropicOkHttpClient.builder().apiKey(apiKey).baseUrl(baseUrl)
-                .timeout(Duration.ofSeconds(45)).maxRetries(1).build();
-        this.model = model;
+    ClaudeChatAssistant(ClaudeClient claude) {
+        this.claude = claude;
     }
 
     @Override
     public Assessment assess(List<Turn> conversation) {
-        var params = request(ASSESS_PROMPT, conversation).outputConfig(Assessment.class, BetaOutputConfig.Effort.LOW)
+        var params = claude.request(ASSESS_PROMPT, conversation).outputConfig(Assessment.class, BetaOutputConfig.Effort.LOW)
                 .build();
         try {
-            var response = client.beta().messages().create(params);
+            var response = claude.messages().create(params);
             BetaStopReason stop = response.stopReason().orElse(null);
             if (BetaStopReason.REFUSAL.equals(stop)) {
                 // The safety system will not touch it, so neither may the chatbot.
                 return new Assessment(Category.MEDICAL, Language.sr);
             }
-            requireEndOfTurn(stop);
+            ClaudeClient.requireEndOfTurn(stop);
             Assessment assessment = response.content().stream().flatMap(block -> block.text().stream())
                     .reduce((earlier, last) -> last)
                     .orElseThrow(() -> new UnavailableException("no text")).text();
@@ -175,13 +157,13 @@ class ClaudeChatAssistant implements ChatAssistant {
             }
             return assessment;
         } catch (AnthropicException e) {
-            throw unavailable(e);
+            throw ClaudeClient.unavailable(e);
         }
     }
 
     @Override
     public String reply(List<Turn> conversation, Context context, Tools tools) {
-        MessageCreateParams.Builder params = request(REPLY_PROMPT.formatted(context.language(), context.treatments()),
+        MessageCreateParams.Builder params = claude.request(REPLY_PROMPT.formatted(context.language(), context.treatments()),
                 conversation)
                 // Changes with every message, so it comes last and leaves the text before it cacheable.
                 .addMessage(BetaMessageParam.ofSystem(context.situation()))
@@ -192,41 +174,7 @@ class ClaudeChatAssistant implements ChatAssistant {
                 .addTool(MoveAppointment.class)
                 .addTool(CancelAppointment.class)
                 .addTool(CallReception.class);
-        try {
-            for (int round = 0; round < MAX_ROUNDS; round++) {
-                BetaMessage response = client.beta().messages().create(params.build());
-                BetaStopReason stop = response.stopReason().orElse(null);
-                if (!BetaStopReason.TOOL_USE.equals(stop)) {
-                    requireEndOfTurn(stop);
-                    return textOf(response);
-                }
-                params.addMessage(response);
-                List<BetaContentBlockParam> results = new ArrayList<>();
-                response.content().stream().flatMap(block -> block.toolUse().stream()).forEach(call ->
-                        results.add(BetaContentBlockParam.ofToolResult(BetaToolResultBlockParam.builder()
-                                .toolUseId(call.id()).content(run(call, tools)).build())));
-                params.addMessage(BetaMessageParam.ofUserOfContentBlockParams(results));
-            }
-        } catch (AnthropicException e) {
-            throw unavailable(e);
-        }
-        throw new UnavailableException("too many rounds");
-    }
-
-    private MessageCreateParams.Builder request(String system, List<Turn> conversation) {
-        MessageCreateParams.Builder params = MessageCreateParams.builder()
-                .model(model)
-                .maxTokens(MAX_TOKENS)
-                // Another model answers when the first one's safety filter wrongly stops a harmless request.
-                .addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01)
-                .fallbacksDefault()
-                .systemOfBetaTextBlockParams(List.of(BetaTextBlockParam.builder().text(system)
-                        .cacheControl(BetaCacheControlEphemeral.builder().build()).build()));
-        for (Turn turn : conversation) {
-            params.addMessage(turn.fromVisitor() ? BetaMessageParam.ofUser(turn.text())
-                    : BetaMessageParam.ofAssistant(turn.text()));
-        }
-        return params;
+        return claude.converse(params, call -> run(call, tools));
     }
 
     private static String run(BetaToolUseBlock call, Tools tools) {
@@ -257,25 +205,5 @@ class ClaudeChatAssistant implements ChatAssistant {
         } catch (DateTimeException | NullPointerException e) {
             return "Not done: a value is missing or a date is not in the required form.";
         }
-    }
-
-    private static String textOf(BetaMessage response) {
-        String text = response.content().stream().flatMap(block -> block.text().stream())
-                .map(block -> block.text()).collect(Collectors.joining("\n")).strip();
-        if (text.isEmpty()) {
-            throw new UnavailableException("no text");
-        }
-        return text;
-    }
-
-    private static void requireEndOfTurn(BetaStopReason stop) {
-        if (!BetaStopReason.END_TURN.equals(stop)) {
-            throw new UnavailableException("stopped: " + stop);
-        }
-    }
-
-    /** Only the kind of error is kept, because its message can quote the conversation. */
-    private static UnavailableException unavailable(AnthropicException e) {
-        return new UnavailableException(e.getClass().getSimpleName());
     }
 }

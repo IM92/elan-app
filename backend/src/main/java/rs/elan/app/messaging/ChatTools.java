@@ -73,23 +73,39 @@ class ChatTools {
                                 .collect(Collectors.joining("\n")));
     }
 
+    /** For suggested replies. Does not name the client, whom the AI does not need to know. */
+    @Transactional(readOnly = true)
+    public String situationForDraft(long conversationId) {
+        Client client = conversations.findById(conversationId).orElseThrow().getClient();
+        List<OwnAppointment> upcoming = client == null ? List.of() : booking.upcoming(client.getId());
+        return "It is now %s in the clinic. ".formatted(at(clock.instant()))
+                + (client == null ? "It is not known who the client is."
+                        : upcoming.isEmpty() ? "The client has no upcoming appointments."
+                        : "The client's upcoming appointments:\n" + upcoming.stream().map(ChatTools::describe)
+                                .collect(Collectors.joining("\n")));
+    }
+
+    String freeSlots(long treatmentId, LocalDate from, LocalDate to) {
+        return attempt(() -> {
+            LocalDate last = to.isAfter(from.plusDays(MAX_DAYS - 1)) ? from.plusDays(MAX_DAYS - 1) : to;
+            List<FreeSlot> slots = booking.freeSlots(treatmentId, from, last);
+            if (!slots.isEmpty()) {
+                return list(slots);
+            }
+            return booking.freeSlots(treatmentId, from, from.plusDays(30)).stream().findFirst()
+                    .map(slot -> "Nothing is free then. The first free slot after that is "
+                            + at(slot.startsAt()) + ", " + person(slot) + ".")
+                    .orElse("Nothing is free in the 30 days from " + from + ".");
+        });
+    }
+
     /** {@code callReception} is run when the assistant asks for a person. */
     ChatAssistant.Tools forConversation(long conversationId, Runnable callReception) {
         return new ChatAssistant.Tools() {
 
             @Override
             public String findFreeSlots(long treatmentId, LocalDate from, LocalDate to) {
-                return attempt(() -> {
-                    LocalDate last = to.isAfter(from.plusDays(MAX_DAYS - 1)) ? from.plusDays(MAX_DAYS - 1) : to;
-                    List<FreeSlot> slots = booking.freeSlots(treatmentId, from, last);
-                    if (!slots.isEmpty()) {
-                        return list(slots);
-                    }
-                    return booking.freeSlots(treatmentId, from, from.plusDays(30)).stream().findFirst()
-                            .map(slot -> "Nothing is free then. The first free slot after that is "
-                                    + at(slot.startsAt()) + ", " + person(slot) + ".")
-                            .orElse("Nothing is free in the 30 days from " + from + ".");
-                });
+                return freeSlots(treatmentId, from, to);
             }
 
             @Override

@@ -67,7 +67,8 @@ Backend packages are by feature, not by layer:
   and contact_name
 - **Message**: conversation, direction, body, category (GENERAL, BOOKING, MEDICAL, COMPLAINT, SPAM),
   photo (yes/no), external_id (the other app's id, so a repeated delivery is stored once),
-  ai_draft (not built yet), approved_by, sent_at
+  ai_draft (on a client's message: a suggestion not sent yet; on an answer: the suggestion it was made from),
+  approved_by, sent_at
 - **Task**: title, note, for one staff member, one role or everyone, due date, created_by, done_by, done_at.
   People see tasks for them, for their roles, for everyone and their own; ADMIN sees all
 - **StockItem** (name, unit, minimum) with **StockBatch** (one delivery: quantity, expiry date). Low = usable quantity
@@ -134,6 +135,11 @@ implementation for dev and tests. Never call real external APIs from tests.
   Messages are sorted by word lists (`MessageSorter`), not by AI, and everything that is not clearly harmless counts as
   MEDICAL. Staff can correct a category (audited), but only a doctor can take MEDICAL away. Receiving SMS in Serbia
   still needs a provider that supports it.
+- **Suggested replies** (`ReplyDraftService`, `DraftService`): only when staff ask for one, for the client's last
+  unanswered message. Nothing medical or unsorted goes to the AI, and `ChatAssistant.assess` checks once more: if it
+  says MEDICAL, the message goes to the doctor. The AI can only look up free slots and marks unknown facts in
+  [brackets], which must be filled in before sending. `elan.drafts.enabled` stays off (dev profile: on) until the
+  clinic agrees that real messages may go to the AI provider.
 - **Photos** clients send are never stored. The inbox shows "Fotografija primljena" with a link
   to the original app.
 - **Website chatbot** (`ChatAssistant`, Claude API): public endpoints under `/api/public/chat`, limited per

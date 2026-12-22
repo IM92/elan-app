@@ -3,22 +3,24 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useParams } from 'react-router'
 import { api } from '../api/client'
-import type { ConversationResponse, MessageResponse, StaffResponse } from '../api/schema'
+import type { ConversationResponse, DraftResponse, MessageResponse, StaffResponse } from '../api/schema'
 import { PickClient } from '../calendar/BookingDialog'
 import {
   AttentionLabel,
   Checkbox,
   Choice,
   Dialog,
+  fieldError,
   FormError,
   LoadError,
   Loading,
   PageTitle,
   primaryButton,
   secondaryButton,
+  TextArea,
 } from '../components/ui'
 import { formatDateTime } from '../time'
-import { useConversations, useInboxSettings, useMessages } from './data'
+import { canSuggest, useConversations, useInboxSettings, useMessages } from './data'
 import { SimulationDialog } from './SimulationDialog'
 
 type Channel = ConversationResponse['channel']
@@ -131,19 +133,33 @@ function Thread({ conversation, me }: { conversation: ConversationResponse; me: 
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const messages = useMessages(conversation.id)
+  const settings = useInboxSettings()
   const [text, setText] = useState('')
+  /** The AI's suggestion that the text began as; none when it was written from scratch. */
+  const [draft, setDraft] = useState<DraftResponse>()
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['conversations'] })
 
   const reply = useMutation({
-    mutationFn: () => api.post(`/api/conversations/${conversation.id}/messages`, { text }),
+    mutationFn: () => api.post(`/api/conversations/${conversation.id}/messages`, { text, draftMessageId: draft?.messageId ?? null }),
     onSuccess: () => {
       setText('')
+      setDraft(undefined)
       return refresh()
     },
   })
   const release = useMutation({
     mutationFn: () => api.post(`/api/conversations/${conversation.id}/release`),
     onSuccess: refresh,
+  })
+  const suggest = useMutation({
+    mutationFn: () => api.post<DraftResponse>(`/api/conversations/${conversation.id}/draft`),
+    onSuccess: (suggestion) => {
+      reply.reset()
+      setText(suggestion.text)
+      setDraft(suggestion)
+    },
+    // The AI may have found the message to be medical, or a new one has arrived.
+    onError: refresh,
   })
   const settle = useMutation({
     mutationFn: () => api.post(`/api/conversations/${conversation.id}/no-answer-needed`),
@@ -155,7 +171,7 @@ function Thread({ conversation, me }: { conversation: ConversationResponse; me: 
   const doctor = me.roles.includes('DOCTOR')
   const mayAnswer = conversation.handler !== 'DOCTOR' || doctor
   const canRelease = conversation.channel === 'WEB' ? conversation.handler !== 'BOT' : conversation.handler === 'DOCTOR'
-  const busy = reply.isPending || release.isPending || settle.isPending
+  const busy = reply.isPending || release.isPending || settle.isPending || suggest.isPending
 
   return (
     <section className="space-y-4">
@@ -169,6 +185,7 @@ function Thread({ conversation, me }: { conversation: ConversationResponse; me: 
               <p className="text-sm text-muted">
                 {message.direction === 'IN' ? (nameOf(conversation) ?? t('inbox.visitor')) : (message.staffName ?? t('inbox.bot'))},{' '}
                 {formatDateTime(message.sentAt)}
+                {message.aiDrafted && ` · ${t('inbox.aiDrafted')}`}
               </p>
               {message.photo && (
                 <p className="flex flex-wrap items-center gap-x-3">
@@ -187,7 +204,7 @@ function Thread({ conversation, me }: { conversation: ConversationResponse; me: 
               )}
               {message.body && <p className="whitespace-pre-wrap">{message.body}</p>}
               {message.shortened && <p className="text-sm text-muted italic">{t('inbox.shortened')}</p>}
-              {message.direction === 'IN' && message.category && (
+              {message.direction === 'IN' && (
                 <CategoryOf conversationId={conversation.id} message={message} doctor={doctor} />
               )}
             </div>
@@ -202,19 +219,33 @@ function Thread({ conversation, me }: { conversation: ConversationResponse; me: 
             reply.mutate()
           }}
         >
-          <label className="block">
-            <span className="mb-1 block font-medium">{t('inbox.reply')}</span>
-            <textarea
-              required
-              rows={3}
-              maxLength={2000}
-              className="w-full rounded-lg border border-muted/60 bg-white px-3 py-2"
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-            />
-          </label>
+          {settings.data?.drafts && canSuggest(conversation, messages.data) && (
+            <button
+              type="button"
+              className={secondaryButton}
+              // Never replaces what a person has typed.
+              disabled={busy || (text !== '' && text !== draft?.text)}
+              onClick={() => suggest.mutate()}
+            >
+              {t(suggest.isPending ? 'inbox.suggesting' : draft ? 'inbox.suggestAgain' : 'inbox.suggest')}
+            </button>
+          )}
+          <TextArea
+            label={t('inbox.reply')}
+            hint={draft && t('inbox.checkSuggestion')}
+            error={fieldError(reply.error, 'text')}
+            required
+            rows={draft ? 6 : 3}
+            maxLength={2000}
+            readOnly={suggest.isPending}
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value)
+              if (event.target.value === '') setDraft(undefined)
+            }}
+          />
           {conversation.handler === 'BOT' && <p className="text-sm text-muted">{t('inbox.takeOver')}</p>}
-          <FormError error={reply.error ?? release.error ?? settle.error} />
+          <FormError error={fieldError(reply.error, 'text') ? null : (reply.error ?? suggest.error ?? release.error ?? settle.error)} />
           <div className="flex flex-wrap gap-3">
             <button type="submit" className={primaryButton} disabled={busy}>
               {t('inbox.send')}
@@ -306,6 +337,11 @@ function CategoryOf(props: { conversationId: number; message: MessageResponse; d
         disabled={correct.isPending}
         onChange={(event) => correct.mutate(event.target.value)}
       >
+        {message.category === null && (
+          <option value="" disabled>
+            {t('inbox.pickCategory')}
+          </option>
+        )}
         {CATEGORIES.map((category) => (
           <option key={category} value={category}>
             {t(`inbox.categories.${category}`)}

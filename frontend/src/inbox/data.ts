@@ -32,6 +32,20 @@ export function useInboxSettings() {
   })
 }
 
+/**
+ * Whether the AI may suggest an answer: only to a client's last message that nobody has answered, and never to a
+ * medical one. The server checks the same.
+ */
+export function canSuggest(conversation: ConversationResponse, messages: MessageResponse[]): boolean {
+  const last = messages.filter((message) => message.direction === 'IN' || message.staffName !== null).at(-1)
+  return (
+    conversation.handler !== 'DOCTOR' &&
+    last?.direction === 'IN' &&
+    last.body !== '' &&
+    ['GENERAL', 'BOOKING', 'COMPLAINT'].includes(last.category ?? '')
+  )
+}
+
 /** Everything that waits concerns the reception; a doctor only has to act on what is theirs. */
 export function waitingFor(me: StaffResponse, conversations: ConversationResponse[]): ConversationResponse[] {
   const reception = me.roles.includes('RECEPTION') || me.roles.includes('ADMIN')
