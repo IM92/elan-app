@@ -12,6 +12,7 @@ import entrance from './images/entrance.jpg'
 import skinAnalysis from './images/skin-analysis.jpg'
 import treatmentCloseup from './images/treatment-closeup.jpg'
 import { linkButton, outlineButton, pickButton, PictureSlot, Problem, SectionTitle, wineButton } from './parts'
+import { countStep, useVisit } from './visits'
 import { WaitlistForm } from './WaitlistForm'
 
 const INSTAGRAM = 'https://www.instagram.com/elaninstitute/'
@@ -41,12 +42,19 @@ export function HomePage() {
     queryFn: () => publicApi.get<WebsiteInfo>('/api/public/website'),
   })
 
+  useVisit()
+
   const preview = site.data?.bookingPreview ?? false
   const open = site.data?.bookingOpen || (preview && previewing)
   const phase = open ? t.after : t.before
   const treatments = site.data?.treatments ?? []
   const consultation = treatments.find((treatment) => treatment.consultation)
   const chosen = treatments.find((treatment) => treatment.id === chosenId) ?? consultation ?? treatments[0]
+
+  function openChat() {
+    setChatOpen(true)
+    countStep('CHAT')
+  }
 
   return (
     <div id="vrh" className="bg-paper text-[17px] text-ink">
@@ -103,7 +111,7 @@ export function HomePage() {
                 <a href="#cene" className={outlineButton}>
                   {t.intro.seePrices}
                 </a>
-                <button type="button" className={linkButton} onClick={() => setChatOpen(true)}>
+                <button type="button" className={linkButton} onClick={openChat}>
                   {t.intro.question}
                 </button>
               </div>
@@ -133,7 +141,7 @@ export function HomePage() {
                 </div>
               )}
               {chosen && open && (
-                <BookingForm treatments={treatments} chosen={chosen} onChoose={setChosenId} onChat={() => setChatOpen(true)} />
+                <BookingForm treatments={treatments} chosen={chosen} onChoose={setChosenId} onChat={openChat} />
               )}
               {chosen && !open && <WaitlistForm treatments={treatments} chosen={chosen} onChoose={setChosenId} />}
             </div>
@@ -309,7 +317,7 @@ export function HomePage() {
             <Chat className="h-[min(560px,calc(100dvh-7rem))] w-[380px] max-w-full border border-ink-line" onClose={() => setChatOpen(false)} />
           </section>
         ) : (
-          <button type="button" className={`${wineButton} border border-sand`} onClick={() => setChatOpen(true)}>
+          <button type="button" className={`${wineButton} border border-sand`} onClick={openChat}>
             {t.intro.question}
           </button>
         )}
