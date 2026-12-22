@@ -10,6 +10,9 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import rs.elan.app.clients.Client;
+import rs.elan.app.clients.ClientService;
+import rs.elan.app.clients.Language;
 import rs.elan.app.common.ApiException;
 
 /**
@@ -38,14 +41,16 @@ public class ClientBooking {
     private final AvailabilityService availability;
     private final CatalogService catalog;
     private final AppointmentRepository appointments;
+    private final ClientService clients;
     private final Clock clock;
 
     ClientBooking(BookingService bookings, AvailabilityService availability, CatalogService catalog,
-            AppointmentRepository appointments, Clock clock) {
+            AppointmentRepository appointments, ClientService clients, Clock clock) {
         this.bookings = bookings;
         this.availability = availability;
         this.catalog = catalog;
         this.appointments = appointments;
+        this.clients = clients;
         this.clock = clock;
     }
 
@@ -86,6 +91,17 @@ public class ClientBooking {
             throw ApiException.conflict("error.too-many-appointments");
         }
         return of(bookings.hold(clientId, treatmentId, staffId, startsAt, source, null));
+    }
+
+    /**
+     * Holds and confirms in one step for a new client, who leaves nothing behind when the slot is refused.
+     * Someone already known is sent to the reception, without saying why: anybody can type a phone number.
+     */
+    public OwnAppointment book(String firstName, String lastName, String phone, Language language, long treatmentId,
+            long staffId, Instant startsAt, AppointmentSource source) {
+        Client client = clients.register(firstName, lastName, phone, language)
+                .orElseThrow(() -> ApiException.conflict("error.reception-only"));
+        return confirm(client.getId(), hold(client.getId(), treatmentId, staffId, startsAt, source).id());
     }
 
     // As in BookingService: an expired hold must stay marked as expired although the caller gets an error.

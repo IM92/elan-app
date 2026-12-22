@@ -1,0 +1,206 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState, type FormEvent } from 'react'
+import { publicApi } from '../api/client'
+import type { FreeSlot, TreatmentInfo, WebsiteBooked, WebsiteBookingRequest } from '../api/schema'
+import { fieldError } from '../components/ui'
+import t from '../locales/home.json'
+import { addDays, dayOf, formatLongDay, formatShortDay, formatTime, today } from '../time'
+import { linkButton, outlineButton, pickButton, Problem, TextInput, TreatmentSelect, wineButton } from './parts'
+import { firstVisitFor, slotsByDay } from './slots'
+
+const DAYS_AHEAD = 14
+const DAYS_AT_FIRST = 4
+
+interface Props {
+  treatments: TreatmentInfo[]
+  chosen: TreatmentInfo
+  onChoose: (id: number) => void
+  onChat: () => void
+}
+
+/** Shown once the clinic is open: free slots from the clinic's calendar, confirmed at once. */
+export function BookingForm({ treatments, chosen, onChoose, onChat }: Props) {
+  const [returning, setReturning] = useState(false)
+  const [picked, setPicked] = useState<{ treatment: TreatmentInfo; slot: FreeSlot }>()
+  const [booked, setBooked] = useState<WebsiteBooked>()
+  const visit = firstVisitFor(chosen, treatments)
+
+  function backToSlots() {
+    setPicked(undefined)
+    setBooked(undefined)
+  }
+
+  if (booked) {
+    return (
+      <div role="status" className="space-y-4">
+        <h3 className="text-[22px] font-semibold">{t.booking.doneTitle}</h3>
+        <Summary name={booked.treatmentName} staffName={booked.staffName} startsAt={booked.startsAt} />
+        <p>{t.booking.done}</p>
+        <button type="button" className={`${outlineButton} w-full`} onClick={backToSlots}>
+          {t.booking.another}
+        </button>
+      </div>
+    )
+  }
+  // Choosing another treatment further down the page leaves the details form.
+  if (picked && picked.treatment.id === visit?.id) {
+    return <Details treatment={picked.treatment} slot={picked.slot} onBack={backToSlots} onBooked={setBooked} />
+  }
+  return (
+    <div className="space-y-4">
+      <h3 className="text-[22px] font-semibold">{t.booking.title}</h3>
+      <TreatmentSelect label={t.booking.treatment} treatments={treatments} value={chosen.id} onChange={onChoose} />
+      <div role="group" aria-label={t.booking.visited}>
+        <p className="mb-1.5 font-semibold">{t.booking.visited}</p>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className={pickButton} aria-pressed={!returning} onClick={() => setReturning(false)}>
+            {t.booking.first}
+          </button>
+          <button type="button" className={pickButton} aria-pressed={returning} onClick={() => setReturning(true)}>
+            {t.booking.returning}
+          </button>
+        </div>
+      </div>
+      {returning || !visit ? (
+        <>
+          <p className="bg-sand p-3.5">{t.booking.returningNote}</p>
+          <button type="button" className={`${wineButton} w-full`} onClick={onChat}>
+            {t.intro.question}
+          </button>
+        </>
+      ) : (
+        <>
+          {visit !== chosen && <p className="bg-[#fbf1e2] px-3.5 py-3 text-base">{t.booking.consultFirst}</p>}
+          <SlotChoice key={visit.id} treatment={visit} onPick={(slot) => setPicked({ treatment: visit, slot })} />
+        </>
+      )}
+    </div>
+  )
+}
+
+function SlotChoice({ treatment, onPick }: { treatment: TreatmentInfo; onPick: (slot: FreeSlot) => void }) {
+  const [day, setDay] = useState<string>()
+  const [allDays, setAllDays] = useState(false)
+  const from = today()
+  const slots = useQuery({
+    queryKey: ['website', 'slots', treatment.id, from],
+    queryFn: () =>
+      publicApi.get<FreeSlot[]>(
+        `/api/public/website/slots?treatmentId=${treatment.id}&from=${from}&to=${addDays(from, DAYS_AHEAD - 1)}`,
+      ),
+  })
+
+  if (slots.isPending) return <p role="status">{t.loading}</p>
+  if (slots.isError) {
+    return (
+      <>
+        <Problem error={slots.error} />
+        <button type="button" className={outlineButton} onClick={() => void slots.refetch()}>
+          {t.retry}
+        </button>
+      </>
+    )
+  }
+  const days = slotsByDay(slots.data)
+  const shown = days.find((each) => each.day === day) ?? days[0]
+  if (!shown) return <p className="bg-sand p-3.5">{t.booking.none}</p>
+  return (
+    <>
+      <div role="group" aria-label={t.booking.day}>
+        <p className="mb-1.5 font-semibold">{t.booking.day}</p>
+        <div className="grid grid-cols-4 gap-2">
+          {(allDays ? days : days.slice(0, DAYS_AT_FIRST)).map((each) => (
+            <button
+              key={each.day}
+              type="button"
+              className={`${pickButton} min-h-14 text-[15px] leading-tight`}
+              aria-pressed={each.day === shown.day}
+              onClick={() => setDay(each.day)}
+            >
+              {formatShortDay(each.day)}
+            </button>
+          ))}
+        </div>
+        {!allDays && days.length > DAYS_AT_FIRST && (
+          <button type="button" className={linkButton} onClick={() => setAllDays(true)}>
+            {t.booking.moreDays}
+          </button>
+        )}
+      </div>
+      <div role="group" aria-label={t.booking.time}>
+        <p className="mb-1.5 font-semibold">{t.booking.time}</p>
+        <div className="grid max-h-60 grid-cols-3 gap-2 overflow-y-auto">
+          {shown.slots.map((slot) => (
+            <button
+              key={slot.startsAt}
+              type="button"
+              className="min-h-12 border border-wine bg-white font-semibold text-wine hover:bg-sand"
+              onClick={() => onPick(slot)}
+            >
+              {formatTime(slot.startsAt)}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
+function Details(props: {
+  treatment: TreatmentInfo
+  slot: FreeSlot
+  onBack: () => void
+  onBooked: (booked: WebsiteBooked) => void
+}) {
+  const { treatment, slot } = props
+  const queryClient = useQueryClient()
+  const [person, setPerson] = useState({ firstName: '', lastName: '', phone: '' })
+  const book = useMutation({
+    mutationFn: (body: WebsiteBookingRequest) => publicApi.post<WebsiteBooked>('/api/public/website/bookings', body),
+    onSuccess: props.onBooked,
+    // Taken or booked, the slot is no longer free.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['website', 'slots'] }),
+  })
+  const field = (name: keyof typeof person) => ({
+    label: t.form[name],
+    value: person[name],
+    error: fieldError(book.error, name),
+    onChange: (event: { target: { value: string } }) => setPerson({ ...person, [name]: event.target.value }),
+  })
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    book.mutate({ ...person, treatmentId: treatment.id, staffId: slot.staffId, startsAt: slot.startsAt, language: 'sr' })
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <h3 className="text-[22px] font-semibold">{t.booking.chosen}</h3>
+      <Summary name={treatment.name} staffName={slot.staffName} startsAt={slot.startsAt} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextInput required maxLength={100} autoComplete="given-name" {...field('firstName')} />
+        <TextInput required maxLength={100} autoComplete="family-name" {...field('lastName')} />
+      </div>
+      <TextInput required type="tel" autoComplete="tel" {...field('phone')} />
+      <Problem error={book.error} fields={['firstName', 'lastName', 'phone'].map((name) => fieldError(book.error, name))} />
+      <button type="submit" className={`${wineButton} w-full`} disabled={book.isPending}>
+        {t.booking.confirm}
+      </button>
+      <button type="button" className={`${linkButton} w-full`} onClick={props.onBack}>
+        {t.booking.otherTime}
+      </button>
+    </form>
+  )
+}
+
+function Summary({ name, staffName, startsAt }: { name: string; staffName: string; startsAt: string }) {
+  return (
+    <p className="bg-sand p-3.5">
+      <strong>{name}</strong>
+      <br />
+      {formatLongDay(dayOf(startsAt))} {t.booking.at} {formatTime(startsAt)}
+      <br />
+      {staffName}
+    </p>
+  )
+}
