@@ -4,7 +4,7 @@ import { publicApi } from '../api/client'
 import type { TreatmentInfo, WaitlistFormReceived, WaitlistFormRequest } from '../api/schema'
 import { fieldError } from '../components/ui'
 import t from '../locales/home.json'
-import { outlineButton, Problem, TextInput, TreatmentSelect, wineButton } from './parts'
+import { note, outlineButton, Problem, TextInput, TreatmentSelect, wineButton } from './parts'
 import { countStep } from './visits'
 
 /** Shown until the clinic opens. The entry appears on the reception's waitlist. */
@@ -36,8 +36,8 @@ export function WaitlistForm(props: { treatments: TreatmentInfo[]; chosen: Treat
   if (join.isSuccess) {
     return (
       <div role="status" className="space-y-4">
-        <h3 className="text-[22px] font-semibold">{t.waitlist.doneTitle}</h3>
-        <p className="bg-sand p-3.5">
+        <h3 className="font-home text-[30px] leading-tight">{t.waitlist.doneTitle}</h3>
+        <p className={note}>
           <strong>{join.variables.interest}</strong>
           <br />
           {t.waitlist.done}
@@ -51,7 +51,7 @@ export function WaitlistForm(props: { treatments: TreatmentInfo[]; chosen: Treat
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <h3 className="text-[22px] font-semibold">{t.waitlist.title}</h3>
+      <h3 className="font-home text-[30px] leading-tight">{t.waitlist.title}</h3>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextInput required maxLength={100} autoComplete="given-name" {...field('firstName')} />
         <TextInput required maxLength={100} autoComplete="family-name" {...field('lastName')} />
