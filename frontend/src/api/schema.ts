@@ -436,6 +436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/website/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/website/bookings": {
         parameters: {
             query?: never;
@@ -1513,6 +1529,24 @@ export interface components {
             /** Format: date-time */
             approvedAt: string;
         };
+        WebsiteCodeRequest: {
+            /** Format: int64 */
+            treatmentId: number;
+            /** Format: int64 */
+            staffId: number;
+            /** Format: date-time */
+            startsAt: string;
+            phone: string;
+            /** @enum {string} */
+            language: "sr" | "en" | "ru";
+            captchaToken?: string;
+        };
+        WebsiteCodeSent: {
+            /** @description To be sent back with the booking */
+            verificationId: string;
+            /** @description The code itself, only where no real SMS is sent */
+            trialCode: string | null;
+        };
         WebsiteBookingRequest: {
             /** Format: int64 */
             treatmentId: number;
@@ -1527,7 +1561,8 @@ export interface components {
             language: "sr" | "en" | "ru";
             /** @description True only when the visitor has ticked it; left out means no */
             reminderConsent?: boolean;
-            captchaToken?: string;
+            verificationId: string;
+            code: string;
         };
         WebsiteBooked: {
             treatmentName: string;
@@ -1905,6 +1940,8 @@ export type CreateStaffRequest = components['schemas']['CreateStaffRequest'];
 export type ResetPasswordRequest = components['schemas']['ResetPasswordRequest'];
 export type SameDayApprovalRequest = components['schemas']['SameDayApprovalRequest'];
 export type SameDayApprovalResponse = components['schemas']['SameDayApprovalResponse'];
+export type WebsiteCodeRequest = components['schemas']['WebsiteCodeRequest'];
+export type WebsiteCodeSent = components['schemas']['WebsiteCodeSent'];
 export type WebsiteBookingRequest = components['schemas']['WebsiteBookingRequest'];
 export type WebsiteBooked = components['schemas']['WebsiteBooked'];
 export type WaitlistFormRequest = components['schemas']['WaitlistFormRequest'];
@@ -2805,6 +2842,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RoomResponse"];
+                };
+            };
+        };
+    };
+    sendCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WebsiteCodeSent"];
                 };
             };
         };
