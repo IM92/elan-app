@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -82,8 +83,8 @@ class ChatService {
         return messages.findAllByConversationIdAndIdGreaterThanOrderById(find(token).getId(), afterId);
     }
 
-    /** Saves the message and, unless a person has taken over, answers it. */
-    void receive(String token, String body) {
+    /** Saves the message and, unless a person has taken over, answers it. True when that booked an appointment. */
+    boolean receive(String token, String body) {
         long id = find(token).getId();
         if (!answering.add(id)) {
             throw ApiException.conflict("error.chat-busy");
@@ -94,9 +95,7 @@ class ChatService {
             // A doctor's conversation is not shown to the AI again, not even to be sorted.
             Assessment assessment = handler == Handler.DOCTOR ? new Assessment(Category.MEDICAL, null)
                     : assess(id, body);
-            if (record(id, message.getId(), assessment)) {
-                answer(id);
-            }
+            return record(id, message.getId(), assessment) && answer(id);
         } finally {
             answering.remove(id);
         }
@@ -153,13 +152,16 @@ class ChatService {
         });
     }
 
-    private void answer(long id) {
+    /** True when an appointment was confirmed on the way, even if the answer itself then failed. */
+    private boolean answer(long id) {
+        AtomicBoolean booked = new AtomicBoolean();
         try {
             Language language = conversations.findById(id).orElseThrow().getLanguage();
             String reply = assistant.reply(history(id),
                     new ChatAssistant.Context(language, tools.treatments(), tools.situation(id)),
                     tools.forConversation(id, () -> transactions.executeWithoutResult(status ->
-                            conversations.lock(id).orElseThrow().handOver(Handler.RECEPTION, clock.instant()))));
+                            conversations.lock(id).orElseThrow().handOver(Handler.RECEPTION, clock.instant())),
+                            () -> booked.set(true)));
             transactions.executeWithoutResult(status -> {
                 conversations.lock(id).orElseThrow().messageAt(clock.instant());
                 messages.save(Message.automatic(id, reply, clock.instant()));
@@ -169,6 +171,7 @@ class ChatService {
             transactions.executeWithoutResult(status ->
                     handOver(conversations.lock(id).orElseThrow(), Handler.RECEPTION));
         }
+        return booked.get();
     }
 
     /** Tells the visitor who will answer, but only when that changes. */

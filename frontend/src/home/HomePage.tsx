@@ -314,7 +314,11 @@ export function HomePage() {
       <div className="fixed right-4 bottom-4 z-20 max-w-[calc(100%-2rem)]">
         {chatOpen ? (
           <section aria-label={t.intro.question}>
-            <Chat className="h-[min(560px,calc(100dvh-7rem))] w-[380px] max-w-full border border-ink-line" onClose={() => setChatOpen(false)} />
+            <Chat
+              className="h-[min(560px,calc(100dvh-7rem))] w-[380px] max-w-full border border-ink-line"
+              onClose={() => setChatOpen(false)}
+              onBooked={() => countStep('BOOKING')}
+            />
           </section>
         ) : (
           <button type="button" className={`${wineButton} border border-sand`} onClick={openChat}>

@@ -41,6 +41,10 @@ class ChatController {
             @Size(max = 1000, message = "{validation.too-long}") String text) {
     }
 
+    /** Whether this message led to a confirmed appointment, which the home page counts. */
+    record ChatAnswered(boolean booked) {
+    }
+
     /** {@code fromStaff} is true for a person's answer, false for the chatbot. */
     record ChatMessage(long id, boolean fromVisitor, boolean fromStaff, String text, Instant sentAt) {
 
@@ -74,10 +78,9 @@ class ChatController {
 
     /** Answers once the chatbot has replied, which can take a while. The reply is among the messages. */
     @PostMapping("/messages")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void send(@RequestHeader(TOKEN) String token, @Valid @RequestBody ChatMessageRequest body,
+    ChatAnswered send(@RequestHeader(TOKEN) String token, @Valid @RequestBody ChatMessageRequest body,
             HttpServletRequest request) {
         sends.check(request.getRemoteAddr());
-        service.receive(token, body.text().strip());
+        return new ChatAnswered(service.receive(token, body.text().strip()));
     }
 }

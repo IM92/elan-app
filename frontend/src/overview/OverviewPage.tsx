@@ -77,12 +77,16 @@ function Now({ me }: { me: StaffResponse }) {
 
 function Numbers({ summary }: { summary: AppointmentSummary }) {
   const { t } = useTranslation()
+  const cancelled = percent(summary.cancelled, summary.cancelled + summary.booked + summary.noShows)
   const missed = percent(summary.noShows, summary.noShows + summary.completed)
   return (
     <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label={t('overview.booked')} value={summary.booked}>
           {t('overview.completed', { count: summary.completed })}
+        </Tile>
+        <Tile label={t('overview.cancelled')} value={summary.cancelled}>
+          {cancelled !== null && t('overview.cancelledShare', { percent: cancelled })}
         </Tile>
         <Tile label={t('overview.noShows')} value={summary.noShows}>
           {missed !== null && t('overview.noShowShare', { percent: missed })}
