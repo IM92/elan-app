@@ -158,8 +158,8 @@ implementation for dev and tests. Never call real external APIs from tests.
   channel and use of the AI. The home page reports visits in the background without cookies or browser storage and
   sends only the source and the step, never an address or an id that is stored; keep it that way. Instagram visits are
   recognised by `?utm_source=instagram` (the link for the clinic's profile), the Instagram app or the referrer, ads by `utm_medium`. Bookings
-  and AI use are counted from the audit log and messages. Visits to the Instagram profile itself are not connected: they
-  need the clinic's professional account and Meta's API.
+  and AI use are counted from the audit log and messages. Meta's API no longer gives visits to the Instagram profile
+  (`profile_views` ended in January 2025); reach and views could be connected with the clinic's professional account.
 - **Website waitlist form**: the clinic website posts to one public endpoint of our API. It is
   rate-limited, strictly validated and ready for a CAPTCHA token (`CaptchaVerifier`, accepts everybody for now).
   `POST /api/public/waitlist` with firstName, lastName, phone, email, language, interest, contactConsent and
