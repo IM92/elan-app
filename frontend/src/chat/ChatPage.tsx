@@ -3,7 +3,7 @@ import type { ChatAnswered, ChatMessage, ChatStarted } from '../api/schema'
 import { Choice, primaryButton, secondaryButton } from '../components/ui'
 import texts from '../locales/chat.json'
 
-type Language = keyof typeof texts
+export type Language = keyof typeof texts
 
 /** Staff can answer at any time, so the page keeps looking for new messages. */
 const POLL_MS = 4000
@@ -22,12 +22,20 @@ export function ChatPage() {
 }
 
 /** Fills the space its class gives it. With onClose it is a panel on another page. */
-export function Chat({ className, onClose, onBooked }: { className: string; onClose?: () => void; onBooked?: () => void }) {
+export function Chat(props: {
+  className: string
+  /** The language of the page around it. The visitor can choose another one for the chat. */
+  pageLanguage?: Language
+  onClose?: () => void
+  onBooked?: () => void
+}) {
+  const { className, pageLanguage = 'sr', onClose, onBooked } = props
   const [session, setSession] = useState<Session | null>(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
     return stored ? (JSON.parse(stored) as Session) : null
   })
-  const [language, setLanguage] = useState<Language>(session?.language ?? 'sr')
+  const [chosen, setChosen] = useState<Language>()
+  const language = session?.language ?? chosen ?? pageLanguage
   const t = texts[language]
   const Title = onClose ? 'h2' : 'h1'
 
@@ -54,11 +62,11 @@ export function Chat({ className, onClose, onBooked }: { className: string; onCl
           )}
         </div>
       </header>
-      <p className="border-b border-amber-600 bg-amber-100 px-5 py-2 text-sm font-medium text-amber-950">{t.test}</p>
+      <p className="bg-black px-5 py-2 text-center text-sm text-white">{t.test}</p>
       {session ? (
         <Conversation key={session.token} session={session} onLost={() => change(null)} onBooked={onBooked} />
       ) : (
-        <Start language={language} onLanguage={setLanguage} onStarted={(token) => change({ token, language })} />
+        <Start language={language} onLanguage={setChosen} onStarted={(token) => change({ token, language })} />
       )}
     </div>
   )
@@ -81,13 +89,14 @@ function Start(props: { language: Language; onLanguage: (language: Language) => 
     <div className="space-y-6 p-5">
       <h2 className="font-display text-3xl font-semibold">{t.title}</h2>
       <Choice<Language>
-        label="Jezik / Language / Язык"
+        label="Jezik / Language / Язык / Мова"
         value={props.language}
         onChange={props.onLanguage}
         options={[
           { value: 'sr', label: 'Srpski' },
           { value: 'en', label: 'English' },
           { value: 'ru', label: 'Русский' },
+          { value: 'uk', label: 'Українська' },
         ]}
       />
       <p className="text-muted">{t.assistant}</p>

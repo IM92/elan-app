@@ -110,7 +110,8 @@ class ChatService {
 
     /** Null when it could not be found out. */
     private Assessment assess(long id, String body) {
-        Optional<Language> medical = MedicalWords.languageOf(body);
+        Language spoken = conversations.findById(id).orElseThrow().getLanguage();
+        Optional<Language> medical = MedicalWords.languageOf(body, spoken);
         if (medical.isPresent()) {
             return new Assessment(Category.MEDICAL, medical.get());
         }
