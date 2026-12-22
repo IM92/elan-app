@@ -31,7 +31,9 @@
   "intro": {
     "label": "Uvod",
     "soon": "Uskoro otvaramo",
-    "picture": "[SLIKA ILI VIDEO, 10–15 SEKUNDI, BEZ ZVUKA]",
+    "picture": "Crtež: lekarka radi tretman lica klijentkinji u bordo haljini",
+    "videoSlot": "[OVDE IDE VIDEO, 10–15 SEKUNDI, BEZ ZVUKA]",
+    "entrance": "Crtež: gospođa ispred ulaza sa bordo tendom ÉLAN Institute",
     "seePrices": "Pogledajte cene",
     "question": "Imate pitanje?"
   },
@@ -77,15 +79,18 @@
   },
   "doctors": {
     "title": "Ko Vas prima",
-    "photo": "[FOTOGRAFIJA LEKARA]",
-    "name": "[IME LEKARA]",
-    "speciality": "[SPECIJALNOST]",
-    "bio": "[BIOGRAFIJA, KADA JE KLINIKA ODOBRI]",
-    "consultation": "Na prvoj konsultaciji lekar Vam objašnjava odakle bi trebalo krenuti, kakav rezultat realno možete da očekujete i šta je bolje ostaviti baš onako kako jeste."
+    "name": "Dr Julia Zelenskaya",
+    "speciality": "Dermatologija i estetska medicina",
+    "bio": [
+      "Specijalista dermatologije i venerologije sa 12 godina iskustva. Radila je u Ukrajini i Holandiji, a zatim kao vodeći terapeut za kožu u dve klinike u Sidneju.",
+      "Usavršavala se u anatomiji lica u Beču, a danas drži onlajn kurseve za lekare o primeni botulinum toksina.",
+      "Na prvoj konsultaciji objasniće Vam odakle bi krenula, kakav rezultat realno možete da očekujete i šta bi ostavila baš onako kako jeste."
+    ],
+    "others": "[OSTALI ČLANOVI TIMA, KADA IH KLINIKA PREDSTAVI]"
   },
   "clinic": {
     "title": "O klinici",
-    "picture": "[SLIKA KLINIKE]",
+    "picture": "Crtež: analiza kože na konsultaciji",
     "about": "Élan je francuska reč za energiju, stil, eleganciju i samopouzdanje. Za nas je to i osećaj: tiha sigurnost kada Vam je prijatno u sopstvenoj koži.",
     "facts": [
       ["Gde smo:", "Beograd na vodi, [TAČNA ADRESA]"],
@@ -96,8 +101,8 @@
   },
   "instagram": {
     "title": "Sa našeg Instagrama",
+    "post": "Objava sa Instagrama: crtež tretmana lica aparatom",
     "clips": [
-      "Klip: tretman lica aparatom",
       "Klip: lekar odgovara na pitanje",
       "Klip: priprema ordinacije",
       "Klip: kako radi aparat",

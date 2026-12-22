@@ -6,6 +6,11 @@ import type { WebsiteInfo } from '../api/schema'
 import { Chat } from '../chat/ChatPage'
 import t from '../locales/home.json'
 import { BookingForm } from './BookingForm'
+import deviceTreatment from './images/device-treatment.jpg'
+import doctor from './images/doctor.jpg'
+import entrance from './images/entrance.jpg'
+import skinAnalysis from './images/skin-analysis.jpg'
+import treatmentCloseup from './images/treatment-closeup.jpg'
 import { linkButton, outlineButton, PictureSlot, Problem, SectionTitle, wineButton } from './parts'
 import { WaitlistForm } from './WaitlistForm'
 
@@ -88,7 +93,12 @@ export function HomePage() {
                 {phase.cta}
               </a>
             </div>
-            <PictureSlot className="aspect-3/4 min-w-0 flex-[0_1_400px]">{t.intro.picture}</PictureSlot>
+            <figure className="flex min-w-0 flex-[0_1_400px] flex-col gap-3">
+              <div className="border border-ink bg-white p-2.5">
+                <img src={treatmentCloseup} alt={t.intro.picture} className="aspect-3/4 w-full border border-ink object-cover" />
+              </div>
+              <figcaption className="text-center text-[15px] text-cream">{t.intro.videoSlot}</figcaption>
+            </figure>
           </div>
         </section>
 
@@ -109,6 +119,7 @@ export function HomePage() {
                   {t.intro.question}
                 </button>
               </div>
+              <img src={entrance} alt={t.intro.entrance} className="hidden w-full max-w-[400px] brightness-[1.04] mix-blend-multiply md:block" />
             </div>
             <div
               id="zakazi"
@@ -163,17 +174,21 @@ export function HomePage() {
           <div className={`${container} space-y-8`}>
             <SectionTitle>{t.doctors.title}</SectionTitle>
             <div className="flex flex-wrap items-center gap-x-14 gap-y-8">
-              <PictureSlot className="aspect-4/5 max-w-[420px] min-w-0 flex-[1_1_300px]">{t.doctors.photo}</PictureSlot>
+              <img src={doctor} alt={t.doctors.name} loading="lazy" className="max-w-[420px] min-w-0 flex-[1_1_300px] border border-ink" />
               <div className="flex min-w-0 flex-[1_1_340px] flex-col items-start gap-4">
                 <div>
                   <h3 className="font-home text-[34px] leading-tight">{t.doctors.name}</h3>
                   <p className="mt-1 text-ink-muted">{t.doctors.speciality}</p>
                 </div>
-                <p className="max-w-[36em]">{t.doctors.bio}</p>
-                <p className="max-w-[36em]">{t.doctors.consultation}</p>
+                {t.doctors.bio.map((paragraph) => (
+                  <p key={paragraph} className="max-w-[36em]">
+                    {paragraph}
+                  </p>
+                ))}
                 <a href="#zakazi" className={wineButton} onClick={() => setChosenId(consultation?.id)}>
                   {phase.ctaDoctor}
                 </a>
+                <p className="text-ink-muted">{t.doctors.others}</p>
               </div>
             </div>
           </div>
@@ -181,7 +196,7 @@ export function HomePage() {
 
         <section id="klinika" className="scroll-mt-20 px-6 pb-18">
           <div className={`${container} flex flex-wrap items-center gap-x-12 gap-y-8`}>
-            <PictureSlot className="aspect-4/3 max-w-[460px] min-w-0 flex-[1_1_340px]">{t.clinic.picture}</PictureSlot>
+            <img src={skinAnalysis} alt={t.clinic.picture} loading="lazy" className="max-w-[460px] min-w-0 flex-[1_1_340px] border border-ink" />
             <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-3.5">
               <SectionTitle>{t.clinic.title}</SectionTitle>
               <p>{t.clinic.about}</p>
@@ -205,6 +220,12 @@ export function HomePage() {
               </a>
             </div>
             <div tabIndex={0} role="region" aria-label={t.instagram.title} className="flex snap-x gap-4 overflow-x-auto px-6 pb-3">
+              <img
+                src={deviceTreatment}
+                alt={t.instagram.post}
+                loading="lazy"
+                className="aspect-9/16 w-[210px] shrink-0 snap-start border border-ink bg-white object-cover"
+              />
               {t.instagram.clips.map((clip) => (
                 <PictureSlot key={clip} className="aspect-9/16 w-[210px] shrink-0 snap-start">
                   {clip}

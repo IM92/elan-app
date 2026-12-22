@@ -131,7 +131,8 @@ implementation for dev and tests. Never call real external APIs from tests.
   active treatments, free slots and booking. `ELAN_BOOKING_OPEN` (default false) decides what it offers: the
   waitlist until the clinic opens, the booking calendar after that. Booking is for new clients only and goes
   through the same service as the reception; a known phone number is sent to the reception. The setting does not
-  change what the chatbot can book. Pictures, prices, address and names in square brackets wait for the clinic.
+  change what the chatbot can book. Texts in square brackets (prices, address, hours) wait for the clinic,
+  and so does its approval of the pictures and the doctor's biography.
 - **Website waitlist form**: the clinic website posts to one public endpoint of our API. It is
   rate-limited, strictly validated and ready for a CAPTCHA token (`CaptchaVerifier`, accepts everybody for now).
   `POST /api/public/waitlist` with firstName, lastName, phone, email, language, interest, contactConsent and
