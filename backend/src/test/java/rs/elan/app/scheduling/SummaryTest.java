@@ -2,7 +2,9 @@ package rs.elan.app.scheduling;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.json.JsonCompareMode;
 
 class SummaryTest extends SchedulingTest {
@@ -21,10 +23,24 @@ class SummaryTest extends SchedulingTest {
         // Both people work from 9 to 12, but the clinic is open for three hours, not six.
         assertThat(get("/api/appointments/summary?from=" + MONDAY + "&to=" + MONDAY, loggedIn("vlasnica")))
                 .hasStatusOk().bodyJson().isEqualTo("""
-                        {"booked": 2, "completed": 1, "noShows": 1, "unclosed": 0, "openMinutes": 180, "rooms": [
+                        {"booked": 2, "completed": 1, "cancelled": 0, "noShows": 1, "unclosed": 0, "openMinutes": 180, "rooms": [
                           {"roomId": 2, "roomName": "Laser soba", "usedMinutes": 60},
                           {"roomId": 1, "roomName": "Ordinacija 1", "usedMinutes": 45}]}""",
                         JsonCompareMode.STRICT);
+    }
+
+    @Test
+    void countsWhatWasConfirmedAndThenCancelled() {
+        action(confirmed(ana, consultation, doctor, "09:00"), "cancel");
+        action(((Number) JsonPath.read(body(hold(mila, consultation, doctor, "10:00")), "$.id")).longValue(), "cancel");
+        insertStaff("vlasnica", "ADMIN");
+        MockHttpSession owner = loggedIn("vlasnica");
+
+        assertThat(get("/api/appointments/summary?from=" + MONDAY + "&to=" + MONDAY, owner)).bodyJson()
+                .isLenientlyEqualTo("""
+                        {"booked": 0, "cancelled": 1}""");
+        assertThat(get("/api/appointments/summary?from=" + MONDAY.plusDays(1) + "&to=" + MONDAY.plusDays(1), owner))
+                .bodyJson().extractingPath("cancelled").isEqualTo(0);
     }
 
     @Test

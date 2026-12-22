@@ -41,6 +41,25 @@ export function workingSpans(times: WorkingTimeResponse[], day: string, staffId:
     .map((period) => ({ start: minutesOf(period.startsAt), end: minutesOf(period.endsAt) || 24 * 60 }))
 }
 
+export interface DayList {
+  day: string
+  /** The first one of the day first. */
+  appointments: AppointmentResponse[]
+  /** Whether anybody works that day. */
+  open: boolean
+}
+
+/** Everything that takes place on one day, whoever does it and wherever. */
+export function listOf(appointments: AppointmentResponse[], times: WorkingTimeResponse[], day: string): DayList {
+  return {
+    day,
+    appointments: appointments
+      .filter((appointment) => isInCalendar(appointment) && dayOf(appointment.startsAt) === day)
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+    open: times.some((time) => workingSpans(times, day, time.staffId).length > 0),
+  }
+}
+
 /** Whole hours that cover all the spans; 9 to 17 when there are none. */
 export function hoursFor(spans: Span[]): Span {
   if (spans.length === 0) return { start: 9 * 60, end: 17 * 60 }

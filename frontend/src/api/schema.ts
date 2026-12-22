@@ -1672,6 +1672,9 @@ export interface components {
         ChatMessageRequest: {
             text: string;
         };
+        ChatAnswered: {
+            booked: boolean;
+        };
         StartChatRequest: {
             /** @enum {string} */
             language: "sr" | "en" | "ru";
@@ -1925,6 +1928,8 @@ export interface components {
             /** Format: int32 */
             completed: number;
             /** Format: int32 */
+            cancelled: number;
+            /** Format: int32 */
             noShows: number;
             /** Format: int32 */
             unclosed: number;
@@ -2034,6 +2039,7 @@ export type WaitlistFormReceived = components['schemas']['WaitlistFormReceived']
 export type VisitStepRequest = components['schemas']['VisitStepRequest'];
 export type OpenPageRequest = components['schemas']['OpenPageRequest'];
 export type ChatMessageRequest = components['schemas']['ChatMessageRequest'];
+export type ChatAnswered = components['schemas']['ChatAnswered'];
 export type StartChatRequest = components['schemas']['StartChatRequest'];
 export type ChatStarted = components['schemas']['ChatStarted'];
 export type ReplyRequest = components['schemas']['ReplyRequest'];
@@ -3088,12 +3094,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description No Content */
-            204: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "*/*": components["schemas"]["ChatAnswered"];
+                };
             };
         };
     };

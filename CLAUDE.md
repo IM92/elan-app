@@ -180,7 +180,8 @@ implementation for dev and tests. Never call real external APIs from tests.
   SMS service is connected nobody else can book on the website, so connect one before setting `ELAN_BOOKING_OPEN`.
 - **Analytics** (`/analytics` in the frontend, ADMIN only): website visits, visitors on the site now, bookings per
   channel and use of the AI. The home page reports visits in the background without cookies or browser storage and
-  sends only the source and the step, never an address or an id that is stored; keep it that way. Instagram visits are
+  sends only the source and the step, never an address or an id that is stored; keep it that way. The step
+  BOOKING covers the booking calendar and the chat on the home page. Instagram visits are
   recognised by `?utm_source=instagram` (the link for the clinic's profile), the Instagram app or the referrer, ads by `utm_medium`. Bookings
   and AI use are counted from the audit log and messages. Meta's API no longer gives visits to the Instagram profile
   (`profile_views` ended in January 2025); reach and views could be connected with the clinic's professional account.

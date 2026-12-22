@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import type { ChatMessage, ChatStarted } from '../api/schema'
+import type { ChatAnswered, ChatMessage, ChatStarted } from '../api/schema'
 import { Choice, primaryButton, secondaryButton } from '../components/ui'
 import texts from '../locales/chat.json'
 
@@ -22,7 +22,7 @@ export function ChatPage() {
 }
 
 /** Fills the space its class gives it. With onClose it is a panel on another page. */
-export function Chat({ className, onClose }: { className: string; onClose?: () => void }) {
+export function Chat({ className, onClose, onBooked }: { className: string; onClose?: () => void; onBooked?: () => void }) {
   const [session, setSession] = useState<Session | null>(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
     return stored ? (JSON.parse(stored) as Session) : null
@@ -56,7 +56,7 @@ export function Chat({ className, onClose }: { className: string; onClose?: () =
       </header>
       <p className="border-b border-amber-600 bg-amber-100 px-5 py-2 text-sm font-medium text-amber-950">{t.test}</p>
       {session ? (
-        <Conversation key={session.token} session={session} onLost={() => change(null)} />
+        <Conversation key={session.token} session={session} onLost={() => change(null)} onBooked={onBooked} />
       ) : (
         <Start language={language} onLanguage={setLanguage} onStarted={(token) => change({ token, language })} />
       )}
@@ -103,7 +103,7 @@ function Start(props: { language: Language; onLanguage: (language: Language) => 
   )
 }
 
-function Conversation({ session, onLost }: { session: Session; onLost: () => void }) {
+function Conversation({ session, onLost, onBooked }: { session: Session; onLost: () => void; onBooked?: () => void }) {
   const t = texts[session.language]
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [text, setText] = useState('')
@@ -147,6 +147,8 @@ function Conversation({ session, onLost }: { session: Session; onLost: () => voi
     if (!response?.ok) {
       setText(sent)
       setProblem(response?.status === 429 ? t.tooMany : t.error)
+    } else if (((await response.json()) as ChatAnswered).booked) {
+      onBooked?.()
     }
   }
 
