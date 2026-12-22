@@ -1,0 +1,83 @@
+# Runs the app on a server. For local development use docker-compose.yml in the root of the repository.
+name: elan
+
+services:
+  web:
+    image: ${ELAN_IMAGES:-ghcr.io/im92/elan-app}/web:${ELAN_VERSION:?}
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      ELAN_DOMAIN: ${ELAN_DOMAIN:?}
+      ELAN_ACCESS: ${ELAN_ACCESS:-locked}
+      ELAN_ACCESS_USER: ${ELAN_ACCESS_USER:-}
+      ELAN_ACCESS_HASH: ${ELAN_ACCESS_HASH:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+    healthcheck:
+      # Caddy's own address for administration, reachable only inside the container.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+    networks: [front, inside]
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+
+  app:
+    image: ${ELAN_IMAGES:-ghcr.io/im92/elan-app}/app:${ELAN_VERSION:?}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      ELAN_DB_URL: jdbc:postgresql://postgres:5432/elan
+      ELAN_FORWARD_HEADERS: native
+    mem_limit: ${ELAN_APP_MEMORY:-1536m}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+    networks: [inside, database]
+    logging: *logging
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: elan
+      POSTGRES_USER: elan
+      POSTGRES_PASSWORD: ${ELAN_DB_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elan -d elan"]
+      interval: 5s
+      retries: 10
+    networks: [database]
+    logging: *logging
+
+networks:
+  # IPv6 has to reach the web server directly: otherwise all visitors with IPv6 seem to come from one address, and
+  # the limits per address count them as one.
+  front:
+    enable_ipv6: true
+  inside:
+  # No way in or out: only the app reaches the database.
+  database:
+    internal: true
+
+volumes:
+  postgres-data:
+  caddy-data:

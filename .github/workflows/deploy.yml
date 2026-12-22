@@ -1,0 +1,67 @@
+# Used by the other two workflows. The logs of a public repository are public, so nothing here prints app logs.
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      server:
+        required: true
+        type: string
+    secrets:
+      SSH_HOST:
+        required: true
+      SSH_KEY:
+        required: true
+      SSH_KNOWN_HOSTS:
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    # One at a time per server, in order.
+    concurrency:
+      group: deploy-${{ inputs.server }}
+      cancel-in-progress: false
+    env:
+      IMAGES: ghcr.io/im92/elan-app
+      VERSION: ${{ inputs.version }}
+      SERVER: ${{ inputs.server }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_KEY: ${{ secrets.SSH_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the version
+        run: |
+          [[ $VERSION =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Not a full commit id"; exit 1; }
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          if [[ $SERVER == production ]]; then
+            for image in app web; do
+              docker buildx imagetools inspect "$IMAGES/$image:tested-$VERSION" >/dev/null \
+                || { echo "::error::This version has not run on the test server"; exit 1; }
+            done
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.version }}
+      - name: Put it on the server
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; echo "$SSH_KEY" >~/.ssh/id; echo "$SSH_KNOWN_HOSTS" >~/.ssh/known_hosts)
+          options=(-i ~/.ssh/id -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=30)
+          scp "${options[@]}" deploy/compose.yml deploy/*.sh "deploy@$SSH_HOST:/opt/elan/"
+          # shellcheck disable=SC2029
+          echo "$TOKEN" | ssh "${options[@]}" "deploy@$SSH_HOST" /opt/elan/deploy.sh "$VERSION" "$GITHUB_ACTOR"
+      - name: Note that this version works
+        if: inputs.server == 'test'
+        run: |
+          for image in app web; do
+            docker buildx imagetools create -t "$IMAGES/$image:tested-$VERSION" "$IMAGES/$image:$VERSION"
+          done
