@@ -7,6 +7,7 @@ import { ChatPage } from './chat/ChatPage'
 import { ClientsPage, EditClientPage, NewClientPage } from './clients/ClientsPage'
 import { Shell } from './components/Shell'
 import { LoadError, Loading } from './components/ui'
+import { BookingPage } from './home/BookingPage'
 import { HomePage } from './home/HomePage'
 import { InboxPage } from './inbox/InboxPage'
 import { sectionsFor, type Section } from './nav'
@@ -24,11 +25,12 @@ import { StockPage } from './stock/StockPage'
 import { TasksPage } from './tasks/TasksPage'
 import { WaitlistPage } from './waitlist/WaitlistPage'
 
-/** The home page and the chat are for visitors and must open without signing in. Staff start at /login. */
+/** The home page, booking and the chat are for visitors and must open without signing in. Staff start at /login. */
 export function App() {
   return (
     <Routes>
       <Route index element={<HomePage />} />
+      <Route path="booking" element={<BookingPage />} />
       <Route path="chat" element={<ChatPage />} />
       <Route path="*" element={<StaffApp />} />
     </Routes>
