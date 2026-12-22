@@ -6,7 +6,7 @@ data is never copied to test.
 | | Test | Production |
 | --- | --- | --- |
 | `ELAN_ACCESS` | `locked`: one password in front of everything | `open` |
-| `SPRING_PROFILES_ACTIVE` | `dev,testserver`: invented clients, trial messages | not set |
+| `SPRING_PROFILES_ACTIVE` | `dev,testserver`: trial messages; add `demo` for invented data | not set |
 | New version | by itself, after the tests pass on `main` | by hand, only one that has run on test |
 | Backups | none needed | required, `deploy.sh` refuses without them |
 

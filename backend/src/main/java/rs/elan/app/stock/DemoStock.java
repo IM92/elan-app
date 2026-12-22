@@ -9,7 +9,7 @@ import rs.elan.app.common.ClinicTime;
 
 /** Invented supplies for local development, one for each kind of alert. */
 @Component
-@Profile("dev")
+@Profile("demo")
 class DemoStock implements ApplicationRunner {
 
     private final StockItemRepository items;

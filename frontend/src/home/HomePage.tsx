@@ -8,7 +8,7 @@ import entrance from './images/entrance.jpg'
 import skinAnalysis from './images/skin-analysis.jpg'
 import treatmentCloseup from './images/treatment-closeup.jpg'
 import { treatmentName, useHome } from './language'
-import { container, ghostButton, gutter, linkButton, onDark, outlineButton, Problem, SectionTitle, whiteButton, wineButton } from './parts'
+import { container, ghostButton, gutter, linkButton, onDark, note, outlineButton, Problem, SectionTitle, whiteButton, wineButton } from './parts'
 import { NavLinks, SiteFrame, useSiteChat } from './SiteFrame'
 import { useVisit } from './visits'
 import { WaitlistForm } from './WaitlistForm'
@@ -187,7 +187,7 @@ export function HomePage() {
         <div className={`${container} space-y-9`}>
           <div className="space-y-3.5">
             <SectionTitle>{t.prices.title}</SectionTitle>
-            <p>{t.prices.intro}</p>
+            <p>{site.data && !chosen ? t.noTreatments : t.prices.intro}</p>
           </div>
           <ul className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
             {treatments.map((treatment) => (
@@ -305,6 +305,7 @@ export function HomePage() {
                 </div>
               )}
               {chosen && <WaitlistForm treatments={treatments} chosen={chosen} onChoose={setChosenId} />}
+              {site.data && !chosen && <p className={note}>{t.noTreatments}</p>}
               {site.data?.bookingPreview && (
                 <p className="mt-4 text-center">
                   <Link {...bookingLink(chosenId)} className={`${linkButton} inline-flex items-center`}>

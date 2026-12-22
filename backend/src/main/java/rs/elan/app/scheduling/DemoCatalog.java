@@ -18,7 +18,7 @@ import rs.elan.app.staff.StaffDirectory;
 
 /** Invented treatments, rooms, devices and hours for local development, until the clinic sends the real ones. */
 @Component
-@Profile("dev")
+@Profile("demo")
 @Order(2)
 class DemoCatalog implements ApplicationRunner {
 
