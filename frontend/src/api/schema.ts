@@ -932,6 +932,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/appointments/{id}/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reminders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/closures/{id}": {
         parameters: {
             query?: never;
@@ -1075,9 +1107,12 @@ export interface components {
             assignedRole: "ADMIN" | "RECEPTION" | "DOCTOR" | "NURSE" | null;
             /** Format: date */
             dueOn: string | null;
-            /** Format: int64 */
-            createdBy: number;
-            createdByName: string;
+            /**
+             * Format: int64
+             * @description Null when the app itself asked
+             */
+            createdBy: number | null;
+            createdByName: string | null;
             doneByName: string | null;
             /** Format: date-time */
             doneAt: string | null;
@@ -1619,6 +1654,44 @@ export interface components {
             from: string | null;
             to: string | null;
         };
+        AppointmentRemindersResponse: {
+            /** @description False while the clinic sends no reminders at all */
+            enabled: boolean;
+            consent: boolean;
+            /** @description Whether there is a phone number or an email address */
+            reachable: boolean;
+            reminders: components["schemas"]["ReminderResponse"][];
+        };
+        ReminderResponse: {
+            /** @enum {string} */
+            kind: "DAY_BEFORE" | "FIRST_VISIT";
+            /** @enum {string} */
+            status: "SENDING" | "SENT" | "RETRY" | "FAILED";
+            /** @enum {string|null} */
+            channel: "WHATSAPP" | "SMS" | "EMAIL" | null;
+            /** Format: date-time */
+            lastAttemptAt: string;
+        };
+        AppointmentSummary: {
+            /** Format: int32 */
+            booked: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            noShows: number;
+            /** Format: int32 */
+            unclosed: number;
+            /** Format: int64 */
+            openMinutes: number;
+            rooms: components["schemas"]["RoomUse"][];
+        };
+        RoomUse: {
+            /** Format: int64 */
+            roomId: number;
+            roomName: string;
+            /** Format: int64 */
+            usedMinutes: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1696,6 +1769,10 @@ export type SlotResponse = components['schemas']['SlotResponse'];
 export type AuditEntry = components['schemas']['AuditEntry'];
 export type AuditPage = components['schemas']['AuditPage'];
 export type Change = components['schemas']['Change'];
+export type AppointmentRemindersResponse = components['schemas']['AppointmentRemindersResponse'];
+export type ReminderResponse = components['schemas']['ReminderResponse'];
+export type AppointmentSummary = components['schemas']['AppointmentSummary'];
+export type RoomUse = components['schemas']['RoomUse'];
 export type $defs = Record<string, never>;
 export interface operations {
     update: {
@@ -3385,6 +3462,51 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AuditPage"];
+                };
+            };
+        };
+    };
+    reminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AppointmentRemindersResponse"];
+                };
+            };
+        };
+    };
+    summary: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AppointmentSummary"];
                 };
             };
         };

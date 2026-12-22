@@ -67,10 +67,12 @@ class AppointmentController {
 
     private final AvailabilityService availability;
     private final BookingService bookings;
+    private final SummaryService summaries;
 
-    AppointmentController(AvailabilityService availability, BookingService bookings) {
+    AppointmentController(AvailabilityService availability, BookingService bookings, SummaryService summaries) {
         this.availability = availability;
         this.bookings = bookings;
+        this.summaries = summaries;
     }
 
     @GetMapping("/availability")
@@ -96,6 +98,12 @@ class AppointmentController {
     @GetMapping("/appointments")
     List<AppointmentResponse> list(@RequestParam LocalDate from, @RequestParam LocalDate to) {
         return bookings.list(new DateRange(from, to));
+    }
+
+    @GetMapping("/appointments/summary")
+    @PreAuthorize("hasRole('ADMIN')")
+    AppointmentSummary summary(@RequestParam LocalDate from, @RequestParam LocalDate to) {
+        return summaries.summary(new DateRange(from, to));
     }
 
     @PostMapping("/appointments")

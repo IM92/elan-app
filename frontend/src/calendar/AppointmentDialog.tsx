@@ -10,6 +10,7 @@ import { useWaitlist, waitingForTreatment } from '../waitlist/data'
 import { WaitlistBooking } from '../waitlist/WaitlistBooking'
 import { useAppointmentChange } from './data'
 import { BookingError, SameDayApprovalForm } from './SameDayApproval'
+import { Reminders } from './Reminders'
 import { SlotPicker } from './SlotPicker'
 import { StatusLabel } from './StatusLabel'
 
@@ -72,6 +73,14 @@ export function AppointmentDialog(props: { appointment: AppointmentResponse; me:
               <dd>{value}</dd>
             </div>
           ))}
+          {booker && ['HELD', 'CONFIRMED', 'CHECKED_IN'].includes(status) && (
+            <div className="contents">
+              <dt className="text-muted">{t('reminders.title')}</dt>
+              <dd>
+                <Reminders appointmentId={appointment.id} />
+              </dd>
+            </div>
+          )}
         </dl>
         {booker && (
           <Link

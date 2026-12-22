@@ -76,7 +76,7 @@ export function TasksPage({ me }: { me: StaffResponse }) {
                     {task.assignedToName ?? (task.assignedRole ? t(`roles.${task.assignedRole}`) : t('tasks.everyone'))}
                   </span>
                   <span>
-                    {t('tasks.from')}: {task.createdByName}
+                    {t('tasks.from')}: {task.createdByName ?? t('tasks.fromApp')}
                   </span>
                   {isDue(task) ? (
                     <AttentionLabel>
