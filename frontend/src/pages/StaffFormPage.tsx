@@ -6,6 +6,7 @@ import { api } from '../api/client'
 import type { CreateStaffRequest, ResetPasswordRequest, StaffResponse, UpdateStaffRequest } from '../api/schema'
 import { ROLES, type Role } from '../auth'
 import {
+  Checkbox,
   Field,
   fieldError,
   FormError,
@@ -16,6 +17,7 @@ import {
   primaryButton,
   secondaryButton,
 } from '../components/ui'
+import { WorkingTimeSections } from '../settings/WorkingTime'
 import { useStaff } from '../staff'
 
 export function NewStaffPage() {
@@ -38,11 +40,12 @@ export function EditStaffPage() {
   const person = staff.data.find((candidate) => String(candidate.id) === id)
   if (!person) return <Navigate to="/staff" replace />
   return (
-    <div className="max-w-lg space-y-10">
+    <div className="max-w-2xl space-y-10">
       <PageTitle>
         {person.firstName} {person.lastName}
       </PageTitle>
       <StaffForm key={person.id} person={person} />
+      <WorkingTimeSections key={`time-${person.id}`} staffId={person.id} />
       <ResetPasswordForm key={`password-${person.id}`} id={person.id} />
     </div>
   )
@@ -187,19 +190,5 @@ function ResetPasswordForm({ id }: { id: number }) {
         {t('staff.resetSubmit')}
       </button>
     </form>
-  )
-}
-
-function Checkbox(props: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
-  return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3">
-      <input
-        type="checkbox"
-        className="size-5 accent-primary"
-        checked={props.checked}
-        onChange={(event) => props.onChange(event.target.checked)}
-      />
-      {props.label}
-    </label>
   )
 }

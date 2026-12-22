@@ -1,6 +1,6 @@
 package rs.elan.app.scheduling;
 
-import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
@@ -28,6 +28,12 @@ class AppointmentController {
     private static final String CAN_BOOK = "hasAnyRole('ADMIN', 'RECEPTION')";
 
     record SlotResponse(Instant startsAt, long staffId, String staffName) {
+    }
+
+    record Period(Instant startsAt, Instant endsAt) {
+    }
+
+    record WorkingTimeResponse(long staffId, String staffName, List<Period> periods) {
     }
 
     record HoldRequest(
@@ -70,9 +76,20 @@ class AppointmentController {
     @GetMapping("/availability")
     @PreAuthorize(CAN_BOOK)
     List<SlotResponse> availability(@RequestParam long treatmentId, @RequestParam LocalDate from,
-            @RequestParam LocalDate to) {
-        return availability.freeSlots(treatmentId, new DateRange(from, to)).stream()
+            @RequestParam LocalDate to,
+            @Parameter(description = "The appointment being moved; its own slot counts as free")
+            @RequestParam(required = false) Long movingAppointmentId) {
+        return availability.freeSlots(treatmentId, new DateRange(from, to), movingAppointmentId).stream()
                 .map(slot -> new SlotResponse(slot.startsAt(), slot.staff().getId(), slot.staff().getFullName()))
+                .toList();
+    }
+
+    /** The people the calendar shows and when they work. */
+    @GetMapping("/working-times")
+    List<WorkingTimeResponse> workingTimes(@RequestParam LocalDate from, @RequestParam LocalDate to) {
+        return availability.workingTimes(new DateRange(from, to)).entrySet().stream()
+                .map(entry -> new WorkingTimeResponse(entry.getKey().getId(), entry.getKey().getFullName(),
+                        entry.getValue().stream().map(time -> new Period(time.start(), time.end())).toList()))
                 .toList();
     }
 

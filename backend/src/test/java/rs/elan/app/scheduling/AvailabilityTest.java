@@ -61,6 +61,29 @@ class AvailabilityTest extends SchedulingTest {
     }
 
     @Test
+    void workingTimesShowWhoWorksWhenWithoutAbsences() {
+        jdbc.sql("INSERT INTO absence (staff_id, starts_at, ends_at) VALUES (?, CAST(? AS timestamptz), CAST(? AS timestamptz))")
+                .params(doctor, at("10:00").toString(), at("11:00").toString()).update();
+        String path = "/api/working-times?from=%s&to=%s".formatted(MONDAY, MONDAY);
+
+        // Reception performs no treatment, so it has no column; the nurse has one, but no hours yet.
+        assertThat(get(path, loggedIn("sestra"))).hasStatusOk().bodyJson().isStrictlyEqualTo("""
+                [{"staffId": %d, "staffName": "Test doktor", "periods": [
+                    {"startsAt": "%s", "endsAt": "%s"}, {"startsAt": "%s", "endsAt": "%s"}]},
+                 {"staffId": %d, "staffName": "Test sestra", "periods": []}]"""
+                .formatted(doctor, at("09:00"), at("10:00"), at("11:00"), at("12:00"), nurse));
+    }
+
+    @Test
+    void ownSlotCountsAsFreeWhenMoving() {
+        long id = confirmed(ana, consultation, doctor, "10:00");
+        String path = "/api/availability?treatmentId=%d&from=%s&to=%s".formatted(consultation, MONDAY, MONDAY);
+
+        assertThat(body(get(path, reception))).doesNotContain(at("10:15").toString());
+        assertThat(body(get(path + "&movingAppointmentId=" + id, reception))).contains(at("10:15").toString());
+    }
+
+    @Test
     void inactiveStaffAndRoomsAreNotOffered() {
         jdbc.sql("UPDATE room SET active = false WHERE room_type = 'ordinacija'").update();
         assertThat(times(consultation)).isEmpty();

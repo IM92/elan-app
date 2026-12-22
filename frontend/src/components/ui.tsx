@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
 
@@ -70,5 +70,107 @@ export function LoadError({ error, retry }: { error: Error; retry: () => void })
         {t('common.retry')}
       </button>
     </div>
+  )
+}
+
+export const dangerButton = `${BUTTON} border border-danger/50 bg-white text-danger hover:bg-danger/5`
+
+interface SelectProps extends ComponentProps<'select'> {
+  label: string
+  hint?: string
+  error?: string
+}
+
+export function Select({ label, hint, error, children, ...select }: SelectProps) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block font-medium">
+        {label}
+      </label>
+      <select
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || hint ? `${id}-note` : undefined}
+        className="min-h-11 w-full rounded-lg border border-muted/60 bg-white px-3 aria-invalid:border-danger"
+        {...select}
+      >
+        {children}
+      </select>
+      <Note id={`${id}-note`} hint={hint} error={error} />
+    </div>
+  )
+}
+
+export function Checkbox(props: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3">
+      <input
+        type="checkbox"
+        className="size-5 accent-primary"
+        checked={props.checked}
+        onChange={(event) => props.onChange(event.target.checked)}
+      />
+      {props.label}
+    </label>
+  )
+}
+
+/** A few choices of which exactly one is on, such as day or week. */
+export function Choice<T extends string>(props: {
+  label: string
+  options: { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+}) {
+  return (
+    <div role="group" aria-label={props.label} className="inline-flex rounded-lg border border-muted/40 bg-white p-0.5">
+      {props.options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={option.value === props.value}
+          className="min-h-11 rounded-md px-4 font-medium text-primary hover:bg-blush aria-pressed:bg-primary aria-pressed:text-white"
+          onClick={() => props.onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Open for as long as it is rendered. The browser keeps the focus inside and closes it on Escape. */
+export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useTranslation()
+  const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const dialog = ref.current
+    if (dialog && !dialog.open) dialog.showModal()
+    return () => dialog?.close()
+  }, [])
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-xl overflow-y-auto rounded-2xl bg-white p-6 text-text backdrop:bg-text/50"
+    >
+      <div className="mb-5 flex items-start justify-between gap-4">
+        <h2 id={titleId} className="font-display text-3xl font-semibold">
+          {title}
+        </h2>
+        <button type="button" className={secondaryButton} onClick={onClose}>
+          {t('common.close')}
+        </button>
+      </div>
+      {children}
+    </dialog>
   )
 }
