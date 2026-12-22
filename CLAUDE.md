@@ -54,7 +54,7 @@ Backend packages are by feature, not by layer:
 - **Appointment**: client, treatment, staff, room, device (nullable), starts_at, ends_at,
   blocked_until (= ends_at + buffer_min, for room and device), staff_blocked_until
   (= ends_at + staff_buffer_min), both set on create/update, status, source
-  (WEB, INSTAGRAM, VIBER, PHONE, RECEPTION), created_by (null = booked by the client in the website chat),
+  (WEB, INSTAGRAM, VIBER, PHONE, RECEPTION), created_by (null = booked by the client on the website, in the chat or the calendar),
   version (optimistic lock)
 - **Appointment status**: HELD (temporary hold, has expires_at) → CONFIRMED → CHECKED_IN →
   COMPLETED; or CANCELLED, NO_SHOW, EXPIRED
@@ -127,6 +127,12 @@ implementation for dev and tests. Never call real external APIs from tests.
 - **Website chatbot** (`ChatAssistant`, Claude API): public endpoints under `/api/public/chat`, limited per
   address and per day. The key comes from `ANTHROPIC_API_KEY`. Try it at `/chat` in the frontend. Before real
   clients use it, check where the AI provider processes and keeps the data (hosting must be in the EU).
+- **Home page** for visitors at `/` in the frontend (staff sign in at `/login`), fed by `/api/public/website`:
+  active treatments, free slots and booking. `ELAN_BOOKING_OPEN` (default false) decides what it offers: the
+  waitlist until the clinic opens, the booking calendar after that. Booking is for new clients only and goes
+  through the same service as the reception; a known phone number is sent to the reception. The setting does not
+  change what the chatbot can book. Texts in square brackets (prices, address, hours) wait for the clinic,
+  and so does its approval of the pictures and the doctor's biography.
 - **Website waitlist form**: the clinic website posts to one public endpoint of our API. It is
   rate-limited, strictly validated and ready for a CAPTCHA token (`CaptchaVerifier`, accepts everybody for now).
   `POST /api/public/waitlist` with firstName, lastName, phone, email, language, interest, contactConsent and
@@ -154,6 +160,7 @@ Matches the ÉLAN brand, kept calm for all-day use:
 - Cormorant Garamond only for the logo and screen titles; Figtree for everything else
 - Status colours differ in colour AND label: confirmed (neutral), waiting (amber),
   urgent for doctor (red with icon) – urgent is never burgundy
+- The home page follows the clinic's Instagram instead: burgundy #5A0016 and #520013, EB Garamond for titles
 - Touch targets ≥ 44 px (reception uses a tablet), WCAG AA contrast
 
 ## Definition of done

@@ -44,7 +44,31 @@ async function write<T>(method: string, path: string, body?: unknown): Promise<T
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const response = await send(method, path, body)
+  return read<T>(await send(method, path, body))
+}
+
+/** For the clinic's home page: a visitor has no session, so no cookies are sent. */
+export const publicApi = {
+  get: <T>(path: string) => requestAsVisitor<T>('GET', path),
+  post: <T>(path: string, body: unknown) => requestAsVisitor<T>('POST', path, body),
+}
+
+async function requestAsVisitor<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let response: Response
+  try {
+    response = await fetch(path, {
+      method,
+      credentials: 'omit',
+      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError(0, i18n.t('errors.network'))
+  }
+  return read<T>(response)
+}
+
+async function read<T>(response: Response): Promise<T> {
   const text = await response.text()
   if (response.ok) {
     return (text ? JSON.parse(text) : undefined) as T

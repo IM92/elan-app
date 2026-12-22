@@ -5,7 +5,8 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    proxy: { '/api': 'http://localhost:8080' },
+    // Keeps the browser's own address, or the server takes the waitlist form for one from a foreign website.
+    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: false } },
   },
   test: { environment: 'jsdom' },
 })

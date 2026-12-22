@@ -9,6 +9,8 @@ type Language = keyof typeof texts
 const POLL_MS = 4000
 const STORAGE_KEY = 'elan-chat'
 
+const headerButton = 'min-h-11 rounded-lg px-2 font-semibold whitespace-nowrap hover:bg-white/10'
+
 interface Session {
   token: string
   language: Language
@@ -16,12 +18,18 @@ interface Session {
 
 /** The website chat as a page of its own, for trying it out. It works without signing in. */
 export function ChatPage() {
+  return <Chat className="mx-auto h-dvh max-w-xl" />
+}
+
+/** Fills the space its class gives it. With onClose it is a panel on another page. */
+export function Chat({ className, onClose }: { className: string; onClose?: () => void }) {
   const [session, setSession] = useState<Session | null>(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
     return stored ? (JSON.parse(stored) as Session) : null
   })
   const [language, setLanguage] = useState<Language>(session?.language ?? 'sr')
   const t = texts[language]
+  const Title = onClose ? 'h2' : 'h1'
 
   function change(changed: Session | null) {
     if (changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(changed))
@@ -30,18 +38,21 @@ export function ChatPage() {
   }
 
   return (
-    <div lang={language} className="mx-auto flex h-dvh max-w-xl flex-col bg-white shadow-sm">
-      <header className="flex items-center justify-between gap-4 bg-burgundy px-5 py-3 text-white">
-        <h1 className="font-display text-2xl font-semibold tracking-wide">ÉLAN Institute</h1>
-        {session && (
-          <button
-            type="button"
-            className="min-h-11 rounded-lg px-3 font-semibold hover:bg-white/10"
-            onClick={() => change(null)}
-          >
-            {t.again}
-          </button>
-        )}
+    <div lang={language} className={`flex flex-col bg-white shadow-sm ${className}`}>
+      <header className="flex items-center justify-between gap-2 bg-burgundy px-5 py-3 text-white">
+        <Title className={`font-display font-semibold whitespace-nowrap ${onClose ? 'text-xl' : 'text-2xl tracking-wide'}`}>ÉLAN Institute</Title>
+        <div className="flex">
+          {session && (
+            <button type="button" className={headerButton} onClick={() => change(null)}>
+              {t.again}
+            </button>
+          )}
+          {onClose && (
+            <button type="button" className={headerButton} onClick={onClose}>
+              {t.close}
+            </button>
+          )}
+        </div>
       </header>
       <p className="border-b border-amber-600 bg-amber-100 px-5 py-2 text-sm font-medium text-amber-950">{t.test}</p>
       {session ? (
