@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
-import { publicApi } from '../api/client'
 import type { FreeSlot, TreatmentInfo, WebsiteBooked, WebsiteInfo } from '../api/schema'
-import t from '../locales/home.json'
-import { formatLongDay, formatMonth, formatTime, formatWeekday, today } from '../time'
+import { formatTime, today } from '../time'
 import { BookingDetails, NOBODY, Summary } from './BookingDetails'
+import { treatmentName, useHome } from './language'
 import { container, gutter, note, onDark, outlineButton, pickButton, Problem, TreatmentSelect, whiteButton, wineButton } from './parts'
-import { homeLink, NavLinks, SiteFrame, useSiteChat } from './SiteFrame'
+import { NavLinks, SiteFrame, useSiteChat } from './SiteFrame'
 import { addMonths, calendarDays, firstVisitFor, lastDayOf, monthOf, slotsByDay, type DaySlots } from './slots'
 import { useVisit } from './visits'
 
@@ -18,10 +17,11 @@ const HEADER_PX = 80
 
 /** The clinic's calendar for visitors. Until the clinic opens only a demo has it; everybody else gets the waitlist. */
 export function BookingPage() {
+  const { t, api, homeLink } = useHome()
   const chat = useSiteChat()
   const site = useQuery({
     queryKey: ['website', 'info'],
-    queryFn: () => publicApi.get<WebsiteInfo>('/api/public/website'),
+    queryFn: () => api.get<WebsiteInfo>('/api/public/website'),
   })
 
   useVisit()
@@ -42,7 +42,7 @@ export function BookingPage() {
       }
     >
       <section aria-label={t.booking.title} className={`bg-wine text-white ${gutter} ${onDark}`}>
-        <nav aria-label={t.nav.main} className="flex flex-wrap justify-center gap-x-3.5 md:hidden">
+        <nav aria-label={t.nav.main} className="flex flex-wrap justify-center gap-x-3.5 lg:hidden">
           <NavLinks />
         </nav>
         <div className={`${container} space-y-3 pt-4 pb-8 md:pt-8`}>
@@ -71,6 +71,7 @@ export function BookingPage() {
 }
 
 function Booking({ treatments, onChat }: { treatments: TreatmentInfo[]; onChat: () => void }) {
+  const { t } = useHome()
   const wanted = (useLocation().state as { treatmentId?: number } | null)?.treatmentId
   const [chosenId, setChosenId] = useState(wanted)
   const [returning, setReturning] = useState(false)
@@ -119,6 +120,7 @@ function Booking({ treatments, onChat }: { treatments: TreatmentInfo[]; onChat: 
  * of the chosen day, then the visitor's details, then the confirmation.
  */
 function SlotCalendar({ treatment }: { treatment: TreatmentInfo }) {
+  const { language, t, api } = useHome()
   const from = today()
   const [month, setMonth] = useState(monthOf(from))
   const [day, setDay] = useState<string>()
@@ -131,7 +133,7 @@ function SlotCalendar({ treatment }: { treatment: TreatmentInfo }) {
   const slots = useQuery({
     queryKey: ['website', 'slots', treatment.id, first],
     queryFn: () =>
-      publicApi.get<FreeSlot[]>(
+      api.get<FreeSlot[]>(
         `/api/public/website/slots?treatmentId=${treatment.id}&from=${first}&to=${lastDayOf(month)}`,
       ),
   })
@@ -177,7 +179,7 @@ function SlotCalendar({ treatment }: { treatment: TreatmentInfo }) {
         {booked ? (
           <div role="status" className="space-y-4">
             <h2 className="font-home text-[30px] leading-tight">{t.booking.doneTitle}</h2>
-            <Summary name={booked.treatmentName} staffName={booked.staffName} startsAt={booked.startsAt} />
+            <Summary name={treatmentName(treatment, language)} staffName={booked.staffName} startsAt={booked.startsAt} />
             <p>{t.booking.done}</p>
             <button type="button" className={`${outlineButton} w-full`} onClick={backToSlots}>
               {t.booking.another}
@@ -229,13 +231,14 @@ function Month(props: {
   next?: () => void
   onDay: (day: string) => void
 }) {
+  const { t, dates } = useHome()
   const free = new Map(props.days.map(({ day, slots }) => [day, slots.length]))
   const shown = calendarDays(props.month)
   return (
     <div role="group" aria-label={t.booking.day} className="min-w-0">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 aria-live="polite" className="font-home text-[30px] leading-tight first-letter:uppercase">
-          {formatMonth(`${props.month}-01`)}
+          {dates.month(`${props.month}-01`)}
         </h2>
         <div className="flex gap-2">
           <MonthButton label={t.booking.previousMonth} path="M15 5l-7 7 7 7" onClick={props.previous} />
@@ -245,7 +248,7 @@ function Month(props: {
       <div className="grid grid-cols-7 gap-1 md:gap-1.5">
         {shown.slice(0, 7).map((day) => (
           <span key={day} aria-hidden className="py-1 text-center text-[15px]">
-            {formatWeekday(day)}
+            {dates.weekday(day)}
           </span>
         ))}
         {shown.map((day) => {
@@ -264,7 +267,7 @@ function Month(props: {
               key={day}
               type="button"
               aria-pressed={day === props.chosen}
-              aria-label={`${formatLongDay(day)} ${t.booking.freeTimes}: ${count}`}
+              aria-label={`${dates.longDay(day)} ${t.booking.freeTimes}: ${count}`}
               className={`${pickButton} flex min-h-14 flex-col items-center justify-center rounded-2xl! text-lg leading-tight font-semibold`}
               onClick={() => props.onDay(day)}
             >
@@ -296,9 +299,10 @@ function MonthButton({ label, path, onClick }: { label: string; path: string; on
 }
 
 function Times({ day, onPick }: { day: DaySlots; onPick: (slot: FreeSlot) => void }) {
+  const { dates } = useHome()
   return (
-    <div role="group" aria-label={formatLongDay(day.day)}>
-      <h2 className="mb-4 font-home text-[26px] leading-tight first-letter:uppercase">{formatLongDay(day.day)}</h2>
+    <div role="group" aria-label={dates.longDay(day.day)}>
+      <h2 className="mb-4 font-home text-[26px] leading-tight first-letter:uppercase">{dates.longDay(day.day)}</h2>
       <div className="grid grid-cols-3 gap-2 md:max-h-[380px] md:overflow-y-auto">
         {day.slots.map((slot) => (
           <button

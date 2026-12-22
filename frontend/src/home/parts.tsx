@@ -1,4 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
+import type { TreatmentInfo } from '../api/schema'
+import { treatmentName, useHome } from './language'
 
 export const container = 'mx-auto max-w-[1180px]'
 export const gutter = 'px-5 md:px-12'
@@ -49,10 +51,11 @@ export function TextInput({ label, error, ...input }: ComponentProps<'input'> & 
 
 export function TreatmentSelect(props: {
   label: string
-  treatments: { id: number; name: string }[]
+  treatments: TreatmentInfo[]
   value: number
   onChange: (id: number) => void
 }) {
+  const { language } = useHome()
   const id = useId()
   return (
     <div>
@@ -67,7 +70,7 @@ export function TreatmentSelect(props: {
       >
         {props.treatments.map((treatment) => (
           <option key={treatment.id} value={treatment.id}>
-            {treatment.name}
+            {treatmentName(treatment, language)}
           </option>
         ))}
       </select>
